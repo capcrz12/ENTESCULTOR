@@ -36,7 +36,7 @@ export default function AmpliarImagen({ obra }) {
           <RViewer options={options} imageUrls={`${image}`}>
             <RViewerTrigger>
               <img
-                alt="No disponible"
+                alt={obra.title}
                 src={`${image}`}
                 className={styles.image}
               />

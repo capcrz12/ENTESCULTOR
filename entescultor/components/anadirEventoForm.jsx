@@ -97,7 +97,7 @@ export default function AnadirEventoForm ({ handleAnadirEvento, setExito }) {
           accept="image/jpeg"
           onChange={(event) => setImages(event.target.files)}
         />
-        <p>Solo se aceptan imagenes con extensión .jpg</p>
+        <p>Solo se aceptan imágenes con extensión .jpg</p>
       </div>
       <div>
         <label>Enlace al artículo del evento:</label>

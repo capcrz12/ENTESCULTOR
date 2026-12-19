@@ -78,7 +78,7 @@ export const getAllSeries = async () => {
       { cache: 'no-store' }
     )
     if (!response.ok) {
-      throw new Error('Network response was not ok')
+      throw new Error('No se ha podido completar la petición')
     }
     return await response.json()
   } catch (error) {

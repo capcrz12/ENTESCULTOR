@@ -42,7 +42,7 @@ export default function CarruselArticulos({ articulos }) {
               <RViewer options={options} imageUrls={`${articulo.image}`}>
                 <RViewerTrigger>
                   <img
-                    alt="No disponible"
+                    alt={articulo.title}
                     src={`${articulo.image}`}
                     className={styles.image}
                   />

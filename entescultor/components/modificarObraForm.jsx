@@ -406,7 +406,7 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
             </form>
 
             <label>Eliminar una imagen de la obra seleccionada.</label>
-            <label>Imagenes actuales:</label>
+            <label>Imágenes actuales:</label>
             <form>
               <label className={styles.selector}>
                 { imageOriginal.map(image => (
@@ -441,7 +441,7 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
                 accept="image/jpeg"
                 onChange={(event) => setNuevaImage(event.target.files[0])}
               />
-              <p>Solo se aceptan imagenes con extensión .jpg</p>
+              <p>Solo se aceptan imágenes con extensión .jpg</p>
               <button type='submit'>AÑADIR IMAGEN</button>  
             </form>
           </div>

@@ -49,7 +49,7 @@ export default function EliminarArticuloForm ({ handleEliminarArticulo, setExito
   return (
     <div className={styles.formulario}>
       <button className={styles.cerrar} onClick={handleEliminarArticulo}>Cerrar</button>
-      <h1>ELIMINAR ARTICULO</h1>
+      <h1>ELIMINAR ARTÍCULO</h1>
       <form>
         <div>
           <label>Seleccione el artículo a eliminar:</label>
@@ -71,7 +71,7 @@ export default function EliminarArticuloForm ({ handleEliminarArticulo, setExito
       {
         idArticulo !== '' ?
           <form className={styles.mini} onSubmit={handleSubmit}>
-            <h3 className={styles.error}>ARTICULO QUE VA A ELIMINAR</h3>
+            <h3 className={styles.error}>ARTÍCULO QUE VA A ELIMINAR</h3>
             <label><strong>{title}</strong></label>
             <label>{fecha}</label>
             <label>{texto}</label>

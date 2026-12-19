@@ -45,7 +45,7 @@ export default function CarruselCriticas({ criticas }) {
                       <RViewer options={options} imageUrls={`${image}`}>
                         <RViewerTrigger>
                           <img
-                            alt="No disponible"
+                            alt={`Crítica de ${critica.autor}`}
                             src={`${image}`}
                             className={styles.image}
                           />

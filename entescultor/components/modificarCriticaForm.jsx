@@ -173,7 +173,7 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
           <div>
             <form className={styles.mini} onSubmit={handleSubmitAutor}>
               <div>
-                <label>Aquí tiene el nombre del autor de la crítica seleccionada, puede modificarla: </label>
+                <label>Aquí tiene el nombre del autor de la crítica seleccionada, puede modificarlo: </label>
                 <textarea
                   type='text'
                   cols="50" 
@@ -185,7 +185,7 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
                   onChange={(event) => setAutor(event.target.value)}
                 />
               </div>
-              <button type='submit'>CAMBIAR TITULO</button>
+              <button type='submit'>CAMBIAR TÍTULO</button>
             </form>
 
             <form className={styles.mini} onSubmit={handleSubmitFecha}>
@@ -223,7 +223,7 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
             </form>
 
             <label>Eliminar una imagen de la crítica seleccionada.</label>
-            <label>Imagenes actuales:</label>
+            <label>Imágenes actuales:</label>
             <form>
               <label className={styles.selector}>
                 { imageOriginal.map(image => (
@@ -258,7 +258,7 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
                 accept="image/jpeg"
                 onChange={(event) => setNuevaImage(event.target.files[0])}
               />
-              <p>Solo se aceptan imagenes con extensión .jpg</p>
+              <p>Solo se aceptan imágenes con extensión .jpg</p>
               <button type='submit'>AÑADIR IMAGEN</button>  
             </form>
           </div>

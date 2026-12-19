@@ -85,7 +85,7 @@ export default function Login ({series, obras, autor, articulos, eventos, critic
 
   return (
     <div className={styles.pagina}>
-      <h1>GESTION</h1>
+      <h1>GESTIÓN</h1>
       <div>
         {
           usuario

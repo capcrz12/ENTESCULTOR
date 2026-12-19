@@ -104,11 +104,11 @@ export default function ModificarAutorForm ({ handleModificarAutor, setExito, au
           accept="image/jpeg"
           onChange={(event) => setImage(event.target.files[0])}
         />
-        <p>Solo se aceptan imagenes con extensión .jpg</p>
+        <p>Solo se aceptan imágenes con extensión .jpg</p>
         <div>   
-          <p>¡ATENCION! Recuerde que esto sustituirá la imagen actual de Autor, si existe</p>
+          <p>¡ATENCIÓN! Recuerde que esto sustituirá la imagen actual de Autor, si existe</p>
         </div>
-        <button type='submit'>AÑADIR IMAGEN ( y sustituir la anterior )</button>
+        <button type='submit'>AÑADIR IMAGEN (y sustituir la anterior)</button>
       </form>
     </div>
   )

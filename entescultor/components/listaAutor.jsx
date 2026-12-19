@@ -10,7 +10,7 @@ export default async function ListaAutor() {
       <div className={styles.texto}>{autor[0].texto}</div>
       <div className={styles.pie}>
         <img
-          alt="No disponible"
+          alt="Indalecio Pérez Entrena"
           src={`${autor[0].image}`}
           className={styles.imagenAutor}
         />

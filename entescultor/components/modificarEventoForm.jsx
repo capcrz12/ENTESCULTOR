@@ -238,7 +238,7 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
                   onChange={(event) => setTitle(event.target.value)}
                 />
               </div>
-              <button type='submit'>CAMBIAR TITULO</button>
+              <button type='submit'>CAMBIAR TÍTULO</button>
             </form>
 
             <form className={styles.mini} onSubmit={handleSubmitFecha}>
@@ -260,7 +260,7 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
 
             <form className={styles.mini} onSubmit={handleSubmitNota}>
               <div>
-                <label>Aquí tiene el texto/nota del evento seleccionado, puede modificarla: </label>
+                <label>Aquí tiene el texto/nota del evento seleccionado, puede modificarlo: </label>
                 <textarea
                   type='text'
                   cols="50" 
@@ -277,7 +277,7 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
 
             <form className={styles.mini} onSubmit={handleSubmitEnlace}>
               <div>
-                <label>Aquí tiene el enlace al artículo del evento seleccionado, puede modificarla: </label>
+                <label>Aquí tiene el enlace al artículo del evento seleccionado, puede modificarlo: </label>
                 <textarea
                   type='text'
                   cols="50" 
@@ -294,7 +294,7 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
 
             <form className={styles.mini} onSubmit={handleSubmitUrl}>
               <div>
-                <label>Aquí tiene la url de youtube del evento seleccionado, puede modificarla: </label>
+                <label>Aquí tiene la URL de YouTube del evento seleccionado, puede modificarla: </label>
                 <textarea
                   type='text'
                   cols="50" 
@@ -310,7 +310,7 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
             </form>
 
             <label>Eliminar una imagen del evento seleccionado.</label>
-            <label>Imagenes actuales:</label>
+            <label>Imágenes actuales:</label>
             <form>
               <label className={styles.selector}>
                 { imageOriginal.map(image => (
@@ -345,7 +345,7 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
                 accept="image/jpeg"
                 onChange={(event) => setNuevaImage(event.target.files[0])}
               />
-              <p>Solo se aceptan imagenes con extensión .jpg</p>
+              <p>Solo se aceptan imágenes con extensión .jpg</p>
               <button type='submit'>AÑADIR IMAGEN</button>  
             </form>
           </div>

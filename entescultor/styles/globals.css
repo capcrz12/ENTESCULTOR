@@ -21,7 +21,6 @@ body {
 @media (min-width:1024px) and (min-height: 850px) {
   .imagen_fondo {
     position: fixed;
-    right: px;
     bottom: 10px;
     width: 850px;
     height: 850px;
@@ -32,7 +31,6 @@ body {
 @media (min-width:1024px) and (max-height: 850px) {
   .imagen_fondo {
     position: fixed;
-    right: px;
     bottom: 10px;
     width: 600px;
     height: 600px;
