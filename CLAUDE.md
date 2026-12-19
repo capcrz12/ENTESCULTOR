@@ -37,7 +37,8 @@ No hay tests automatizados todavía.
 
 Variables de entorno, en `.env` y nunca en el repo:
 - Backend: `MONGO_DB_URI`, `SECRET`, `PORT`, `CLOUDINARY_*`, `EMAIL_USER`, `EMAIL_PASS`, `FRONTEND_URL`.
-- Frontend: `API_URL` / `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CLOUDINARY_*`.
+- Frontend: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CLOUDINARY_*`. Next expone solo las `NEXT_PUBLIC_*`:
+  `API_URL` ya no se mapea (#67). La redirección `/inicio.php` → `/` vive en `next.config.js`.
 
 ## Flujo de trabajo
 
