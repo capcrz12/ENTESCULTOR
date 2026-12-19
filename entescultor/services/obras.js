@@ -10,10 +10,15 @@ export const getAllObras = () => {
   }).then((res) => res.json())
 }
 
+// Devuelve null si la serie no existe (el backend responde 404)
 export const getObrasBySerie = (name) => {
-  return fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/obras/${name}`, {
+  return fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/obras/serie/${name}`, {
     cache: 'no-store',
-  }).then((res) => res.json())
+  }).then((res) => {
+    if (res.status === 404) return null
+    if (!res.ok) throw new Error(`Error ${res.status} al cargar las obras de la serie`)
+    return res.json()
+  })
 }
 
 export const createObra = async ({
