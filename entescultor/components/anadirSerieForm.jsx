@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 import { createSerie } from '@/services/series'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function AnadirSerieForm ({ handleCrearSerie, setExito }) {
   const [nombreSerie, setNombreSerie] = useState('')
@@ -18,19 +19,22 @@ export default function AnadirSerieForm ({ handleCrearSerie, setExito }) {
       }
 
       if (image.name.split('.').pop() === 'jpg'){
-        createSerie(serieAnadir)
+        await createSerie(serieAnadir)
         setExito('Añadido con éxito')
         setTimeout(() => {
           setExito('')
         }, 4000)
       }
       else {
-        setExito('Error al realizar la subida')
+        setExito('Error: la imagen debe estar en formato .jpg')
       }
 
       handleCrearSerie()
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

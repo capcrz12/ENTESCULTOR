@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useEffect, useState } from 'react'
 import { putAutor, putImageAutor } from '@/services/autor'
+import { mensajeError } from '@/services/mensajeError'
 
 
 export default function ModificarAutorForm ({ handleModificarAutor, setExito, autor }) {
@@ -29,7 +30,7 @@ export default function ModificarAutorForm ({ handleModificarAutor, setExito, au
         id: idAutor
       }
 
-      putAutor(textoModificar)
+      await putAutor(textoModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
@@ -38,7 +39,10 @@ export default function ModificarAutorForm ({ handleModificarAutor, setExito, au
       handleModificarAutor()
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -51,14 +55,17 @@ export default function ModificarAutorForm ({ handleModificarAutor, setExito, au
     }
     
     try {      
-      putImageAutor(imageModificar)
+      await putImageAutor(imageModificar)
       setExito('Añadido con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

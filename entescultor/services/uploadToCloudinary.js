@@ -15,9 +15,13 @@ export const uploadToCloudinary = async (file, folder) => {
     }
   ).catch((error) => {
     console.error('Error uploading to Cloudinary:', error)
-    throw new Error('Failed to upload image to Cloudinary')
+    throw new Error('No se ha podido subir la imagen a Cloudinary')
   })
 
   const data = await response.json()
+  if (!response.ok || !data.secure_url) {
+    const detalle = data && data.error && data.error.message ? `: ${data.error.message}` : ''
+    throw new Error(`No se ha podido subir la imagen a Cloudinary${detalle}`)
+  }
   return data.secure_url
 }

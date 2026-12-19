@@ -446,7 +446,7 @@ export default function Gestion({
           ''
         )}
       </div>
-      <div className={styles.exito}>{exito || ''}</div>
+      <div className={exito.startsWith('Error') ? styles.mensajeError : styles.exito} role='status'>{exito || ''}</div>
     </div>
   )
 }

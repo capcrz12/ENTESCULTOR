@@ -52,6 +52,15 @@
   right: 30vw;
 }
 
+.mensajeError {
+  color: rgb(170, 34, 34);
+  position: absolute;
+  font-size: larger;
+  top: 40vh;
+  right: 30vw;
+  max-width: 40vw;
+}
+
 .opciones {
   width: 50vw;
   height: 100vh;

@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useEffect, useState } from 'react'
 import { putTitleEvento, putFechaEvento, putNotaEvento, putEnlaceEvento, putUrlEvento, deleteImageEvento, uploadImageEvento } from '@/services/eventos'
+import { mensajeError } from '@/services/mensajeError'
 
 
 export default function ModificarEventoForm ({ handleModificarEventos, setExito, eventos }) {
@@ -39,14 +40,17 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
         id: idEvento
       }
 
-      putTitleEvento(tituloModificar)
+      await putTitleEvento(tituloModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -60,14 +64,17 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
         id: idEvento
       }
 
-      putFechaEvento(fechaModificar)
+      await putFechaEvento(fechaModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -81,14 +88,17 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
         id: idEvento
       }
 
-      putNotaEvento(notaModificar)
+      await putNotaEvento(notaModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -102,14 +112,17 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
         id: idEvento
       }
 
-      putEnlaceEvento(enlaceModificar)
+      await putEnlaceEvento(enlaceModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -123,14 +136,17 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
         id: idEvento
       }
 
-      putUrlEvento(urlModificar)
+      await putUrlEvento(urlModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -144,14 +160,17 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
         id: idEvento
       }
 
-      deleteImageEvento(eventoModificar)
+      await deleteImageEvento(eventoModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -165,14 +184,17 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
         id: idEvento
       }
 
-      uploadImageEvento(eventoModificar)
+      await uploadImageEvento(eventoModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

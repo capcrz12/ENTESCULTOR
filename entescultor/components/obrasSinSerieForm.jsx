@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 import { putSerieObra } from '@/services/obras'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function ObrasSinSerieForm ({ handleObrasSinSerie, setExito, obrasSinSerie, series }) {
   const [idObra, setIdObra] = useState('')
@@ -17,14 +18,17 @@ export default function ObrasSinSerieForm ({ handleObrasSinSerie, setExito, obra
         id: idObra
       }
 
-      putSerieObra(obraModificar)
+      await putSerieObra(obraModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
     
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

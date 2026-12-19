@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 import { createTextoAutor, putImageAutor } from '@/services/autor'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function AnadirAutorForm ({ handleAnadirAutor, setExito }) {
   const [texto, setTexto] = useState('')
@@ -16,14 +17,17 @@ export default function AnadirAutorForm ({ handleAnadirAutor, setExito }) {
     }
     
     try {      
-      createTextoAutor(textoAnadir)
+      await createTextoAutor(textoAnadir)
       setExito('Añadido con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -36,14 +40,17 @@ export default function AnadirAutorForm ({ handleAnadirAutor, setExito }) {
     }
     
     try {      
-      putImageAutor(imageAnadir)
+      await putImageAutor(imageAnadir)
       setExito('Añadido con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

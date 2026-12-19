@@ -19,7 +19,7 @@ export const createArticulo = ({ titulo, fecha, texto, image, url }) => {
     }
   }
 
-  axios
+  return axios
     .post(`${process.env.NEXT_PUBLIC_API_URL}/api/articulos`, { titulo, fecha, texto, image, url }, config)
     .then((response) => {
       const { data } = response
@@ -37,7 +37,7 @@ export const putTitleArticulo = ({ title, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/articulos/title/${id}`, { title }, config)
     .then((response) => {
       const { data } = response
@@ -55,7 +55,7 @@ export const putFechaArticulo = ({ fecha, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/articulos/fecha/${id}`, { fecha }, config)
     .then((response) => {
       const { data } = response
@@ -73,7 +73,7 @@ export const putTextoArticulo = ({ texto, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/articulos/texto/${id}`, { texto }, config)
     .then((response) => {
       const { data } = response
@@ -91,7 +91,7 @@ export const putUrlArticulo = ({ url, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/articulos/url/${id}`, { url }, config)
     .then((response) => {
       const { data } = response
@@ -110,7 +110,7 @@ export const putImageArticulo = ({ image, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/articulos/image/${id}`, { image }, config)
     .then((response) => {
       const { data } = response
@@ -129,7 +129,7 @@ export const deleteArticulo = ({ id }) => {
     }
   }
 
-  axios
+  return axios
     .delete(`${process.env.NEXT_PUBLIC_API_URL}/api/articulos/${id}`, config)
     .then((response) => {
       const { data } = response

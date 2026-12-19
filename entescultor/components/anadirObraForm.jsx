@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 import { createObra } from '@/services/obras'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function AnadirObraForm({ handleCrearObra, setExito, series }) {
   const [nombreObra, setNombreObra] = useState('')
@@ -27,7 +28,7 @@ export default function AnadirObraForm({ handleCrearObra, setExito, series }) {
         serieId: serie,
       }
 
-      createObra(obraAnadir)
+      await createObra(obraAnadir)
       setExito('Añadido con éxito')
       setTimeout(() => {
         setExito('')
@@ -35,7 +36,10 @@ export default function AnadirObraForm({ handleCrearObra, setExito, series }) {
 
       handleCrearObra()
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

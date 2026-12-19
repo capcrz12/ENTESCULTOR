@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 import { createCritica } from '@/services/criticas'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function AnadirCriticaForm ({ handleAnadirCritica, setExito }) {
   const [autor, setAutor] = useState('')
@@ -21,7 +22,7 @@ export default function AnadirCriticaForm ({ handleAnadirCritica, setExito }) {
     }
     
     try {      
-      createCritica(criticaAnadir)
+      await createCritica(criticaAnadir)
       setExito('Añadido con éxito')
       setTimeout(() => {
         setExito('')
@@ -29,7 +30,10 @@ export default function AnadirCriticaForm ({ handleAnadirCritica, setExito }) {
 
       handleAnadirCritica()
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
