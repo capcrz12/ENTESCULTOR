@@ -1,4 +1,5 @@
 const obrasRouter = require('express').Router()
+const mongoose = require('mongoose')
 const Obra = require('../models/Obra')
 const Serie = require('../models/Serie')
 const userExtractor = require('../middlewares/userExtractor')
@@ -30,19 +31,19 @@ obrasRouter.get('/', async (request, response, next) => {
   }
 })
 
-obrasRouter.get('/:serie', async (request, response, next) => {
-  const { serie } = request.params
+const SERIE_CAMPOS = { name: 1, image: 1 }
 
-  const serieId = await Serie.find({ name: serie })
+// Obras de las series con ese nombre, o null si no existe ninguna serie con ese nombre
+const obrasDeSerie = async (name) => {
+  const series = await Serie.find({ name })
+  if (series.length === 0) return null
+  return Obra.find({ serieId: { $in: series.map(serie => serie._id) } }).populate('serieId', SERIE_CAMPOS)
+}
 
-  const obra = await Obra.find({ serieId: serieId }).populate('serieId', {
-    // Populate == JOIN en SQL
-    name: 1, //(muestra la informacion del array obras)
-    image: 1, // Con : 1 decimos que queremos que se muestre
-  })
-
+obrasRouter.get('/serie/:name', async (request, response, next) => {
   try {
-    obra ? response.json(obra) : response.status(404).end()
+    const obras = await obrasDeSerie(request.params.name)
+    obras ? response.json(obras) : response.status(404).json({ error: 'La serie no existe' })
   } catch (err) {
     next(err)
   }
@@ -52,9 +53,15 @@ obrasRouter.get('/:id', async (request, response, next) => {
   try {
     const { id } = request.params
 
-    const obra = await Obra.findById(id)
+    // Compatibilidad: hasta #25 el listado por serie se pedía en /api/obras/<nombre de serie>.
+    // Si no es un id de Mongo, se trata como nombre de serie para no romper frontends antiguos.
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      const obras = await obrasDeSerie(id)
+      return obras ? response.json(obras) : response.status(404).json({ error: 'La serie no existe' })
+    }
 
-    obra ? response.json(obra) : response.status(404).end()
+    const obra = await Obra.findById(id).populate('serieId', SERIE_CAMPOS)
+    obra ? response.json(obra) : response.status(404).json({ error: 'La obra no existe' })
   } catch (err) {
     next(err)
   }

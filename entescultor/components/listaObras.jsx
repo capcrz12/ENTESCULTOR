@@ -2,9 +2,11 @@ import React from 'react'
 import styles from '@/styles/obras.module.css'
 import AmpliarImagen from './ampliarImagen'
 import { getObrasBySerie } from '@/services/obras'
+import { notFound } from 'next/navigation'
 
 export default async function ListaObras({ name }) {
   const obras = await getObrasBySerie(name)
+  if (!obras) notFound()
 
   return (
     <section className={styles.scroll}>
