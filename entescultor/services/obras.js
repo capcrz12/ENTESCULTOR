@@ -10,15 +10,22 @@ export const getAllObras = () => {
   }).then((res) => res.json())
 }
 
-// Devuelve null si la serie no existe (el backend responde 404)
-export const getObrasBySerie = (name) => {
-  return fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/obras/serie/${name}`, {
-    cache: 'no-store',
-  }).then((res) => {
-    if (res.status === 404) return null
-    if (!res.ok) throw new Error(`Error ${res.status} al cargar las obras de la serie`)
-    return res.json()
-  })
+// Devuelve null si la serie no existe (el backend responde 404 con { error })
+export const getObrasBySerie = async (name) => {
+  const api = process.env.NEXT_PUBLIC_API_URL
+  let res = await fetch(`${api}/api/obras/serie/${name}`, { cache: 'no-store' })
+
+  // Transición (#25): un backend anterior a /serie/:name responde 404 sin cuerpo.
+  // En ese caso se usa la ruta antigua, para que el frontend funcione con los dos
+  // backends (Preview contra producción y el rato entre los dos despliegues).
+  // Quitar cuando el backend nuevo esté en producción.
+  if (res.status === 404 && !(await res.clone().text())) {
+    res = await fetch(`${api}/api/obras/${name}`, { cache: 'no-store' })
+  }
+
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`Error ${res.status} al cargar las obras de la serie`)
+  return res.json()
 }
 
 export const createObra = async ({

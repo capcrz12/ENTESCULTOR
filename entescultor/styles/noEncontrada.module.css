@@ -1,0 +1,113 @@
+/* Página 404. Mobile-first: base para móvil, @media para pantallas grandes */
+
+.contenedor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6rem 1.5rem 2rem;
+
+  text-align: left;
+  user-select: none;
+}
+
+.codigo {
+  margin: 0;
+
+  color: #fff;
+  font-size: 6rem;
+  font-weight: 100;
+  line-height: 1;
+  letter-spacing: 0.5rem;
+}
+
+.titulo {
+  margin: 0;
+
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 200;
+  line-height: 1.2;
+}
+
+.texto {
+  max-width: 32rem;
+  margin: 0;
+
+  color: #d9d9d9;
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.enlaces {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+
+  margin-top: 1rem;
+}
+
+.enlace {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 300;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+
+  border-bottom: 0.5px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.enlace:hover,
+.enlace:focus-visible {
+  border-bottom-color: #fff;
+}
+
+.separador {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .contenedor {
+    position: fixed;
+    top: 25vh;
+    left: 10vw;
+
+    width: auto;
+    padding: 0;
+  }
+
+  .codigo {
+    font-size: 10rem;
+  }
+
+  .titulo {
+    font-size: 2.5rem;
+  }
+
+  .texto {
+    font-size: 1.25rem;
+  }
+
+  .enlaces {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .enlace {
+    font-size: 1.125rem;
+  }
+
+  .separador {
+    display: block;
+    width: 80px;
+    height: 0.5px;
+    background: #fff;
+  }
+}
