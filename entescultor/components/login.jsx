@@ -3,7 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState, useEffect } from 'react'
 import { login, emailRecovery } from '@/services/login'
-import { setToken } from '@/services/token'
+import { guardarSesion, borrarSesion, recuperarSesion, vigilarSesion } from '@/services/sesion'
 import LoginForm from '@/components/loginForm'
 import Gestion from '@/components/gestion'
 
@@ -15,14 +15,17 @@ export default function Login ({series, obras, autor, articulos, eventos, critic
   const [error, setError] = useState('')
   const [mensaje, setMensaje] = useState('')
 
-  // Para recuperar del localStorage el token y asi tener la sesion abierta al recargar
+  // Recupera la sesión guardada al recargar (si el token no ha caducado)
+  // y vigila las respuestas 401 para volver al login cuando la sesión caduque
   useEffect(() => {
-    const UsuarioLogueadoJSON = window.localStorage.getItem('UsuarioLogueado')
-    if (UsuarioLogueadoJSON) {
-      const usuario = JSON.parse(UsuarioLogueadoJSON)
-      setUsuario(usuario)
-      setToken(usuario.token)
-    }
+    const { usuario, caducada } = recuperarSesion()
+    if (usuario) setUsuario(usuario)
+    if (caducada) setError('Tu sesión ha caducado. Vuelve a iniciar sesión')
+
+    vigilarSesion(() => {
+      setUsuario(null)
+      setError('Tu sesión ha caducado. Vuelve a iniciar sesión')
+    })
   }, [])
 
   const handleLogin = async (event) => {
@@ -40,11 +43,7 @@ export default function Login ({series, obras, autor, articulos, eventos, critic
 
       // Guardamos el usuario en el lado del cliente para mantener la sesion iniciada
       // Lo correcto sería hacerlo con cookies en el lado del servidor
-      window.localStorage.setItem(
-        'UsuarioLogueado', JSON.stringify(usuario)
-      )
-
-      setToken(usuario.token)
+      guardarSesion(usuario)
       setUsuario(usuario)
       setNombreUsuario('')
       setPassword('')
@@ -79,10 +78,9 @@ export default function Login ({series, obras, autor, articulos, eventos, critic
   }
 
   const handleLogout = () => {
+    borrarSesion()
     setUsuario(null)
-    setToken(usuario.token)
-
-    window.localStorage.removeItem('UsuarioLogueado')
+    setError('')
   }
 
   return (
