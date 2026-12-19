@@ -30,19 +30,23 @@ obrasRouter.get('/', async (request, response, next) => {
   }
 })
 
-obrasRouter.get('/:serie', async (request, response, next) => {
-  const { serie } = request.params
-
-  const serieId = await Serie.find({ name: serie })
-
-  const obra = await Obra.find({ serieId: serieId }).populate('serieId', {
-    // Populate == JOIN en SQL
-    name: 1, //(muestra la informacion del array obras)
-    image: 1, // Con : 1 decimos que queremos que se muestre
-  })
-
+// Obras de una serie, buscada por su nombre. Va en /serie/:name para no chocar con /:id (#25)
+obrasRouter.get('/serie/:name', async (request, response, next) => {
   try {
-    obra ? response.json(obra) : response.status(404).end()
+    const { name } = request.params
+
+    const serie = await Serie.findOne({ name })
+    if (!serie) {
+      return response.status(404).json({ error: 'La serie no existe' })
+    }
+
+    const obras = await Obra.find({ serieId: serie._id }).populate('serieId', {
+      // Populate == JOIN en SQL
+      name: 1, //(muestra la informacion del array obras)
+      image: 1, // Con : 1 decimos que queremos que se muestre
+    })
+
+    response.json(obras)
   } catch (err) {
     next(err)
   }
