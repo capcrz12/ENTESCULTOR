@@ -28,6 +28,12 @@ module.exports = (request, response, next) => {
     return response.status(401).json({ error: 'El token de sesión no es válido. Vuelve a iniciar sesión' })
   }
 
+  // Todos los tokens que emite el backend caducan (login: 24 h). Uno sin fecha de caducidad
+  // es antiguo o no lo hemos emitido nosotros: se rechaza aunque la firma sea correcta.
+  if (typeof decodedToken.exp !== 'number') {
+    return response.status(401).json({ error: 'El token de sesión no es válido. Vuelve a iniciar sesión' })
+  }
+
   request.userId = decodedToken.id
   next()
 }
