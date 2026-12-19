@@ -1,9 +1,9 @@
-import styles from "@/styles/seccion.module.css";
-import React from "react";
-import { getAutor } from "@/services/autor";
+import styles from '@/styles/seccion.module.css'
+import React from 'react'
+import { getAutor } from '@/services/autor'
 
 export default async function ListaAutor() {
-  const autor = await getAutor();
+  const autor = await getAutor()
 
   return (
     <div className={styles.autor_container}>
@@ -16,5 +16,5 @@ export default async function ListaAutor() {
         />
       </div>
     </div>
-  );
+  )
 }

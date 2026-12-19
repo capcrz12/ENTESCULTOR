@@ -1,4 +1,10 @@
 module.exports = {
+  'ignorePatterns': ['node_modules/', '.next/'],
+  'settings': {
+    'react': {
+      'version': 'detect'
+    }
+  },
   'env': {
     'browser': true,
     'commonjs': true,
