@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 import { createEvento } from '@/services/eventos'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function AnadirEventoForm ({ handleAnadirEvento, setExito }) {
   const [title, setTitle] = useState('')
@@ -26,7 +27,7 @@ export default function AnadirEventoForm ({ handleAnadirEvento, setExito }) {
     }
     
     try {      
-      createEvento(eventoAnadir)
+      await createEvento(eventoAnadir)
       setExito('Añadido con éxito')
       setTimeout(() => {
         setExito('')
@@ -34,7 +35,10 @@ export default function AnadirEventoForm ({ handleAnadirEvento, setExito }) {
 
       handleAnadirEvento()
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

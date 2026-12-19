@@ -66,7 +66,7 @@ export const putTitleObra = ({ title, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/obras/title/${id}`,
       { title },
@@ -87,7 +87,7 @@ export const putAltoObra = ({ alto, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/obras/alto/${id}`,
       { alto },
@@ -108,7 +108,7 @@ export const putAnchoObra = ({ ancho, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/obras/ancho/${id}`,
       { ancho },
@@ -129,7 +129,7 @@ export const putLargoObra = ({ largo, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/obras/largo/${id}`,
       { largo },
@@ -150,7 +150,7 @@ export const putMaterialObra = ({ material, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/obras/material/${id}`,
       { material },
@@ -171,7 +171,7 @@ export const putSerieObra = ({ serieId, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/obras/serieId/${id}`,
       { serieId },
@@ -192,7 +192,7 @@ export const deleteImageObra = ({ image, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/obras/deleteImage/${id}`,
       { image },
@@ -214,7 +214,7 @@ export const uploadImageObra = ({ image, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/obras/uploadImage/${id}`,
       { image },
@@ -235,7 +235,7 @@ export const deleteObra = ({ id }) => {
     },
   }
 
-  axios
+  return axios
     .delete(`${process.env.NEXT_PUBLIC_API_URL}/api/obras/${id}`, config)
     .then((response) => {
       const { data } = response

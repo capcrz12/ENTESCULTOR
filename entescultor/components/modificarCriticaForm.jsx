@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useEffect, useState } from 'react'
 import { putAutorCritica, putFechaCritica, putTextoCritica, deleteImageCritica, uploadImageCritica } from '@/services/criticas'
+import { mensajeError } from '@/services/mensajeError'
 
 
 export default function ModificarCriticaForm ({ handleModificarCritica, setExito, criticas }) {
@@ -34,14 +35,17 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
         id: idCritica
       }
 
-      putAutorCritica(autorModificar)
+      await putAutorCritica(autorModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -55,14 +59,17 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
         id: idCritica
       }
         
-      putFechaCritica(fechaModificar)
+      await putFechaCritica(fechaModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -76,14 +83,17 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
         id: idCritica
       }
 
-      putTextoCritica(textoModificar)
+      await putTextoCritica(textoModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -97,14 +107,17 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
         id: idCritica
       }
 
-      deleteImageCritica(eventoModificar)
+      await deleteImageCritica(eventoModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -118,14 +131,17 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
         id: idCritica
       }
 
-      uploadImageCritica(eventoModificar)
+      await uploadImageCritica(eventoModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

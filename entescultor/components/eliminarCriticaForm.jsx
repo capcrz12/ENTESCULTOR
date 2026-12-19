@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState, useEffect } from 'react'
 import { deleteCritica } from '@/services/criticas'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function EliminarCriticaForm ({ handleEliminarCritica, setExito, criticas }) {
   const [idCritica, setIdCritica] = useState('')
@@ -30,14 +31,17 @@ export default function EliminarCriticaForm ({ handleEliminarCritica, setExito, 
     }
 
     try {
-      deleteCritica(eliminarCritica)
+      await deleteCritica(eliminarCritica)
       setExito('Eliminado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)  
       handleEliminarCritica()
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

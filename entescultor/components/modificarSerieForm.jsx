@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useEffect, useState } from 'react'
 import { putTitleSerie, putImageSerie } from '@/services/series'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function ModificarSerieForm ({ handleModificarSerie, setExito, series }) {
   const [idSerie, setIdSerie] = useState('')
@@ -26,13 +27,16 @@ export default function ModificarSerieForm ({ handleModificarSerie, setExito, se
         id: idSerie
       }
 
-      putTitleSerie(serieModificar)
+      await putTitleSerie(serieModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -46,14 +50,17 @@ export default function ModificarSerieForm ({ handleModificarSerie, setExito, se
         id: idSerie
       }
 
-      putImageSerie(serieModificar)
+      await putImageSerie(serieModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

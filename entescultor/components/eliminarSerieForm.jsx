@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState, useEffect } from 'react'
 import { deleteSerie } from '@/services/series'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function EliminarSerieForm ({ handleEliminarSerie, setExito, series }) {
   const [idSerie, setIdSerie] = useState('')
@@ -24,14 +25,17 @@ export default function EliminarSerieForm ({ handleEliminarSerie, setExito, seri
     }
 
     try {
-      deleteSerie(eliminarSerie)
+      await deleteSerie(eliminarSerie)
       setExito('Eliminado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)  
       handleEliminarSerie()
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

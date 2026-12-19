@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useEffect, useState } from 'react'
 import { putTitleObra, putAltoObra, putAnchoObra, putLargoObra, putMaterialObra, putSerieObra, deleteImageObra, uploadImageObra } from '@/services/obras'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function ModificarObraForm ({ handleModificarObra, setExito, obras, series }) {
   const [idObra, setIdObra] = useState('')
@@ -40,14 +41,17 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
         id: idObra
       }
 
-      putTitleObra(obraModificar)
+      await putTitleObra(obraModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -61,14 +65,17 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
         id: idObra
       }
 
-      putAltoObra(obraModificar)
+      await putAltoObra(obraModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
     
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -82,14 +89,17 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
         id: idObra
       }
 
-      putAnchoObra(obraModificar)
+      await putAnchoObra(obraModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
     
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -103,14 +113,17 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
         id: idObra
       }
 
-      putLargoObra(obraModificar)
+      await putLargoObra(obraModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
     
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -124,14 +137,17 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
         id: idObra
       }
 
-      putMaterialObra(obraModificar)
+      await putMaterialObra(obraModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
     
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -145,14 +161,17 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
         id: idObra
       }
 
-      putSerieObra(obraModificar)
+      await putSerieObra(obraModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
     
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -166,14 +185,17 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
         id: idObra
       }
 
-      deleteImageObra(ObraModificar)
+      await deleteImageObra(ObraModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -187,14 +209,17 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
         id: idObra
       }
 
-      uploadImageObra(ObraModificar)
+      await uploadImageObra(ObraModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

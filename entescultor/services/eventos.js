@@ -19,7 +19,7 @@ export const createEvento = ({ title, fecha, nota, url, images, enlace }) => {
     }
   }
 
-  axios
+  return axios
     .post(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos`, { title, fecha, nota, url, images, enlace }, config)
     .then((response) => {
       const { data } = response
@@ -37,7 +37,7 @@ export const putTitleEvento = ({ title, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/title/${id}`, { title }, config)
     .then((response) => {
       const { data } = response
@@ -55,7 +55,7 @@ export const putFechaEvento = ({ fecha, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/fecha/${id}`, { fecha }, config)
     .then((response) => {
       const { data } = response
@@ -73,7 +73,7 @@ export const putNotaEvento = ({ nota, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/nota/${id}`, { nota }, config)
     .then((response) => {
       const { data } = response
@@ -91,7 +91,7 @@ export const putUrlEvento = ({ url, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/url/${id}`, { url }, config)
     .then((response) => {
       const { data } = response
@@ -109,7 +109,7 @@ export const putEnlaceEvento = ({ enlace, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/enlace/${id}`, { enlace }, config)
     .then((response) => {
       const { data } = response
@@ -127,7 +127,7 @@ export const deleteImageEvento = ({ image, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/deleteImage/${id}`, { image }, config)
     .then((response) => {
       const { data } = response
@@ -146,7 +146,7 @@ export const uploadImageEvento = ({ image, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/uploadImage/${id}`, { image }, config)
     .then((response) => {
       const { data } = response
@@ -165,7 +165,7 @@ export const deleteEvento = ({ id }) => {
     }
   }
 
-  axios
+  return axios
     .delete(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/${id}`, config)
     .then((response) => {
       const { data } = response

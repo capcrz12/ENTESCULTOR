@@ -39,7 +39,7 @@ export const putTitleSerie = ({ name, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/series/title/${id}`,
       { name },
@@ -60,7 +60,7 @@ export const putImageSerie = ({ image, id }) => {
     },
   }
 
-  axios
+  return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/series/image/${id}`,
       { image },
@@ -101,7 +101,7 @@ export const deleteSerie = ({ id }) => {
     },
   }
 
-  axios
+  return axios
     .delete(`${process.env.NEXT_PUBLIC_API_URL}/api/series/${id}`, config)
     .then((response) => {
       const { data } = response

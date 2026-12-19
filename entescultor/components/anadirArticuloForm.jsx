@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 import { createArticulo } from '@/services/articulos'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function AnadirArticuloForm ({ handleAnadirArticulo, setExito }) {
   const [titulo, setTitulo] = useState('')
@@ -23,7 +24,7 @@ export default function AnadirArticuloForm ({ handleAnadirArticulo, setExito }) 
     }
     
     try {      
-      createArticulo(articuloAnadir)
+      await createArticulo(articuloAnadir)
       setExito('Añadido con éxito')
       setTimeout(() => {
         setExito('')
@@ -31,7 +32,10 @@ export default function AnadirArticuloForm ({ handleAnadirArticulo, setExito }) 
 
       handleAnadirArticulo()
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

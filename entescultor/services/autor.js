@@ -18,7 +18,7 @@ export const createTextoAutor = ({ texto }) => {
     }
   }
 
-  axios
+  return axios
     .post(`${process.env.NEXT_PUBLIC_API_URL}/api/autor`, { texto }, config)
     .then((response) => {
       const { data } = response
@@ -37,7 +37,7 @@ export const putImageAutor = ({ image }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/autor/image`, { image }, config)
     .then((response) => {
       const { data } = response
@@ -55,7 +55,7 @@ export const putAutor = ({ texto, id }) => {
     }
   }
 
-  axios
+  return axios
     .put(`${process.env.NEXT_PUBLIC_API_URL}/api/autor/${id}`, { texto }, config)
     .then((response) => {
       const { data } = response

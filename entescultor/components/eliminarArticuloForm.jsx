@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState, useEffect } from 'react'
 import { deleteArticulo } from '@/services/articulos'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function EliminarArticuloForm ({ handleEliminarArticulo, setExito, articulos }) {
   const [idArticulo, setIdArticulo] = useState('')
@@ -30,14 +31,17 @@ export default function EliminarArticuloForm ({ handleEliminarArticulo, setExito
     }
 
     try {
-      deleteArticulo(eliminarArticulo)
+      await deleteArticulo(eliminarArticulo)
       setExito('Eliminado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)  
       handleEliminarArticulo()
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

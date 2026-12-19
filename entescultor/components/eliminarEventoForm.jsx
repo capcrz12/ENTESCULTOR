@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState, useEffect } from 'react'
 import { deleteEvento } from '@/services/eventos'
+import { mensajeError } from '@/services/mensajeError'
 
 export default function EliminarEventoForm ({ handleEliminarEvento, setExito, eventos }) {
   const [idEvento, setIdEvento] = useState('')
@@ -32,14 +33,17 @@ export default function EliminarEventoForm ({ handleEliminarEvento, setExito, ev
     }
 
     try {
-      deleteEvento(eliminarEvento)
+      await deleteEvento(eliminarEvento)
       setExito('Eliminado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)  
       handleEliminarEvento()
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }

@@ -3,6 +3,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useEffect, useState } from 'react'
 import { putTitleArticulo, putFechaArticulo, putTextoArticulo, putUrlArticulo, putImageArticulo } from '@/services/articulos'
+import { mensajeError } from '@/services/mensajeError'
 
 
 export default function ModificarArticuloForm ({ handleModificarArticulo, setExito, articulos }) {
@@ -37,14 +38,17 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
         id: idArticulo
       }
 
-      putTitleArticulo(tituloModificar)
+      await putTitleArticulo(tituloModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -58,14 +62,17 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
         id: idArticulo
       }
 
-      putFechaArticulo(fechaModificar)
+      await putFechaArticulo(fechaModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -79,14 +86,17 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
         id: idArticulo
       }
 
-      putTextoArticulo(textoModificar)
+      await putTextoArticulo(textoModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -100,14 +110,17 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
         id: idArticulo
       }
 
-      putUrlArticulo(urlModificar)
+      await putUrlArticulo(urlModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
  
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
@@ -121,14 +134,17 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
         id: idArticulo
       }
 
-      putImageArticulo(articuloModificar)
+      await putImageArticulo(articuloModificar)
       setExito('Modificado con éxito')
       setTimeout(() => {
         setExito('')
       }, 4000)
 
     } catch (error) {
-      setExito('Error al realizar la subida')
+      setExito(`Error: ${mensajeError(error)}`)
+      setTimeout(() => {
+        setExito('')
+      }, 8000)
       console.error(error)
     }
   }
