@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger-main.cjs\"",
+            "timeout": 15,
+            "statusMessage": "Comprobando si afecta a la rama principal..."
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/eslint-antes-de-commit.cjs\"",
+            "timeout": 120,
+            "statusMessage": "Pasando ESLint antes del commit..."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+# ENTESCULTOR
+
+Web del escultor Indalecio Pérez Entrena (sustituye a entescultor.com). La desarrolla una sola persona.
+Los textos de la web, los mensajes de commit, los issues y los PR se escriben **en español**.
+
+## Estructura
+
+Monorepo con workspaces de npm (`package.json` raíz):
+
+- `entescultor/`: frontend en **Next.js 13 (App Router)** y React 18.
+  - `app/(pagina)/…`: web pública (inicio, autor, series, eventos, críticas, artículos).
+  - `app/(gestion)/gestion/page.jsx` + `components/gestion.jsx`: panel interno (web de gestión).
+  - `components/`: componentes y formularios del panel. `services/*.js`: llamadas axios al backend. `styles/*.module.css`: CSS Modules.
+- `backend/`: API **Express + Mongoose** (MongoDB Atlas). Entrada: `backend/api/index.js`.
+  - `controllers/`, `models/`, `middlewares/userExtractor.js` (JWT), `cloudinaryConfig.js`.
+- Las imágenes viven en **Cloudinary**: el panel las sube desde el navegador con un preset sin firmar (ver #30).
+
+## Despliegue (importante)
+
+- Vercel con integración de Git, con **dos proyectos**: `entescultor-entescultor` (frontend) y `entback` (backend, serverless; `backend/vercel.json` reescribe todo a `/api`).
+- **Un push o merge a `main` despliega en producción automáticamente.** Las demás ramas generan *Preview deployments*.
+- Por eso nunca hagas push ni merge a `main` sin la aprobación explícita del usuario. El hook `.claude/hooks/proteger-main.cjs` lo exige.
+
+## Comandos
+
+```bash
+npm install                     # en la raíz (instala ambos workspaces)
+                                # si falla por registry.npmmirror.com: npm install --replace-registry-host=always
+npm run dev   -w entescultor    # frontend en http://localhost:3000
+npm run build -w entescultor    # build de producción (compruébalo antes de abrir un PR)
+node backend/api/index.js       # backend local (el script "dev" del backend apunta a un index.js que no existe)
+npx eslint <archivos>           # lint (.eslintrc.js: 2 espacios, comillas simples, sin punto y coma)
+```
+
+No hay tests automatizados todavía.
+
+Variables de entorno, en `.env` y nunca en el repo:
+- Backend: `MONGO_DB_URI`, `SECRET`, `PORT`, `CLOUDINARY_*`, `EMAIL_USER`, `EMAIL_PASS`, `FRONTEND_URL`.
+- Frontend: `API_URL` / `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CLOUDINARY_*`.
+
+## Flujo de trabajo
+
+- La planificación está en GitHub Issues, con etiquetas `[F1]`–`[F6]` por fase. La hoja de ruta y el orden recomendado están en el issue **#58**.
+- **Un issue → una rama → un PR**. El cuerpo del PR lleva `Closes #N`. Para trabajar un issue, usa la skill `trabajar-issue` ("haz el #N").
+- Antes de cada `git commit` un hook pasa ESLint sobre los archivos del commit y lo bloquea si hay errores. El código antiguo tiene muchos errores de estilo: si tocas un archivo, arregla su lint (`npx eslint --fix <archivo>`) en el mismo commit.
+- GitHub solo vía `gh api` (REST).
+
+## Reglas
+
+- No leas, edites ni subas `.env` ni secretos.
+- CSS **mobile-first**: estilos base para móvil y `@media (min-width: …)` para pantallas grandes (#59). Menú móvil: overlay a pantalla completa (#60).
+- Los endpoints `PUT` del backend se están unificando (#33): no añadas nuevos endpoints `PUT /campo/:id` por campo.
+- Las funciones de `services/` deben devolver la promesa (`return axios…`) y el panel no debe mostrar éxito si la petición falla (#24).
+- No subas dependencias de versión mayor sin un issue que lo pida (#29).
