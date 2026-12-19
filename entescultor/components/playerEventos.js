@@ -1,13 +1,13 @@
-"use client";
+'use client'
 
-import React from "react";
-import ReactPlayer from "react-player";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-import Slider from "react-slick";
-import { RViewer, RViewerTrigger } from "react-viewerjs";
-import styles from "@/styles/eventos.module.css";
-import Link from "next/link";
+import React from 'react'
+import ReactPlayer from 'react-player'
+import 'slick-carousel/slick/slick.css'
+import 'slick-carousel/slick/slick-theme.css'
+import Slider from 'react-slick'
+import { RViewer, RViewerTrigger } from 'react-viewerjs'
+import styles from '@/styles/eventos.module.css'
+import Link from 'next/link'
 
 export default function PlayerEventos({ eventos }) {
   const settings = {
@@ -16,7 +16,7 @@ export default function PlayerEventos({ eventos }) {
     speed: 500,
     slidesToShow: 1,
     slidesToScroll: 1,
-  };
+  }
 
   const options = {
     toolbar: {
@@ -29,7 +29,7 @@ export default function PlayerEventos({ eventos }) {
       flipVertical: false,
       oneToOne: false,
     },
-  };
+  }
 
   return (
     <Slider {...settings} className={styles.seccion}>
@@ -39,7 +39,7 @@ export default function PlayerEventos({ eventos }) {
           <div>
             <p className={styles.fecha}>{evento.fecha}</p>
             <p className={styles.nota}>{evento.nota}</p>
-            {evento.enlace !== undefined && evento.enlace !== "" && (
+            {evento.enlace !== undefined && evento.enlace !== '' && (
               <Link
                 href={evento.enlace}
                 target="_blank"
@@ -48,7 +48,7 @@ export default function PlayerEventos({ eventos }) {
                 {evento.enlace}
               </Link>
             )}
-            {evento.url !== "" && (
+            {evento.url !== '' && (
               <div className={styles.divVideo}>
                 <ReactPlayer
                   url={evento.url}
@@ -82,5 +82,5 @@ export default function PlayerEventos({ eventos }) {
         </article>
       ))}
     </Slider>
-  );
+  )
 }

@@ -1,11 +1,11 @@
-"use client";
+'use client'
 
-import styles from "@/styles/criticas.module.css";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-import React from "react";
-import Slider from "react-slick";
-import { RViewer, RViewerTrigger } from "react-viewerjs";
+import styles from '@/styles/criticas.module.css'
+import 'slick-carousel/slick/slick.css'
+import 'slick-carousel/slick/slick-theme.css'
+import React from 'react'
+import Slider from 'react-slick'
+import { RViewer, RViewerTrigger } from 'react-viewerjs'
 
 export default function CarruselCriticas({ criticas }) {
   const settings = {
@@ -14,7 +14,7 @@ export default function CarruselCriticas({ criticas }) {
     speed: 500,
     slidesToShow: 1,
     slidesToScroll: 1,
-  };
+  }
 
   const options = {
     toolbar: {
@@ -27,7 +27,7 @@ export default function CarruselCriticas({ criticas }) {
       flipVertical: false,
       oneToOne: false,
     },
-  };
+  }
 
   return (
     <Slider {...settings} className={styles.seccion}>
@@ -56,11 +56,11 @@ export default function CarruselCriticas({ criticas }) {
                 </Slider>
               </div>
             ) : (
-              ""
+              ''
             )}
           </div>
         </article>
       ))}
     </Slider>
-  );
+  )
 }

@@ -1,20 +1,20 @@
-"use client";
+'use client'
 
-import styles from "@/styles/gestion.module.css";
-import React, { useState } from "react";
-import { createObra } from "@/services/obras";
+import styles from '@/styles/gestion.module.css'
+import React, { useState } from 'react'
+import { createObra } from '@/services/obras'
 
 export default function AnadirObraForm({ handleCrearObra, setExito, series }) {
-  const [nombreObra, setNombreObra] = useState("");
-  const [material, setMaterial] = useState("");
-  const [largo, setLargo] = useState("");
-  const [ancho, setAncho] = useState("");
-  const [alto, setAlto] = useState("");
-  const [serie, setSerie] = useState("");
-  const [images, setImages] = useState([]);
+  const [nombreObra, setNombreObra] = useState('')
+  const [material, setMaterial] = useState('')
+  const [largo, setLargo] = useState('')
+  const [ancho, setAncho] = useState('')
+  const [alto, setAlto] = useState('')
+  const [serie, setSerie] = useState('')
+  const [images, setImages] = useState([])
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
+    event.preventDefault()
 
     try {
       const obraAnadir = {
@@ -25,20 +25,20 @@ export default function AnadirObraForm({ handleCrearObra, setExito, series }) {
         ancho,
         alto,
         serieId: serie,
-      };
+      }
 
-      createObra(obraAnadir);
-      setExito("Añadido con éxito");
+      createObra(obraAnadir)
+      setExito('Añadido con éxito')
       setTimeout(() => {
-        setExito("");
-      }, 4000);
+        setExito('')
+      }, 4000)
 
-      handleCrearObra();
+      handleCrearObra()
     } catch (error) {
-      setExito("Error al realizar la subida");
-      console.error(error);
+      setExito('Error al realizar la subida')
+      console.error(error)
     }
-  };
+  }
 
   return (
     <form
@@ -132,5 +132,5 @@ export default function AnadirObraForm({ handleCrearObra, setExito, series }) {
       </div>
       <button type="submit">Añadir</button>
     </form>
-  );
+  )
 }

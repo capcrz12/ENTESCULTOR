@@ -27,9 +27,10 @@ Monorepo con workspaces de npm (`package.json` raíz):
 npm install                     # en la raíz (instala ambos workspaces)
                                 # si falla por registry.npmmirror.com: npm install --replace-registry-host=always
 npm run dev   -w entescultor    # frontend en http://localhost:3000
-npm run build -w entescultor    # build de producción (compruébalo antes de abrir un PR)
+npm run build -w entescultor    # build de producción (incluye ESLint; necesita NEXT_PUBLIC_API_URL,
+                                # sin backend real basta una API simulada que devuelva [])
 node backend/api/index.js       # backend local (el script "dev" del backend apunta a un index.js que no existe)
-npx eslint <archivos>           # lint (.eslintrc.js: 2 espacios, comillas simples, sin punto y coma)
+npm run lint                    # ESLint en todo el repo (.eslintrc.js: 2 espacios, comillas simples, sin punto y coma)
 ```
 
 No hay tests automatizados todavía.
@@ -42,7 +43,7 @@ Variables de entorno, en `.env` y nunca en el repo:
 
 - La planificación está en GitHub Issues, con etiquetas `[F1]`–`[F6]` por fase. La hoja de ruta y el orden recomendado están en el issue **#58**.
 - **Un issue → una rama → un PR**. El cuerpo del PR lleva `Closes #N`. Para trabajar un issue, usa la skill `trabajar-issue` ("haz el #N").
-- Antes de cada `git commit` un hook pasa ESLint sobre los archivos del commit y lo bloquea si hay errores. El código antiguo tiene muchos errores de estilo: si tocas un archivo, arregla su lint (`npx eslint --fix <archivo>`) en el mismo commit.
+- Antes de cada `git commit` un hook pasa ESLint sobre los archivos del commit y lo bloquea si hay errores. `npm run lint` debe quedar siempre a 0 errores (`npx eslint --fix <archivo>` arregla casi todo).
 - GitHub solo vía `gh api` (REST).
 
 ## Reglas

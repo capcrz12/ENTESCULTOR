@@ -1,17 +1,17 @@
-require("dotenv").config();
+require('dotenv').config()
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
     domains: [
-      "via.placeholder.com",
-      "www.entescultor.com",
-      "localhost",
-      "entback.vercel.app",
+      'via.placeholder.com',
+      'www.entescultor.com',
+      'localhost',
+      'entback.vercel.app',
     ],
   },
   reactStrictMode: true,
-};
+}
 
 module.exports = {
   env: {
@@ -22,12 +22,12 @@ module.exports = {
   async redirects() {
     return [
       {
-        source: "/inicip.php",
-        destination: "/",
+        source: '/inicip.php',
+        destination: '/',
         permanent: true, // redirección 308 permanente
       },
-    ];
+    ]
   },
-};
+}
 
-module.exports = nextConfig;
+module.exports = nextConfig

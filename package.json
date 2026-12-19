@@ -9,23 +9,12 @@
   ],
   "main": "index.js",
   "scripts": {
+    "lint": "eslint entescultor backend --ext .js,.jsx",
     "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "eslintConfig": {
-    "extends": [
-      "./node_modules/standard/eslintrc.json"
-    ],
-    "rules": {
-      "indent": [
-        "error",
-        2
-      ]
-    }
   },
   "devDependencies": {
     "eslint": "8.49.0",
-    "eslint-plugin-react": "7.33.2",
-    "standard": "17.1.0"
+    "eslint-plugin-react": "7.33.2"
   },
   "keywords": [],
   "author": "",

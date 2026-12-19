@@ -1,12 +1,12 @@
-"use client";
+'use client'
 
-import Link from "next/link";
-import styles from "@/styles/articulos.module.css";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
-import React, { useEffect } from "react";
-import Slider from "react-slick";
-import { RViewer, RViewerTrigger } from "react-viewerjs";
+import Link from 'next/link'
+import styles from '@/styles/articulos.module.css'
+import 'slick-carousel/slick/slick.css'
+import 'slick-carousel/slick/slick-theme.css'
+import React from 'react'
+import Slider from 'react-slick'
+import { RViewer, RViewerTrigger } from 'react-viewerjs'
 
 export default function CarruselArticulos({ articulos }) {
   const settings = {
@@ -15,7 +15,7 @@ export default function CarruselArticulos({ articulos }) {
     speed: 500,
     slidesToShow: 1,
     slidesToScroll: 1,
-  };
+  }
 
   const options = {
     toolbar: {
@@ -28,7 +28,7 @@ export default function CarruselArticulos({ articulos }) {
       flipVertical: false,
       oneToOne: false,
     },
-  };
+  }
 
   return (
     <Slider {...settings} className={styles.seccion}>
@@ -38,7 +38,7 @@ export default function CarruselArticulos({ articulos }) {
           <div className={styles.fecha}>{articulo.fecha}</div>
           <div className={styles.texto}>{articulo.texto}</div>
           <div className={styles.div_image}>
-            {articulo.image !== "" && articulo.image !== undefined ? (
+            {articulo.image !== '' && articulo.image !== undefined ? (
               <RViewer options={options} imageUrls={`${articulo.image}`}>
                 <RViewerTrigger>
                   <img
@@ -49,7 +49,7 @@ export default function CarruselArticulos({ articulos }) {
                 </RViewerTrigger>
               </RViewer>
             ) : (
-              ""
+              ''
             )}
           </div>
           <Link className={styles.enlace} href={articulo.url} target="_blank">
@@ -58,5 +58,5 @@ export default function CarruselArticulos({ articulos }) {
         </article>
       ))}
     </Slider>
-  );
+  )
 }

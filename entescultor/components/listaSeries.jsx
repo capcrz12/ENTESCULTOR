@@ -1,36 +1,34 @@
-"use client";
+'use client'
 
-import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import styles from "@/styles/series.module.css";
-import { getAllSeries } from "@/services/series";
+import React, { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import styles from '@/styles/series.module.css'
+import { getAllSeries } from '@/services/series'
 
 export default function ListaSeries() {
-  const [series, setSeries] = useState([]);
-  const scrollRef = useRef(null);
-  const pathname = usePathname();
+  const [series, setSeries] = useState([])
+  const scrollRef = useRef(null)
 
   // Fetch series
   useEffect(() => {
     const fetchData = async () => {
-      const data = await getAllSeries();
-      setSeries(data);
-    };
-    fetchData();
-  }, []);
+      const data = await getAllSeries()
+      setSeries(data)
+    }
+    fetchData()
+  }, [])
 
   // Restaurar scroll después de montar y cargar contenido
   useEffect(() => {
-    const saved = sessionStorage.getItem("scrollPosition");
+    const saved = sessionStorage.getItem('scrollPosition')
 
     if (scrollRef.current && saved) {
       // Espera un tick para asegurarte de que el DOM está renderizado
       setTimeout(() => {
-        scrollRef.current.scrollTop = parseInt(saved, 10);
-      }, 0);
+        scrollRef.current.scrollTop = parseInt(saved, 10)
+      }, 0)
     }
-  }, [series]); // espera a que las series estén cargadas
+  }, [series]) // espera a que las series estén cargadas
 
   return (
     <section className={styles.scroll}>
@@ -42,10 +40,10 @@ export default function ListaSeries() {
               onClick={() => {
                 if (scrollRef.current) {
                   sessionStorage.setItem(
-                    "scrollPosition",
+                    'scrollPosition',
                     scrollRef.current.scrollTop.toString()
-                  );
-                  console.log("Scroll guardado:", scrollRef.current.scrollTop);
+                  )
+                  console.log('Scroll guardado:', scrollRef.current.scrollTop)
                 }
               }}
               className={styles.serie}
@@ -61,5 +59,5 @@ export default function ListaSeries() {
         ))}
       </div>
     </section>
-  );
+  )
 }
