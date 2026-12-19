@@ -7,11 +7,12 @@ Repositorio dedicado al desarrollo de la segunda versión de página web donde s
 
 ## Tabla de contenidos
 * [Finalidad](#Finalidad)
+* [Despliegue](#Despliegue)
+* [Desarrollador](#Desarrollador)
 * [Contenido](#Contenido)
 * [Estructura](#Estructura)
   * [FrontEnd](#FrontEnd)
   * [BackEnd](#BackEnd)
-* [Desarrollador](#Desarrollador)
 
 ***
 
@@ -20,6 +21,22 @@ La finalidad de este proyecto es sustituir la primera y [original](https://www.e
 sino desarrollar una nueva con un nuevo software y un estilo diferente. Además, como objetivos secundarios se presenta el aprendizaje
 del desarrollador y autor del proyecto, Carlos Pérez Cruz, en nuevos lenguajes y metodologías de desarrollo web, de forma totalmente
 autodidacta.
+
+***
+
+## Despliegue
+
+La aplicación está desplegada en varios servicios externos. El código fuente se encuentra en [GitHub](https://github.com/capcrz12/ENTESCULTOR).
+
+| Componente | Servicio | URL / detalle |
+|---|---|---|
+| **Frontend** (Next.js, carpeta `entescultor/`) | [Vercel](https://vercel.com/) | [https://www.entescultor.com](https://www.entescultor.com) |
+| **Backend / API** (Express, carpeta `backend/`) | [Vercel](https://vercel.com/) | [https://entback.vercel.app](https://entback.vercel.app) |
+| **Dominio** (`entescultor.com`) | [OVHcloud](https://www.ovhcloud.com/) | Registro del dominio; el DNS apunta al frontend en Vercel |
+| **Base de datos** | [MongoDB Atlas](https://www.mongodb.com/atlas) | Base de datos `entescultor` (variable de entorno `MONGO_DB_URI`) |
+| **Imágenes** | [Cloudinary](https://cloudinary.com/) | Almacenamiento en la nube; MongoDB guarda solo las URLs |
+
+El frontend se comunica con la API a través de la variable de entorno `NEXT_PUBLIC_API_URL`, que apunta al backend en Vercel. Las imágenes se suben a Cloudinary (directamente desde el frontend en el caso de las obras, o a través del backend en el resto de entidades).
 
 ***
 
