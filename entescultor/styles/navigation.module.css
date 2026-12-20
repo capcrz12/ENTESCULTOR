@@ -335,9 +335,16 @@
     color: inherit;
   }
 
+  /* En escritorio la sección actual va en negrita y subrayada, sin el punto del móvil */
   .punto {
-    width: 6px;
-    height: 6px;
+    display: none;
+  }
+
+  .enlaces a[aria-current] {
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.45em;
   }
 
   /* «Atrás» bajo el header, a la izquierda, con su texto */
