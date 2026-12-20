@@ -176,6 +176,21 @@
   -webkit-touch-callout: none;
 }
 
+/*
+ * Con la proporción de la foto (#89), la imagen y su hueco con brillo miden desde el
+ * principio lo mismo que medirá la foto: el tamaño más grande que cabe en la caja.
+ * Así nada se mueve al llegar la foto.
+ */
+.conProporcion {
+  --hueco-ancho: min(100cqw, calc(100cqh * var(--proporcion)));
+  --hueco-alto: min(100cqh, calc(100cqw / var(--proporcion)));
+}
+
+.conProporcion .imagen {
+  width: min(100cqw, calc(100cqh * var(--proporcion)));
+  aspect-ratio: var(--proporcion);
+}
+
 /* Puntos (móvil) o miniaturas (escritorio) y contador de fotos */
 .controles {
   min-height: 1.5rem;

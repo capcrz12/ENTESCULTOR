@@ -56,31 +56,36 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
   return (
     <div className={styles.galeria} role='group' aria-label={`Fotos de ${obra.title}`}>
       <div ref={pistaRef} className={`${styles.pista} ${total < 2 ? styles.unica : ''}`}>
-        {imagenes.map((imagen, i) => (
-          <div
-            key={imagen}
-            ref={(el) => { fotosRef.current[i] = el }}
-            data-indice={i}
-            className={styles.foto}
-            // hueco con brillo mientras se descarga la foto (globals.css)
-            data-hueco-imagen=''
-          >
-            <button
-              type='button'
-              className={styles.abrir}
-              aria-label={`Ampliar foto ${i + 1} de ${total} de ${obra.title}`}
-              onClick={() => setVisor(i)}
+        {imagenes.map((imagen, i) => {
+          // ancho / alto de la foto, si se conoce: reserva su sitio exacto (#89)
+          const proporcion = obra.proporciones?.[i]
+          return (
+            <div
+              key={imagen}
+              ref={(el) => { fotosRef.current[i] = el }}
+              data-indice={i}
+              className={`${styles.foto} ${proporcion ? styles.conProporcion : ''}`}
+              // hueco con brillo mientras se descarga la foto (globals.css), del tamaño de la foto
+              data-hueco-imagen=''
+              style={proporcion ? { '--proporcion': proporcion } : undefined}
             >
-              <ImagenCarga
-                src={imagen}
-                alt={obra.title}
-                className={styles.imagen}
-                loading={cargar ? 'eager' : 'lazy'}
-                draggable='false'
-              />
-            </button>
-          </div>
-        ))}
+              <button
+                type='button'
+                className={styles.abrir}
+                aria-label={`Ampliar foto ${i + 1} de ${total} de ${obra.title}`}
+                onClick={() => setVisor(i)}
+              >
+                <ImagenCarga
+                  src={imagen}
+                  alt={obra.title}
+                  className={styles.imagen}
+                  loading={cargar ? 'eager' : 'lazy'}
+                  draggable='false'
+                />
+              </button>
+            </div>
+          )
+        })}
       </div>
 
       <VisorImagenes
