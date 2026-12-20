@@ -85,6 +85,14 @@
 
   scroll-snap-align: start;
   scroll-snap-stop: always;
+
+  /*
+   * La obra se ve solo cuando ocupa buena parte de la pantalla: invisible por debajo
+   * del 30 % y del todo visible desde el 70 %. Así no asoma un trozo de la anterior o
+   * de la siguiente. Sin JavaScript --visible no existe y la obra se ve siempre.
+   */
+  opacity: clamp(0, (var(--visible, 1) - 0.3) * 2.5, 1);
+  transition: opacity 0.15s linear;
 }
 
 .galeria {

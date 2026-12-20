@@ -31,13 +31,17 @@ export default function ListaObras ({ serie, obras = [] }) {
     destino?.scrollIntoView({ behavior: suave ? comportamiento() : 'auto', block: 'start' })
   }
 
-  // Obra en pantalla
+  // Obra en pantalla y cuánto se ve de cada una (--visible, de 0 a 1): el CSS oculta
+  // el trozo de la obra vecina que asoma, por ejemplo cuando la barra del navegador
+  // del móvil cambia el alto de la pantalla
   useEffect(() => {
+    const umbrales = Array.from({ length: 21 }, (_, i) => i / 20)
     const observador = new IntersectionObserver((entradas) => {
       entradas.forEach((entrada) => {
-        if (entrada.isIntersecting) setActiva(Number(entrada.target.dataset.indice))
+        entrada.target.style.setProperty('--visible', entrada.intersectionRatio.toFixed(2))
+        if (entrada.intersectionRatio >= 0.6) setActiva(Number(entrada.target.dataset.indice))
       })
-    }, { threshold: 0.6 })
+    }, { threshold: umbrales })
     obrasRef.current.forEach((obra) => obra && observador.observe(obra))
     return () => observador.disconnect()
   }, [obras])
