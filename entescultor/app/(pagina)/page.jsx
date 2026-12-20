@@ -7,7 +7,7 @@ export default async function HomePage () {
   const obras = await getAllObras()
 
   return (
-    <div className={styles.presentacion}>
+    <div className={`${styles.presentacion} ${styles.portada}`}>
       <div className={styles.indalecio}>Indalecio <br />Pérez Entrena</div>
       <div className={styles.info}>Pulsa el play para realizar un recorrido a través de las series y obras del autor, Indalecio Pérez Entrena</div>
       <div className={styles.play}>

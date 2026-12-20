@@ -1,258 +1,110 @@
-.scroll {
+/*
+ * Listado de series. Mobile-first: título arriba y debajo un scroll vertical con
+ * snap en el que cada serie ocupa todo el alto. En dos columnas, el título va a
+ * la izquierda y el scroll a la derecha.
+ */
+
+.pagina {
+  box-sizing: border-box;
+  height: var(--alto-contenido);
+  padding-top: var(--esp-4);
+
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: var(--esp-3);
+}
 
-  width: 55vw;
-  height: 97vh;
-
-  position: fixed;
-  right: 2vw;
-  top: 30px;
-  margin-top: 100px;
+.scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
 }
 
 .child {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 99%;
-  height: 97vh;
-  overflow: scroll;
+  flex: 1;
   overflow-x: hidden;
-  scrollbar-width: none;
+  overflow-y: auto;
   scroll-behavior: smooth;
   scroll-snap-type: y mandatory;
-  gap: 1000px;
+  scrollbar-width: none;
 }
 
 .child::-webkit-scrollbar {
-  -webkit-appearance: none;
-}
-
-.child::-webkit-scrollbar:vertical {
-  width: 10px;
-}
-
-.child::-webkit-scrollbar-button:increment,
-.contenedor::-webkit-scrollbar-button {
   display: none;
 }
 
-.child::-webkit-scrollbar:horizontal {
-  height: 10px;
-}
+/* Cada serie ocupa el alto del scroll; las medidas de la imagen son relativas a ella (cqw/cqh) */
+.contenedor {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--esp-3);
 
-.child::-webkit-scrollbar-thumb {
-  background-color: #797979;
-  border-radius: 20px;
-}
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-.image {
-  max-height: 60vh;
-  max-width: 25vw;
-  image-rendering: auto;
-  aspect-ratio: auto;
-
-  border-radius: 28px;
-  box-shadow: 0px 4px 25px 0px rgba(0, 0, 0, 1);
-  transition: 0.5s;
-}
-
-.image:hover {
-  transform: scale(1.02);
+  container-type: size;
+  scroll-snap-align: start;
 }
 
 .serie {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
-  gap: 100px;
+  gap: var(--esp-3);
+}
+
+.image {
+  display: block;
+  max-width: 80cqw;
+  max-height: calc(100cqh - 4rem);
+
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-imagen);
+  transition: transform var(--transicion);
 }
 
 .texto {
-  color: #fff;
-  font-size: 50px;
-  font-style: thin;
+  margin: 0;
+
+  color: var(--color-texto);
+  font-size: var(--fs-xl);
   font-weight: 200;
-  line-height: 98px; /* 326.667% */
   letter-spacing: 5px;
   text-transform: uppercase;
-  text-shadow: black 0.1em 0.1em 0.2em;
+  text-shadow: var(--sombra-texto);
 }
 
-.texto:hover {
-  color: red;
-}
-
-.contenedor {
-  position: relative;
-  display: flex;
-  flex-direction: row;
-  text-align: center;
-  padding: 3rem 1rem 2rem;
-  transform-origin: 0% 0%;
-  scroll-snap-align: start;
-}
-
-.contenedor:last-child {
-  margin-bottom: 30vh;
-}
-
-/* 
-// Animacion que hace aparecer la imagen 
-// desde abajo translucida
-
-@keyframes show {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-.contenedor {
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    text-align: center;
-    justify-content: center;
-    padding: 3rem 1rem 2rem;
-    transform-origin: 0% 0%;
-
-    view-timeline-name: --contenedor;
-    view-timeline-axis: block;
-
-    animation-timeline: --contenedor;
-    animation-name: show;
-
-    animation-range: entry 25% cover 70%;
-    animation-fill-mode: both;
-  } */
-
-@media (max-width: 768px) and (orientation: portrait) {
-  .scroll {
-    position: absolute;
-    left: 0;
-    top: 14rem;
-    width: 99vw;
-    height: 70vh;
-    margin-top: 0;
-    overflow: hidden;
-  }
-
-  .child {
-    gap: 10rem;
-    align-items: center;
-    justify-items: center;
-  }
-
-  .contenedor {
-    height: 50vh;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .serie {
-    flex-direction: column;
-    gap: 0;
-    max-height: 60vh;
-  }
-
-  .image {
-    height: 50vh;
-    max-width: 80vw;
-  }
-
+@media (hover: hover) {
   .image:hover {
-    transform: scale(1);
+    transform: scale(1.02);
   }
 
-  .texto {
-    margin: 0;
-    padding: 0;
-    font-size: 5vw;
+  .texto:hover {
+    color: var(--color-acento);
   }
 }
 
-@media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
-  .scroll {
-    position: absolute;
-    left: 0;
-    top: 20rem;
-    width: 99vw;
-    height: 60vh;
-    margin-top: 0;
-    overflow: hidden;
-  }
-
-  .child {
-    gap: 10rem;
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
+  .pagina {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     align-items: center;
-    justify-items: center;
+    gap: var(--esp-5);
+    padding: 0 var(--esp-5) 0 var(--margen-lateral);
   }
 
-  .contenedor {
-    height: 50vh;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .serie {
-    flex-direction: column;
-    gap: 0;
-    max-height: 60vh;
-  }
-
-  .image {
-    height: 50vh;
-    max-width: 80vw;
-  }
-
-  .image:hover {
-    transform: scale(1);
-  }
-
-  .texto {
-    margin: 0;
-    padding: 0;
-    font-size: 5vw;
-  }
-}
-
-@media (max-width: 1024px) and (orientation: landscape) {
   .scroll {
-    position: absolute;
-    right: 0;
-    top: 4rem;
-    width: 60vw;
-    height: 80vh;
-    margin-top: 0;
-    overflow: hidden;
-  }
-
-  .child {
-    gap: 80px;
+    height: 100%;
   }
 
   .serie {
     flex-direction: row;
-    gap: 1rem;
+    gap: clamp(var(--esp-3), 5vw, 100px);
   }
 
   .image {
-    max-height: 60vh;
-    max-width: 35vw;
-  }
-
-  .image:hover {
-    transform: scale(1);
-  }
-
-  .texto {
-    font-size: 6vh;
-    line-height: normal;
+    max-width: 50cqw;
+    max-height: 85cqh;
   }
 }

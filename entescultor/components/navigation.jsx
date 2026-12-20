@@ -42,39 +42,36 @@ export function Navigation () {
       <nav className={styles.navigation}>
         <FontAwesomeIcon className={styles.hamburguesa} icon={faBars} onClick={() => setMenuAbierto(!menuAbierto)} />
         <ul className={styles.entescultor}>ENTESCULTOR</ul>
-        <div className={`${menuAbierto ? styles.navigationLinks : styles.noNavigationLinks}`}>
+        <div className={`${styles.menu} ${menuAbierto ? styles.abierto : ''}`}>
           <ul className={styles.navigationLatI}>
-            {links.slice(0,links.length/2).map(({ label, route }) => (
+            {links.slice(0, links.length / 2).map(({ label, route }) => (
               <li key={route}>
-                <Link href={route} onClick={() => setMenuAbierto(!menuAbierto)}>
+                <Link href={route} onClick={() => setMenuAbierto(false)}>
                   {label}
                 </Link>
               </li>
             ))}
           </ul>
           <ul className={styles.navigationLatD}>
-            {links.slice(-links.length/2).map(({ label, route }) => (
+            {links.slice(-links.length / 2).map(({ label, route }) => (
               <li key={route}>
-                <Link href={route} onClick={() => setMenuAbierto(!menuAbierto)}>
+                <Link href={route} onClick={() => setMenuAbierto(false)}>
                   {label}
                 </Link>
               </li>
             ))}
           </ul>
+          <div className={styles.contacto}>
+            <div>
+              <p>indalecio@entescultor.com</p>
+              <p>parainda@hotmail.com</p>
+            </div>
+            <Link href='https://www.facebook.com/entescultor/' target='_blank' className={styles.facebook}>
+              <FontAwesomeIcon icon={faFacebook} />
+            </Link>
+          </div>
         </div>
       </nav>
-
-      <div className={`${menuAbierto ? styles.showFooter : styles.div}`}>
-        <div className={styles.barra}>
-          <div>
-            <p>indalecio@entescultor.com</p>
-            <p>parainda@hotmail.com</p>
-          </div>
-          <Link href='https://www.facebook.com/entescultor/' target='_blank' className={styles.facebook}>
-            <FontAwesomeIcon icon={faFacebook} />
-          </Link>
-        </div>
-      </div>
     </header>
   )
 }

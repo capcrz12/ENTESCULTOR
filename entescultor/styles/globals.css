@@ -1,88 +1,128 @@
+/*
+ * Variables de diseño de la web pública: la única fuente de colores, tipografía,
+ * espaciados, radios, sombras y medidas del layout. Úsalas en los CSS Modules con var(--…).
+ *
+ * CSS mobile-first: los estilos base son para el móvil y se amplían con min-width.
+ * Breakpoints (las media queries no admiten variables, así que se escriben a mano):
+ *   - Dos columnas:  (min-width: 640px) and (orientation: landscape)  → móvil en horizontal
+ *                    y (min-width: 1024px)                             → tablet horizontal y escritorio
+ *   - Escritorio:    (min-width: 1024px)  → menú con enlaces, pie de página y hover
+ *   - Pantalla XL:   (min-width: 1440px)
+ */
+:root {
+  /* Colores */
+  --color-fondo: #242424;
+  --color-texto: #fff;
+  --color-acento: red;
+  --color-barra: rgba(24, 24, 24, 0.9);
+  --color-panel: rgba(217, 217, 217, 0.35);
+  --color-scroll: #797979;
+  --color-facebook: #3b5998;
+
+  /* Tipografía: escala fluida con clamp() */
+  --fuente: 'Roboto', sans-serif;
+  --fs-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
+  --fs-sm: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
+  --fs-base: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
+  --fs-lead: clamp(0.875rem, 0.5rem + 1.3vw, 1.5625rem);
+  --fs-nav: clamp(1rem, 0.5rem + 0.9vw, 1.75rem);
+  --fs-lg: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  --fs-xl: clamp(1.25rem, 0.75rem + 2vw, 3.125rem);
+  --fs-marca: clamp(1.25rem, 1rem + 1.5vw, 3rem);
+  --fs-titulo: clamp(2.25rem, 1rem + 2.5vw + 2.5vh, 5.125rem);
+
+  /* Espaciados */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 1rem;
+  --esp-4: 1.5rem;
+  --esp-5: 2rem;
+  --esp-6: 3rem;
+  --esp-7: 4rem;
+  --margen-lateral: clamp(1.25rem, 10vw, 12rem);
+
+  /* Radios y sombras */
+  --radio-md: 28px;
+  --radio-lg: clamp(28px, 4vw, 59px);
+  --sombra-imagen: 0 4px 25px 0 rgba(0, 0, 0, 1);
+  --sombra-panel: 0 4px 60px 0 rgba(0, 0, 0, 0.7);
+  --sombra-texto: black 0.1em 0.1em 0.2em;
+  --transicion: 0.5s;
+
+  /* Layout. dvh sigue a la barra del navegador en iOS y Android; vh queda de respaldo */
+  --alto-visible: 100vh;
+  --header-h: calc(4rem + env(safe-area-inset-top));
+  --pie-h: 0px;
+  --alto-contenido: calc(var(--alto-visible) - var(--header-h) - var(--pie-h));
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --alto-visible: 100dvh;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 4.5rem;
+    --pie-h: 5.5rem;
+  }
+}
+
 html,
 body {
-  margin: 0 auto;
+  margin: 0;
   text-align: center;
 
-  font-family: 'Roboto', sans-serif;
-  font-style: thin;
+  font-family: var(--fuente);
   font-weight: 300;
-  color: white;
-
-  overflow: hidden;
+  color: var(--color-texto);
 }
 
 body {
-  width: 99vw;
-  height: 99vh;
-
-  background-color: #242424;
+  min-height: var(--alto-visible);
+  background-color: var(--color-fondo);
+  overflow-x: hidden;
 }
 
-@media (min-width:1024px) and (min-height: 850px) {
-  .imagen_fondo {
-    position: fixed;
-    bottom: 10px;
-    width: 850px;
-    height: 850px;
-    z-index: -1;
-  }
-}
-
-@media (min-width:1024px) and (max-height: 850px) {
-  .imagen_fondo {
-    position: fixed;
-    bottom: 10px;
-    width: 600px;
-    height: 600px;
-    z-index: -1;
-  }
-}
-
-@media (max-width:480px) {
-  .imagen_fondo {
-    position: fixed;
-    right: 0px;
-    bottom: 20vh;
-    width: 400px;
-    height: 400px;
-    z-index: -1;
-  }
-
+/* En escritorio cada página cabe en la pantalla y el scroll va dentro de cada sección (ver #45) */
+@media (min-width: 1024px) {
   html,
   body {
-    overflow: auto;
+    overflow: hidden;
   }
 }
 
-@media (min-width:480px) and (max-width:1024px) and (max-height:400px) {
+/* Contenedor de todas las páginas: deja sitio al header y al pie, que son fijos */
+.contenido {
+  padding-top: var(--header-h);
+  padding-bottom: var(--pie-h);
+}
+
+.imagen_fondo {
+  position: fixed;
+  right: 0;
+  bottom: 15vh;
+  width: 78vmin;
+  height: 78vmin;
+  z-index: -1;
+}
+
+@media (min-width: 640px) {
   .imagen_fondo {
-    position: fixed;
-    right: 100px;
+    right: 6vw;
     bottom: 10vh;
-    width: 300px;
-    height: 300px;
-    z-index: -1;
-  }
-
-  html,
-  body {
-    overflow: auto;
   }
 }
 
-@media (min-width:480px) and (max-width:1024px) and (min-height:400px) {
+@media (min-width: 1024px) {
   .imagen_fondo {
-    position: fixed;
-    right: 100px;
-    bottom: 10vh;
-    width: 600px;
-    height: 600px;
-    z-index: -1;
-  }
-
-  html,
-  body {
-    overflow: auto;
+    right: auto;
+    left: 50%;
+    bottom: 10px;
+    max-width: 850px;
+    max-height: 850px;
+    transform: translateX(-50%);
   }
 }
 
@@ -91,8 +131,6 @@ a {
   text-decoration: none;
 }
 
-
-/*Letras nav en blanco*/
 @media (prefers-color-scheme: dark) {
   html {
     color-scheme: dark;
