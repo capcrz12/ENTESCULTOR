@@ -18,9 +18,14 @@
   --color-panel: rgba(217, 217, 217, 0.35);
   --color-scroll: #797979;
   --color-facebook: #3b5998;
+  --color-overlay: #121212;
+  --color-activo: #ff5a4e;
+  --color-texto-suave: #b8b8b8;
+  --color-linea: #2c2c2c;
 
   /* Tipografía: escala fluida con clamp() */
   --fuente: 'Roboto', sans-serif;
+  --fuente-serif: 'Crimson Text', serif;
   --fs-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
   --fs-sm: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
   --fs-base: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
@@ -28,7 +33,7 @@
   --fs-nav: clamp(1rem, 0.5rem + 0.9vw, 1.75rem);
   --fs-lg: clamp(1.25rem, 1rem + 1vw, 1.75rem);
   --fs-xl: clamp(1.25rem, 0.75rem + 2vw, 3.125rem);
-  --fs-marca: clamp(1.25rem, 1rem + 1.5vw, 3rem);
+  --fs-marca: clamp(1.0625rem, 0.75rem + 1.6vw, 3rem);
   --fs-titulo: clamp(2.25rem, 1rem + 2.5vw + 2.5vh, 5.125rem);
 
   /* Espaciados */
@@ -51,7 +56,7 @@
 
   /* Layout. dvh sigue a la barra del navegador en iOS y Android; vh queda de respaldo */
   --alto-visible: 100vh;
-  --header-h: calc(4rem + env(safe-area-inset-top));
+  --header-h: calc(3.5rem + env(safe-area-inset-top));
   --pie-h: 0px;
   --alto-contenido: calc(var(--alto-visible) - var(--header-h) - var(--pie-h));
 }
