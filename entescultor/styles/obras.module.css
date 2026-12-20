@@ -1,187 +1,423 @@
 /*
- * Obras de una serie. Mobile-first: nombre de la serie arriba y un scroll vertical
- * con snap en el que cada obra ocupa todo el alto (título, ficha e imagen en columna).
- * En dos columnas, el nombre de la serie queda arriba a la izquierda, el título y la
- * ficha de la obra debajo y la imagen a la derecha a todo el alto.
+ * Obras de una serie: una obra por pantalla con el scroll nativo del documento.
+ * Mobile-first: barra fija con el nombre de la serie y «Obra 03 / 10»; debajo, cada
+ * obra con su galería de fotos (scroll horizontal con snap) y la ficha en flujo normal.
+ * En dos columnas, el nombre de la serie y la ficha quedan a la izquierda y la galería,
+ * a todo el alto, a la derecha.
  */
 
-.pagina {
+/* Snap vertical en el documento, solo mientras esta página está montada */
+:global(html):has(.recorrido) {
+  --barra-h: 3.25rem;
+
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: calc(var(--header-h) + var(--barra-h));
+}
+
+/* Barra con el nombre de la serie y la obra actual */
+.barra {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 5;
+
   box-sizing: border-box;
-  height: var(--alto-contenido);
-  padding-top: var(--esp-4);
+  height: var(--barra-h);
+  background: rgba(36, 36, 36, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+.cabecera {
+  box-sizing: border-box;
+  height: 100%;
+  padding-inline: var(--esp-4);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+
+  user-select: none;
+}
+
+.nombreSerie {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+
+  font-size: var(--fs-lg);
+  font-weight: 200;
+  letter-spacing: 3px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.contador {
+  flex-shrink: 0;
+  margin: 0;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.numero {
+  color: var(--color-texto);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada obra ocupa el alto visible bajo la barra */
+.obra {
+  box-sizing: border-box;
+  height: calc(var(--alto-contenido) - var(--barra-h));
+  padding: var(--esp-2) 0 var(--esp-3);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+
+  /*
+   * La obra se ve solo cuando ocupa buena parte de la pantalla: invisible por debajo
+   * del 30 % y del todo visible desde el 70 %. Así no asoma un trozo de la anterior o
+   * de la siguiente. Sin JavaScript --visible no existe y la obra se ve siempre.
+   */
+  opacity: clamp(0, (var(--visible, 1) - 0.3) * 2.5, 1);
+  transition: opacity 0.15s linear;
+}
+
+.galeria {
+  flex: 1;
+  min-height: 0;
 
   display: flex;
   flex-direction: column;
   gap: var(--esp-2);
 }
 
-.scroll {
+/*
+ * Galería horizontal: cada foto mide el 88 % del ancho para que asome la siguiente.
+ * overscroll-behavior evita que el final de la galería pase el gesto al navegador
+ * (atrás/adelante); el gesto vertical sigue llegando al documento.
+ */
+.pista {
   flex: 1;
   min-height: 0;
-  display: flex;
-}
+  position: relative;
+  box-sizing: border-box;
+  padding: var(--esp-2) 6%;
 
-.child {
-  flex: 1;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scroll-behavior: smooth;
-  scroll-snap-type: y mandatory;
+  display: flex;
+  gap: var(--esp-3);
+
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 
-.child::-webkit-scrollbar {
+.pista::-webkit-scrollbar {
   display: none;
 }
 
-.child > article {
-  height: 100%;
-  scroll-snap-align: start;
-}
+.foto {
+  flex: 0 0 88%;
+  min-width: 0;
 
-.contenedor {
-  box-sizing: border-box;
-  height: 100%;
-  padding: var(--esp-3);
-}
-
-.serie {
-  height: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
+
+  container-type: size;
+  scroll-snap-align: center;
+}
+
+.unica {
+  padding-inline: var(--esp-3);
+}
+
+.unica .foto {
+  flex-basis: 100%;
+}
+
+.abrir {
+  display: block;
+  padding: 0;
+
+  border: 0;
+  border-radius: var(--radio-md);
+  background: none;
+  cursor: zoom-in;
+}
+
+.abrir:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
+.imagen {
+  display: block;
+  max-width: 100cqw;
+  max-height: 100cqh;
+
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-imagen);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Puntos (móvil) o miniaturas (escritorio) y contador de fotos */
+.controles {
+  min-height: 1.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: var(--esp-3);
 }
 
-.texto {
+.miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.miniatura {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+
+  display: grid;
+  place-items: center;
+
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.miniatura::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+
+  border: 1px solid var(--color-texto);
+  border-radius: 50%;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.miniatura[aria-current]::before {
+  background: var(--color-texto);
+  transform: scale(1.25);
+}
+
+.miniatura:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+
+.miniatura img {
+  display: none;
+}
+
+.cuenta {
+  color: var(--color-texto-suave);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Ficha de la obra, en flujo normal bajo la galería */
+.datos {
+  padding-inline: var(--esp-4);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+
+  text-align: left;
+}
+
+.titulo {
   margin: 0;
 
-  color: var(--color-texto);
   font-size: var(--fs-lg);
   font-weight: 200;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   text-shadow: var(--sombra-texto);
-  user-select: none;
 }
 
-.infoObra {
-  display: flex;
-  justify-content: center;
-  max-width: 100%;
-}
-
-/* Ficha de la obra: material y dimensiones */
-.info {
-  box-sizing: border-box;
-  max-width: 100%;
-  padding: var(--esp-3) var(--esp-4);
+.ficha {
+  margin: 0;
 
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--esp-3) var(--esp-5);
+  gap: var(--esp-2) var(--esp-5);
 
   font-size: var(--fs-sm);
   font-weight: 200;
-
-  border-radius: var(--radio-md);
-  background: var(--color-panel);
-  box-shadow: var(--sombra-panel);
-  user-select: none;
 }
 
-.info p {
-  margin: 0 0 var(--esp-2);
+.ficha dt {
+  margin-bottom: 0.125rem;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-xs);
   font-weight: 300;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
-/* Zona de la imagen: las medidas de la imagen son relativas a ella (cqw/cqh) */
-.imagen {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  container-type: size;
+.ficha dd {
+  margin: 0;
 }
 
-.image {
-  display: block;
-  margin: 0 auto;
-  max-width: 90cqw;
-  /* deja sitio a los puntos del carrusel */
-  max-height: calc(100cqh - 2.5rem);
-
-  border-radius: var(--radio-md);
-  box-shadow: var(--sombra-imagen);
-  cursor: pointer;
-  transition: transform var(--transicion);
+.vacio {
+  padding: var(--esp-6) var(--esp-4);
 }
 
 @media (hover: hover) {
-  .image:hover {
-    transform: scale(1.035);
+  .imagen {
+    transition: transform var(--transicion);
+  }
+
+  .abrir:hover .imagen {
+    transform: scale(1.02);
   }
 }
 
 @media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
-  /* El scroll ocupa toda la página y el nombre de la serie queda encima, en la columna izquierda */
-  .pagina {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    padding: var(--esp-3) var(--esp-5) 0 var(--margen-lateral);
+  /* La barra no ocupa sitio: su contenido queda fijo sobre la columna izquierda */
+  :global(html):has(.recorrido) {
+    --barra-h: 0px;
   }
 
-  .pagina > * {
-    grid-column: 1;
+  .barra {
+    height: 0;
+    background: none;
+    backdrop-filter: none;
+    pointer-events: none;
+  }
+
+  .cabecera {
+    width: 40%;
+    height: auto;
+    padding: var(--esp-3) 0 0 var(--margen-lateral);
+
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-1);
+  }
+
+  .nombreSerie {
+    max-width: 100%;
+
+    font-size: var(--fs-titulo);
+    font-weight: 100;
+    letter-spacing: normal;
+    line-height: 1.2;
+    text-transform: none;
+  }
+
+  /* Ficha a la izquierda, bajo el nombre de la serie; galería a la derecha */
+  .obra {
+    padding: var(--esp-3) var(--esp-5) var(--esp-3) var(--margen-lateral);
+
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: var(--esp-5);
+  }
+
+  .galeria {
+    grid-column: 2;
     grid-row: 1;
   }
 
-  .pagina > .scroll {
-    grid-row: 1 / -1;
-  }
-
-  /*
-   * Título y ficha a la izquierda, justo debajo del nombre de la serie: la primera fila
-   * mide lo mismo que ese nombre (1.2 = line-height de .indalecio en seccion.module.css).
-   * La imagen va a la derecha a todo el alto.
-   */
-  .serie {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-rows: calc(var(--fs-titulo) * 1.2) auto auto 1fr;
-    column-gap: var(--esp-5);
-    row-gap: var(--esp-3);
-  }
-
-  .texto {
+  .datos {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
+    /* deja sitio al nombre de la serie (line-height 1.2) y al contador */
+    padding: calc(var(--fs-titulo) * 1.2 + var(--esp-6)) 0 0;
   }
 
-  .infoObra {
-    grid-column: 1;
-    grid-row: 3;
-  }
-
-  .info {
+  .ficha {
     flex-direction: column;
+    gap: var(--esp-3);
   }
 
-  .imagen {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    height: 100%;
+  /* En pantalla grande se ve una foto entera, sin asomo */
+  .pista {
+    padding-inline: var(--esp-3);
+    gap: var(--esp-5);
   }
 
-  .image {
-    max-width: 80cqw;
+  .foto {
+    flex-basis: 100%;
   }
 }
 
 @media (min-width: 1024px) {
-  .info {
-    padding: var(--esp-4) var(--esp-6);
+  .miniaturas {
+    gap: var(--esp-2);
+  }
+
+  .miniatura {
+    display: block;
+    width: 3.5rem;
+    height: 3.5rem;
+
+    border-radius: 10px;
+    opacity: 0.45;
+    overflow: hidden;
+    transition: opacity 0.2s;
+  }
+
+  .miniatura::before {
+    display: none;
+  }
+
+  .miniatura img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .miniatura:hover,
+  .miniatura[aria-current] {
+    opacity: 1;
+  }
+
+  .miniatura:focus-visible {
+    border-radius: 10px;
+  }
+
+  .titulo {
+    font-size: var(--fs-xl);
+  }
+
+  .ficha {
     font-size: var(--fs-base);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .imagen,
+  .miniatura,
+  .miniatura::before {
+    transition: none;
   }
 }

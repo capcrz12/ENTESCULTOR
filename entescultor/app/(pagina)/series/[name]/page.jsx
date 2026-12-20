@@ -1,15 +1,12 @@
 import React from 'react'
+import { notFound } from 'next/navigation'
 import ListaObras from '@/components/listaObras'
-import { Seccion } from '@/components/seccion'
-import styles from '@/styles/obras.module.css'
+import { getObrasBySerie } from '@/services/obras'
 
 export default async function Obras ({ params }) {
   const { name } = params
+  const obras = await getObrasBySerie(name)
+  if (!obras) notFound()
 
-  return (
-    <div className={styles.pagina}>
-      <Seccion titulo={name} info='' />
-      <ListaObras name={name} />
-    </div>
-  )
+  return <ListaObras serie={decodeURIComponent(name)} obras={obras} />
 }

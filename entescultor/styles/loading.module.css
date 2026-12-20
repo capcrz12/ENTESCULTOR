@@ -1,5 +1,19 @@
+/*
+ * Aviso mientras se cargan las series o las obras. Centrado en el alto visible y sin
+ * posiciones absolutas: antes iba a «left: 90vh», fuera de la pantalla en el móvil
+ * vertical, y la página se ensanchaba un instante al navegar.
+ */
 .loading {
-    position: absolute;
-    left: 90vh;
-    top: 40vh;
+  box-sizing: border-box;
+  min-height: var(--alto-contenido);
+  padding: var(--esp-4);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
