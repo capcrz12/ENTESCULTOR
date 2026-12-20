@@ -1,42 +1,31 @@
 /*
- * Listado de series. Mobile-first: título arriba y debajo un scroll vertical con
- * snap en el que cada serie ocupa todo el alto. En dos columnas, el título va a
- * la izquierda y el scroll a la derecha.
+ * Recorrido por las series: una serie por pantalla con el scroll nativo del documento.
+ * Mobile-first: título arriba y las series debajo, cada una del alto visible bajo el
+ * header, con snap. En dos columnas el título queda fijo (sticky) a la izquierda.
  */
 
-.pagina {
-  box-sizing: border-box;
-  height: var(--alto-contenido);
-  padding-top: var(--esp-4);
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
-}
-
-.scroll {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
-
-.child {
-  flex: 1;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scroll-behavior: smooth;
+/* Snap en el documento, solo mientras esta página está montada */
+:global(html):has(.recorrido) {
   scroll-snap-type: y mandatory;
-  scrollbar-width: none;
+  scroll-padding-top: var(--header-h);
 }
 
-.child::-webkit-scrollbar {
-  display: none;
+.intro {
+  padding-top: var(--esp-4);
+  padding-bottom: var(--esp-3);
+  scroll-snap-align: start;
 }
 
-/* Cada serie ocupa el alto del scroll; las medidas de la imagen son relativas a ella (cqw/cqh) */
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada serie ocupa el alto visible; la imagen se mide respecto a ella (cqw/cqh) */
 .contenedor {
   box-sizing: border-box;
-  height: 100%;
+  height: var(--alto-contenido);
   padding: var(--esp-3);
 
   display: flex;
@@ -45,6 +34,7 @@
 
   container-type: size;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .serie {
@@ -56,12 +46,26 @@
 
 .image {
   display: block;
-  max-width: 80cqw;
-  max-height: calc(100cqh - 4rem);
+  max-width: 90cqw;
+  max-height: calc(100cqh - 6rem);
 
   border-radius: var(--radio-md);
   box-shadow: var(--sombra-imagen);
   transition: transform var(--transicion);
+}
+
+.rotulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+.contador {
+  font-size: var(--fs-xs);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
 }
 
 .texto {
@@ -75,27 +79,76 @@
   text-shadow: var(--sombra-texto);
 }
 
+/* Aparición suave al entrar en pantalla (solo con JS y sin movimiento reducido) */
+.animar .serie {
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.animar .contenedor:not(.visible) .serie {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.vacio {
+  padding: var(--esp-6) var(--esp-4);
+}
+
+/* Barra de progreso fina bajo el header (móvil y pantallas bajas) */
+.progreso {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  z-index: 9;
+
+  height: 2px;
+  background: var(--color-texto);
+  transform: scaleX(var(--progreso, 0));
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+
+/* Puntos laterales: solo cuando caben (ver abajo) */
+.indicador {
+  display: none;
+}
+
 @media (hover: hover) {
-  .image:hover {
+  .serie:hover .image {
     transform: scale(1.02);
   }
 
-  .texto:hover {
+  .serie:hover .texto {
     color: var(--color-acento);
   }
+}
+
+.serie:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 6px;
+  border-radius: var(--radio-md);
 }
 
 @media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
   .pagina {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: center;
-    gap: var(--esp-5);
-    padding: 0 var(--esp-5) 0 var(--margen-lateral);
+    column-gap: var(--esp-5);
+    padding: 0 var(--esp-7) 0 var(--margen-lateral);
   }
 
-  .scroll {
-    height: 100%;
+  /* El título acompaña al scroll a la izquierda, centrado en vertical */
+  .intro {
+    position: sticky;
+    top: var(--header-h);
+    align-self: start;
+    box-sizing: border-box;
+    height: var(--alto-contenido);
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    scroll-snap-align: none;
   }
 
   .serie {
@@ -103,8 +156,104 @@
     gap: clamp(var(--esp-3), 5vw, 100px);
   }
 
+  .rotulo {
+    align-items: flex-start;
+  }
+
   .image {
     max-width: 50cqw;
     max-height: 85cqh;
+  }
+}
+
+/* Escritorio con altura suficiente: puntos clicables en lugar de la barra */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .progreso {
+    display: none;
+  }
+
+  .indicador {
+    position: fixed;
+    top: 50%;
+    right: var(--esp-4);
+    z-index: 9;
+    transform: translateY(-50%);
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .punto {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .punto::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-texto-suave);
+    transition: transform 0.3s, background-color 0.3s;
+  }
+
+  .punto:hover::before {
+    background: var(--color-texto);
+  }
+
+  .punto[aria-current]::before {
+    background: var(--color-activo);
+    transform: scale(1.6);
+  }
+
+  .punto:focus-visible {
+    outline: 2px solid var(--color-texto);
+    border-radius: 50%;
+  }
+
+  /* Nombre de la serie a la izquierda del punto */
+  .nombrePunto {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + var(--esp-2));
+
+    padding: var(--esp-1) var(--esp-3);
+    border-radius: 999px;
+    background: var(--color-barra);
+
+    font-size: var(--fs-xs);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-texto);
+
+    opacity: 0;
+    transform: translate(6px, -50%);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+
+  .punto:hover .nombrePunto,
+  .punto:focus-visible .nombrePunto {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .progreso,
+  .punto::before,
+  .nombrePunto {
+    transition: none;
   }
 }

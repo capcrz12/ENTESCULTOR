@@ -2,12 +2,18 @@ import React from 'react'
 import ListaSeries from '@/components/listaSeries'
 import { Seccion } from '@/components/seccion'
 import styles from '@/styles/series.module.css'
+import { getAllSeries } from '@/services/series'
 
+// Las series se cargan en el servidor: la página llega ya con su contenido
 export default async function Series () {
+  const series = await getAllSeries()
+
   return (
     <div className={styles.pagina}>
-      <Seccion titulo='Series' info='Selecciona la serie que quieres visualizar deslizando hacia abajo' />
-      <ListaSeries />
+      <div className={styles.intro}>
+        <Seccion titulo='Series' info='Desliza para recorrer las series y pulsa una para ver sus obras' />
+      </div>
+      <ListaSeries series={series} />
     </div>
   )
 }
