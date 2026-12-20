@@ -25,11 +25,10 @@ Monorepo con workspaces de npm (`package.json` raíz):
 
 ```bash
 npm install                     # en la raíz (instala ambos workspaces)
-                                # si falla por registry.npmmirror.com: npm install --replace-registry-host=always
 npm run dev   -w entescultor    # frontend en http://localhost:3000
 npm run build -w entescultor    # build de producción (incluye ESLint; necesita NEXT_PUBLIC_API_URL,
                                 # sin backend real basta una API simulada que devuelva [])
-node backend/api/index.js       # backend local (el script "dev" del backend apunta a un index.js que no existe)
+npm run dev   -w backend        # backend local con nodemon (npm run start -w backend, sin recarga)
 npm run lint                    # ESLint en todo el repo (.eslintrc.js: 2 espacios, comillas simples, sin punto y coma)
 ```
 
