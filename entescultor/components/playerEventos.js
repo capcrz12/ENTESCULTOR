@@ -1,11 +1,12 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import ReactPlayer from 'react-player'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import Slider from 'react-slick'
-import { RViewer, RViewerTrigger } from 'react-viewerjs'
+import VisorImagenes from './visorImagenes'
+import visor from '@/styles/visor.module.css'
 import styles from '@/styles/eventos.module.css'
 import Link from 'next/link'
 
@@ -18,69 +19,73 @@ export default function PlayerEventos({ eventos }) {
     slidesToScroll: 1,
   }
 
-  const options = {
-    toolbar: {
-      prev: false,
-      next: false,
-      play: false,
-      rotateLeft: false,
-      rotateRight: false,
-      flipHorizontal: false,
-      flipVertical: false,
-      oneToOne: false,
-    },
-  }
+  // Imágenes de la entrada abierta en el visor y con cuál se abre
+  const [ampliada, setAmpliada] = useState(null)
+  const ampliar = (evento, indice) => setAmpliada({
+    imagenes: evento.images.map((src) => ({ src, alt: evento.title })),
+    indice,
+  })
 
   return (
-    <Slider {...settings} className={styles.seccion}>
-      {eventos.map((evento) => (
-        <article key={evento.id} className={styles.completo}>
-          <h3 className={styles.title}>{evento.title}</h3>
-          <div>
-            <p className={styles.fecha}>{evento.fecha}</p>
-            <p className={styles.nota}>{evento.nota}</p>
-            {evento.enlace !== undefined && evento.enlace !== '' && (
-              <Link
-                href={evento.enlace}
-                target="_blank"
-                className={styles.fecha}
-              >
-                {evento.enlace}
-              </Link>
-            )}
-            {evento.url !== '' && (
-              <div className={styles.divVideo}>
-                <ReactPlayer
-                  url={evento.url}
-                  className={styles.video}
-                  width="1280"
-                  height="1720"
-                />
-              </div>
-            )}
+    <>
+      <Slider {...settings} className={styles.seccion}>
+        {eventos.map((evento) => (
+          <article key={evento.id} className={styles.completo}>
+            <h3 className={styles.title}>{evento.title}</h3>
+            <div>
+              <p className={styles.fecha}>{evento.fecha}</p>
+              <p className={styles.nota}>{evento.nota}</p>
+              {evento.enlace !== undefined && evento.enlace !== '' && (
+                <Link
+                  href={evento.enlace}
+                  target="_blank"
+                  className={styles.fecha}
+                >
+                  {evento.enlace}
+                </Link>
+              )}
+              {evento.url !== '' && (
+                <div className={styles.divVideo}>
+                  <ReactPlayer
+                    url={evento.url}
+                    className={styles.video}
+                    width="1280"
+                    height="1720"
+                  />
+                </div>
+              )}
 
-            {evento.images.length !== 0 && (
-              <div className={styles.imagenes}>
-                <Slider {...settings} className={styles.carrusel}>
-                  {evento.images.map((image) => (
-                    <div key={image}>
-                      <RViewer options={options} imageUrls={`${image}`}>
-                        <RViewerTrigger>
+              {evento.images.length !== 0 && (
+                <div className={styles.imagenes}>
+                  <Slider {...settings} className={styles.carrusel}>
+                    {evento.images.map((image, i) => (
+                      <div key={image}>
+                        <button
+                          type="button"
+                          className={visor.abrir}
+                          aria-label={`Ampliar imagen ${i + 1} de ${evento.images.length}`}
+                          onClick={() => ampliar(evento, i)}
+                        >
                           <img
-                            alt="No disponible"
+                            alt={evento.title}
                             src={`${image}`}
                             className={styles.image}
                           />
-                        </RViewerTrigger>
-                      </RViewer>
-                    </div>
-                  ))}
-                </Slider>
-              </div>
-            )}
-          </div>
-        </article>
-      ))}
-    </Slider>
+                        </button>
+                      </div>
+                    ))}
+                  </Slider>
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </Slider>
+      <VisorImagenes
+        imagenes={ampliada?.imagenes ?? []}
+        indice={ampliada ? ampliada.indice : null}
+        onCerrar={() => setAmpliada(null)}
+      />
+    </>
   )
 }
