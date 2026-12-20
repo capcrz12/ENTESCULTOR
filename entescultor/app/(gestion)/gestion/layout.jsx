@@ -7,7 +7,6 @@ export default function GestionLayout ({ children }) {
       <head>
         <title>ENTESTULTOR</title>
         <meta name='description' content='Página de esculturas de Indalecio Pérez Entrena' />
-        <link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.8.1/css/all.css' />
         <meta charSet='utf-8' />
         <link rel='shortcut icon' href='#' />
       </head>

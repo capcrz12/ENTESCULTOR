@@ -1,5 +1,3 @@
-require('dotenv').config()
-
 // Next expone por sí solo las variables NEXT_PUBLIC_* (por ejemplo NEXT_PUBLIC_API_URL),
 // así que no hace falta un bloque `env`.
 
