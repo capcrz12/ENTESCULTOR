@@ -84,7 +84,7 @@ export default function AnadirCriticaForm ({ handleAnadirCritica, setExito }) {
           accept="image/jpeg"
           onChange={(event) => setImages(event.target.files)}
         />
-        <p>Solo se aceptan imagenes con extensión .jpg</p>
+        <p>Solo se aceptan imágenes con extensión .jpg</p>
       </div>
       <button type='submit'>Añadir</button>
     </form>

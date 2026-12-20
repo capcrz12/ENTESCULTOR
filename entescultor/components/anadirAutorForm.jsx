@@ -74,7 +74,7 @@ export default function AnadirAutorForm ({ handleAnadirAutor, setExito }) {
           />
         </div>
         <div>   
-          <p>¡ATENCION! Recuerde que esto sustituirá el contenido actual de Autor, 
+          <p>¡ATENCIÓN! Recuerde que esto sustituirá el contenido actual de Autor, 
         si quiere añadir texto adicional vaya al formulario Modificar autor</p>
         </div>
         <button type='submit'>AÑADIR TEXTO ( y borrar el anterior )</button>
@@ -89,11 +89,11 @@ export default function AnadirAutorForm ({ handleAnadirAutor, setExito }) {
           accept="image/jpeg"
           onChange={(event) => setImage(event.target.files[0])}
         />
-        <p>Solo se aceptan imagenes con extensión .jpg</p>
+        <p>Solo se aceptan imágenes con extensión .jpg</p>
         <div>   
-          <p>¡ATENCION! Recuerde que esto sustituirá la imagen actual de Autor, si existe</p>
+          <p>¡ATENCIÓN! Recuerde que esto sustituirá la imagen actual de Autor, si existe</p>
         </div>
-        <button type='submit'>AÑADIR IMAGEN ( y sustituir la anterior )</button>
+        <button type='submit'>AÑADIR IMAGEN (y sustituir la anterior)</button>
       </form>
       
     </div>

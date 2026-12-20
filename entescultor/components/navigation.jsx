@@ -20,7 +20,7 @@ const links = [
     route: '/autor'
   },
   {
-    label: 'Articulos',
+    label: 'Artículos',
     route: '/articulos'
   },
   {
@@ -28,23 +28,24 @@ const links = [
     route: '/eventos'
   },
   {
-    label: 'Criticas',
+    label: 'Críticas',
     route: '/criticas'
   }]
 
 export function Navigation () {
-  const [active, setActive] = useState(true)
+  // true = menú desplegado (en móvil). Antes se llamaba `active` y funcionaba al revés
+  const [menuAbierto, setMenuAbierto] = useState(false)
 
   return (
     <header className={styles.header}>
       <nav className={styles.navigation}>
-        <FontAwesomeIcon className={styles.hamburguesa} icon={faBars} onClick={() => setActive(!active)} />
+        <FontAwesomeIcon className={styles.hamburguesa} icon={faBars} onClick={() => setMenuAbierto(!menuAbierto)} />
         <ul className={styles.entescultor}>ENTESCULTOR</ul>
-        <div className={`${active ? styles.noNavigationLinks : styles.navigationLinks}`}>
+        <div className={`${menuAbierto ? styles.navigationLinks : styles.noNavigationLinks}`}>
           <ul className={styles.navigationLatI}>
             {links.slice(0,links.length/2).map(({ label, route }) => (
               <li key={route}>
-                <Link href={route} onClick={() => setActive(!active)}>
+                <Link href={route} onClick={() => setMenuAbierto(!menuAbierto)}>
                   {label}
                 </Link>
               </li>
@@ -53,7 +54,7 @@ export function Navigation () {
           <ul className={styles.navigationLatD}>
             {links.slice(-links.length/2).map(({ label, route }) => (
               <li key={route}>
-                <Link href={route} onClick={() => setActive(!active)}>
+                <Link href={route} onClick={() => setMenuAbierto(!menuAbierto)}>
                   {label}
                 </Link>
               </li>
@@ -62,7 +63,7 @@ export function Navigation () {
         </div>
       </nav>
 
-      <div className={`${active ? styles.div : styles.showFooter}`}>
+      <div className={`${menuAbierto ? styles.showFooter : styles.div}`}>
         <div className={styles.barra}>
           <div>
             <p>indalecio@entescultor.com</p>

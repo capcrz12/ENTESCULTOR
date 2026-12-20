@@ -49,7 +49,7 @@ export default function EliminarCriticaForm ({ handleEliminarCritica, setExito, 
   return (
     <div className={styles.formulario}>
       <button className={styles.cerrar} onClick={handleEliminarCritica}>Cerrar</button>
-      <h1>ELIMINAR CRITICA</h1>
+      <h1>ELIMINAR CRÍTICA</h1>
       <form>
         <div>
           <label>Seleccione la crítica a eliminar:</label>
@@ -71,7 +71,7 @@ export default function EliminarCriticaForm ({ handleEliminarCritica, setExito, 
       {
         idCritica !== '' ?
           <form className={styles.mini} onSubmit={handleSubmit}>
-            <h3 className={styles.error}>CRITICA QUE VA A ELIMINAR</h3>
+            <h3 className={styles.error}>CRÍTICA QUE VA A ELIMINAR</h3>
             <label><strong>{autor}</strong></label>
             <label>{fecha}</label>
             <label>{texto}</label>

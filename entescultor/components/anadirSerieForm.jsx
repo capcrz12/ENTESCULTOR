@@ -62,7 +62,7 @@ export default function AnadirSerieForm ({ handleCrearSerie, setExito }) {
           accept="image/jpeg"
           onChange={(event) => setImage(event.target.files[0])}
         />
-        <p>Solo se aceptan imagenes con extensión .jpg</p>
+        <p>Solo se aceptan imágenes con extensión .jpg</p>
       </div>
       <button type='submit'>Añadir</button>
     </form>

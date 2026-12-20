@@ -188,7 +188,7 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
                   onChange={(event) => setTitle(event.target.value)}
                 />
               </div>
-              <button type='submit'>CAMBIAR TITULO</button>
+              <button type='submit'>CAMBIAR TÍTULO</button>
             </form>
 
             <form className={styles.mini} onSubmit={handleSubmitFecha}>
@@ -227,7 +227,7 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
 
             <form className={styles.mini} onSubmit={handleSubmitUrl}>
               <div>
-                <label>Aquí tiene la url del artículo seleccionado, puede modificarlo: </label>
+                <label>Aquí tiene la URL del artículo seleccionado, puede modificarla: </label>
                 <textarea
                   type='text'
                   cols="50" 
@@ -255,7 +255,7 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
                 accept="image/jpeg"
                 onChange={(event) => setImage(event.target.files[0])}
               />
-              <p>Solo se aceptan imagenes con extensión .jpg</p>
+              <p>Solo se aceptan imágenes con extensión .jpg</p>
               <button type='submit'>CAMBIAR</button>  
             </form>
           </div>

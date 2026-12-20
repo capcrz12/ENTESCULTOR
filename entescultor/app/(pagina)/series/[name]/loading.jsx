@@ -5,7 +5,7 @@ export default function Loading () {
   return (
     <div>
       <h1 />
-      <div className={styles.loading}>Cargando imagenes...</div>
+      <div className={styles.loading}>Cargando imágenes...</div>
     </div>
   )
 }
