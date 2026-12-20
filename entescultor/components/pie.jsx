@@ -1,6 +1,8 @@
 import React from 'react'
 import Link from 'next/link'
 import styles from '@/styles/pie.module.css'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faFacebook } from '@fortawesome/free-brands-svg-icons'
 
 export function Pie () {
   return (
@@ -12,7 +14,7 @@ export function Pie () {
             <p>parainda@hotmail.com</p>
           </div>
           <Link href='https://www.facebook.com/entescultor/' target='_blank' className={styles.facebook}>
-            <i className='fab fa-facebook' />
+            <FontAwesomeIcon icon={faFacebook} />
           </Link>
         </div>
       </nav>
