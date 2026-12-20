@@ -1,73 +1,48 @@
+/* Pie con correos y Facebook. En el móvil está en el menú desplegable, así que solo se ve desde 1024px */
+.div {
+  display: none;
+}
+
 .barra {
-    display: flex;
-    flex-direction: row;
-    list-style: none;
-    gap: 50vw;
-    text-align: center;
-    justify-content: center;
-    align-items: center;
-    margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 50vw;
 }
 
 .correos {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-around;
-    font-size: 16px;
-    gap: 1vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
+  font-size: var(--fs-sm);
 }
 
 .correos p {
-    margin: 0;
+  margin: 0;
 }
 
-.div {
-    text-align: center;
-    display: flex;
-    justify-content: center;
-    position: fixed;
-    bottom: 0;
-    width: 100%;
-    left: 0px;
-    margin-bottom: 25px;
-  }
-
 .facebook {
-    color: #ffffff;
-    line-height: 50px;
-    max-height: 100%;
-    font-size: 30px;
+  font-size: 30px;
+  color: var(--color-texto);
+  transition: transform var(--transicion);
 }
 
 .facebook:hover {
-    transform: scale(1.5);
-    color: #3b5998;
+  transform: scale(1.5);
+  color: var(--color-facebook);
 }
 
-@media (max-width: 1023px) {
-    .barra {
-        position: absolute;
-        bottom: 10px;
-        left: 20%;
-        flex-direction: row;
-        gap: 40px;
-        align-items: center;
-        width: 100%;
+@media (min-width: 1024px) {
+  .div {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--pie-h);
 
-        z-index: 11;
-    }
-
-    .div {
-        display: none;
-    }
-
-    .facebook {
-        color: #3b5998;
-    }
-
-    .facebook:hover {
-        transform: scale(1);
-        color: #3b5998;
-    }
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 }

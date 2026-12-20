@@ -1,386 +1,187 @@
-.scroll {
+/*
+ * Obras de una serie. Mobile-first: nombre de la serie arriba y un scroll vertical
+ * con snap en el que cada obra ocupa todo el alto (título, ficha e imagen en columna).
+ * En dos columnas, el nombre de la serie queda arriba a la izquierda, el título y la
+ * ficha de la obra debajo y la imagen a la derecha a todo el alto.
+ */
+
+.pagina {
+  box-sizing: border-box;
+  height: var(--alto-contenido);
+  padding-top: var(--esp-4);
+
   display: flex;
   flex-direction: column;
+  gap: var(--esp-2);
+}
 
-  width: inherit;
-  height: inherit;
+.scroll {
+  flex: 1;
+  min-height: 0;
+  display: flex;
 }
 
 .child {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 99%;
-  height: 97vh;
-  overflow: scroll;
+  flex: 1;
   overflow-x: hidden;
-  scrollbar-width: none;
+  overflow-y: auto;
   scroll-behavior: smooth;
   scroll-snap-type: y mandatory;
-  gap: 1000px;
+  scrollbar-width: none;
 }
 
 .child::-webkit-scrollbar {
-  -webkit-appearance: none;
-}
-
-.child::-webkit-scrollbar:vertical {
-  width: 10px;
-}
-
-.child::-webkit-scrollbar-button:increment,
-.contenedor::-webkit-scrollbar-button {
   display: none;
 }
 
-.child::-webkit-scrollbar:horizontal {
-  height: 10px;
-}
-
-.child::-webkit-scrollbar-thumb {
-  background-color: #797979;
-  border-radius: 20px;
-}
-
-.contenedor {
-  position: relative;
-  width: inherit;
-  height: 95vh;
-  display: flex;
-  flex-direction: row;
-  text-align: center;
-  transform-origin: 0% 0%;
+.child > article {
+  height: 100%;
   scroll-snap-align: start;
 }
 
+.contenedor {
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--esp-3);
+}
+
 .serie {
+  height: 100%;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-around;
-  width: 90vw;
-  height: 100vh;
-  margin-left: 5vw;
+  gap: var(--esp-3);
+}
+
+.texto {
+  margin: 0;
+
+  color: var(--color-texto);
+  font-size: var(--fs-lg);
+  font-weight: 200;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  text-shadow: var(--sombra-texto);
+  user-select: none;
 }
 
 .infoObra {
   display: flex;
-  flex-direction: column;
-
-  margin-top: 35vh;
-  max-width: 40vw;
-
-  align-items: center;
   justify-content: center;
+  max-width: 100%;
 }
 
-.texto {
-  color: #fff;
-  font-size: 40px;
-  font-style: thin;
-  font-weight: 200;
-  line-height: 98px; /* 326.667% */
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  text-shadow: black 0.1em 0.1em 0.2em;
-
-  user-select: none;
-
-  position: absolute;
-  top: 31vh;
-  left: 12vw;
-}
-
+/* Ficha de la obra: material y dimensiones */
 .info {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--esp-3) var(--esp-4);
+
   display: flex;
-  flex-direction: column;
-  gap: 30px;
-
-  align-items: center;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: var(--esp-3) var(--esp-5);
 
-  font-size: 1.25rem;
-  font-style: thin;
+  font-size: var(--fs-sm);
   font-weight: 200;
 
-  border-radius: 28px;
-  padding: 25px 50px;
-
-  background: rgba(217, 217, 217, 0.35);
-
-  box-shadow: 0px 4px 60px 0px rgba(0, 0, 0, 0.7);
-
+  border-radius: var(--radio-md);
+  background: var(--color-panel);
+  box-shadow: var(--sombra-panel);
   user-select: none;
 }
 
 .info p {
-  font-style: thin;
+  margin: 0 0 var(--esp-2);
   font-weight: 300;
 }
 
-.carrusel {
-  height: 100%;
-}
-
-.carrusel > div {
-  height: 100%;
-  display: grid;
-  align-items: center;
-  margin: 0 auto;
-}
-
+/* Zona de la imagen: las medidas de la imagen son relativas a ella (cqw/cqh) */
 .imagen {
-  width: 40vw;
-  height: 80vh;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
 }
 
 .image {
-  border-radius: 28px;
-  box-shadow: 0px 4px 25px 0px rgba(0, 0, 0, 1);
-  transition: 0.5s;
-  cursor: pointer;
+  display: block;
   margin: 0 auto;
+  max-width: 90cqw;
+  /* deja sitio a los puntos del carrusel */
+  max-height: calc(100cqh - 2.5rem);
 
-  max-width: 30vw;
-  max-height: 70vh;
-  image-rendering: auto;
-  aspect-ratio: auto;
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-imagen);
+  cursor: pointer;
+  transition: transform var(--transicion);
 }
 
-.image:hover {
-  transform: scale(1.035);
-}
-
-@media (max-width: 768px) and (orientation: portrait) {
-  .scroll {
-    position: absolute;
-    left: 0;
-    top: 8rem;
-    width: 99vw;
-    height: 80vh;
-    margin-top: 0;
-    overflow: hidden;
-  }
-
-  .child {
-    gap: 4rem;
-    width: 99vw;
-  }
-
-  .contenedor {
-    height: 80vh;
-  }
-
-  .serie {
-    flex-direction: column;
-    justify-content: space-between;
-    width: 100vw;
-    height: 100%;
-    gap: 0;
-  }
-
-  .serie > div {
-    margin-top: 0px;
-    gap: 0px;
-  }
-
-  .info {
-    position: absolute;
-    top: 3rem;
-    left: 5vw;
-    align-self: center;
-    font-size: 2vh;
-    gap: 1rem;
-    width: 63vw;
-    max-height: 20vh;
-    margin-bottom: 0px;
-    margin-left: 0px;
-    overflow-y: auto;
-  }
-
-  .imagen {
-    margin-bottom: 0px;
-    width: 80vw;
-    height: 50vh;
-  }
-
-  .carrusel {
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .image {
-    max-height: 40vh;
-    max-width: 90%;
-  }
-
+@media (hover: hover) {
   .image:hover {
-    transform: scale(1);
+    transform: scale(1.035);
+  }
+}
+
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
+  /* El scroll ocupa toda la página y el nombre de la serie queda encima, en la columna izquierda */
+  .pagina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: var(--esp-3) var(--esp-5) 0 var(--margen-lateral);
+  }
+
+  .pagina > * {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .pagina > .scroll {
+    grid-row: 1 / -1;
+  }
+
+  /*
+   * Título y ficha a la izquierda, justo debajo del nombre de la serie: la primera fila
+   * mide lo mismo que ese nombre (1.2 = line-height de .indalecio en seccion.module.css).
+   * La imagen va a la derecha a todo el alto.
+   */
+  .serie {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: calc(var(--fs-titulo) * 1.2) auto auto 1fr;
+    column-gap: var(--esp-5);
+    row-gap: var(--esp-3);
   }
 
   .texto {
-    font-size: 3vh;
-    position: absolute;
-    top: 0;
-    left: 0;
-    align-self: center;
-    width: 100%;
-    line-height: 1rem;
-  }
-}
-
-@media (min-width: 769px) and (max-width: 1023px) and (orientation: portrait) {
-  .scroll {
-    position: absolute;
-    left: 0;
-    top: 13rem;
-    width: 99vw;
-    height: 76vh;
-    margin-top: 0;
-    overflow: hidden;
+    grid-column: 1;
+    grid-row: 2;
   }
 
-  .child {
-    gap: 4rem;
-    width: 99vw;
-  }
-
-  .contenedor {
-    height: 80vh;
-  }
-
-  .serie {
-    flex-direction: column;
-    justify-content: space-between;
-    width: 100vw;
-    height: 100%;
-    gap: 5vh;
-  }
-
-  .serie > div {
-    margin-top: 0px;
-    gap: 0px;
+  .infoObra {
+    grid-column: 1;
+    grid-row: 3;
   }
 
   .info {
-    position: absolute;
-    top: 3rem;
-    left: 12vw;
-    align-self: center;
-    font-size: 2vh;
-    gap: 1rem;
-    width: 63vw;
-    max-height: 20vh;
-    margin-bottom: 0px;
-    margin-left: 0px;
-    overflow-y: auto;
+    flex-direction: column;
   }
 
   .imagen {
-    margin-bottom: 0px;
-    width: 80vw;
-    height: 50vh;
-  }
-
-  .carrusel {
-    width: 100%;
+    grid-column: 2;
+    grid-row: 1 / -1;
     height: 100%;
-    align-items: center;
-    justify-content: center;
   }
 
   .image {
-    max-height: 40vh;
-    max-width: 90%;
-  }
-
-  .image:hover {
-    transform: scale(1);
-  }
-
-  .texto {
-    font-size: 3vh;
-    position: absolute;
-    top: 0;
-    left: 0;
-    align-self: center;
-    width: 100%;
-    line-height: 1rem;
+    max-width: 80cqw;
   }
 }
 
-@media (max-width: 1024px) and (orientation: landscape) {
-  .scroll {
-    position: absolute;
-    right: 0;
-    top: 1rem;
-    width: 99vw;
-    height: 100vh;
-    margin-top: 0;
-    overflow: hidden;
-  }
-
-  .child {
-    gap: 4rem;
-  }
-
-  .serie {
-    flex-direction: column;
-    width: 100vw;
-    height: 80vh;
-    gap: 15rem;
-  }
-
-  .serie > div {
-    margin-top: 0px;
-    gap: 0px;
-  }
-
+@media (min-width: 1024px) {
   .info {
-    position: absolute;
-    display: flex;
-    flex-direction: row;
-    bottom: 5vh;
-    left: 5vw;
-
-    max-width: 35vw;
-    max-height: 25vh;
-    overflow-y: auto;
-
-    align-self: center;
-    font-size: 2vw;
-    gap: 1rem;
-    margin-bottom: 0px;
-    margin-left: 0px;
-  }
-
-  .imagen {
-    margin-bottom: 0px;
-    position: absolute;
-    top: 2.5rem;
-    right: 1vh;
-  }
-
-  .carrusel {
-    width: 35vw;
-  }
-
-  .image {
-    max-height: 60vh;
-    max-width: 90%;
-  }
-
-  .image:hover {
-    transform: scale(1);
-  }
-
-  .texto {
-    font-size: 3vw;
-    position: absolute;
-    bottom: 12rem;
-    left: 6rem;
-    line-height: 1rem;
+    padding: var(--esp-4) var(--esp-6);
+    font-size: var(--fs-base);
   }
 }

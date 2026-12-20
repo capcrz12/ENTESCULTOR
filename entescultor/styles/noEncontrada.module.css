@@ -8,7 +8,7 @@
 
   box-sizing: border-box;
   width: 100%;
-  padding: 6rem 1.5rem 2rem;
+  padding: var(--esp-4) var(--esp-4) var(--esp-5);
 
   text-align: left;
   user-select: none;

@@ -4,6 +4,11 @@ import { Navigation } from '@/components/navigation'
 import { Pie } from '@/components/pie'
 import Image from 'next/image'
 
+// viewport-fit=cover hace que env(safe-area-inset-*) funcione con el notch y la barra de gestos
+export const metadata = {
+  viewport: { width: 'device-width', initialScale: 1, viewportFit: 'cover' }
+}
+
 export default function RootLayout ({ children }) {
   return (
     <html lang='es'>
@@ -16,7 +21,7 @@ export default function RootLayout ({ children }) {
       </head>
       <body>
         <Navigation />
-        <div>{children}</div>
+        <div className='contenido'>{children}</div>
         <Image className='imagen_fondo' priority src={`${process.env.NEXT_PUBLIC_API_URL}/images/fondos/fondo.jpg`} alt='fondo' width={400} height={600} />
         <footer>
           <Pie />

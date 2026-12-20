@@ -1,30 +1,27 @@
+/*
+ * Contenedor de autor, artículos, eventos y críticas: título y marco.
+ * Móvil: en columna, el marco llena el alto que queda. Dos columnas: título a la izquierda.
+ */
 .main {
+  box-sizing: border-box;
+  height: var(--alto-contenido);
+  padding: var(--esp-4) var(--esp-3) max(var(--esp-3), env(safe-area-inset-bottom));
+
   display: flex;
-  flex-direction: row;
-  position: fixed;
-  left: 175px;
-  top: 330px;
-  z-index: 9;
+  flex-direction: column;
+  gap: var(--esp-4);
 }
 
-@media (max-width: 1024px) and (orientation: portrait) {
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
   .main {
-    flex-direction: column;
-    left: 0;
-    top: 0;
-    width: 100vw;
-    height: 100vh;
-    gap: 3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: var(--esp-6);
+    padding: var(--esp-3) clamp(var(--esp-3), 6vw, 7rem) var(--esp-3) var(--margen-lateral);
   }
-}
 
-@media (max-width: 1024px) and (orientation: landscape) {
-  .main {
-    flex-direction: row;
-    left: 0;
-    top: 0;
-    width: 100vw;
-    height: 100vh;
-    gap: 3rem;
+  .main > :last-child {
+    align-self: stretch;
   }
 }
