@@ -90,11 +90,17 @@ export function CargaObras () {
   )
 }
 
-// Autor, artículos, eventos y críticas: título real a la izquierda y marco con el contenido
+/*
+ * Autor, artículos, eventos y críticas: título real a la izquierda y marco con el contenido.
+ * Sin info, solo el título (como la página de artículos); con info, aunque sea '', también
+ * la entradilla, que ocupa su hueco en la columna (autor, eventos y críticas).
+ */
 function CargaSeccion ({ titulo, info, etiqueta, children }) {
   return (
     <Cargando className={main.main} etiqueta={etiqueta}>
-      <Seccion titulo={titulo} info={info ?? ''} />
+      {info === undefined
+        ? <div className={seccion.presentacion}><div className={seccion.indalecio}>{titulo}</div></div>
+        : <Seccion titulo={titulo} info={info} />}
       <div className={seccion.marco}>
         <div className={esqueleto.marco}>{children}</div>
       </div>
@@ -113,9 +119,9 @@ export function CargaAutor () {
 }
 
 // Una entrada de artículos, eventos o críticas: título, fecha, texto e imagen
-export function CargaEntradas ({ titulo, etiqueta }) {
+export function CargaEntradas ({ titulo, info, etiqueta }) {
   return (
-    <CargaSeccion titulo={titulo} etiqueta={etiqueta}>
+    <CargaSeccion titulo={titulo} info={info} etiqueta={etiqueta}>
       <Skeleton tipo='titulo' ancho='min(20em, 85%)' alto='var(--fs-lg)' />
       <Skeleton ancho='6em' alto='0.75em' />
       <Parrafo lineas={5} />
