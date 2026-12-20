@@ -22,6 +22,8 @@
   --color-activo: #ff5a4e;
   --color-texto-suave: #b8b8b8;
   --color-linea: #2c2c2c;
+  --color-skeleton: #2e2e2e;
+  --color-skeleton-brillo: #3a3a3a;
 
   /* Tipografía: escala fluida con clamp() */
   --fuente: 'Roboto', sans-serif;
@@ -132,4 +134,75 @@ a {
   html {
     color-scheme: dark;
   }
+}
+
+/*
+ * Pantallas de carga (skeleton): bloque gris con un brillo suave que se desplaza.
+ * Lo usan components/skeleton y el hueco de las imágenes mientras se descargan.
+ */
+@keyframes skeleton-brillo {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+/*
+ * Imagen que se está descargando (components/skeleton/imagenCarga.jsx): el contenedor
+ * con data-hueco-imagen muestra un hueco con brillo y la imagen aparece con un fundido.
+ * Solo con JavaScript: sin él, las imágenes se ven como siempre.
+ */
+[data-hueco-imagen] {
+  position: relative;
+}
+
+[data-hueco-imagen]:has(img[data-carga='cargando'])::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: var(--hueco-ancho, min(100%, 75cqh));
+  height: var(--hueco-alto, min(100%, 133cqw));
+  transform: translate(-50%, -50%);
+
+  border-radius: var(--radio-md);
+  background: linear-gradient(100deg, var(--color-skeleton) 40%, var(--color-skeleton-brillo) 50%, var(--color-skeleton) 60%) var(--color-skeleton);
+  background-size: 250% 100%;
+  animation: skeleton-brillo 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+img[data-carga] {
+  transition: opacity 0.45s ease-out;
+}
+
+img[data-carga='cargando'] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-hueco-imagen]::before {
+    animation: none !important;
+  }
+
+  img[data-carga] {
+    transition: none;
+  }
+}
+
+/* Texto solo para lectores de pantalla */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

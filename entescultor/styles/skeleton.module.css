@@ -1,0 +1,131 @@
+/*
+ * Bloques de las pantallas de carga (components/skeleton). Gris oscuro con un brillo
+ * suave (keyframes skeleton-brillo en globals.css); sin animación con movimiento reducido.
+ */
+.skeleton {
+  display: block;
+  box-sizing: border-box;
+  width: var(--ancho, 100%);
+  max-width: 100%;
+  height: var(--alto, 1em);
+  flex-shrink: 0;
+
+  border-radius: 6px;
+  background: linear-gradient(100deg, var(--color-skeleton) 40%, var(--color-skeleton-brillo) 50%, var(--color-skeleton) 60%) var(--color-skeleton);
+  background-size: 250% 100%;
+  animation: skeleton-brillo 1.6s ease-in-out infinite;
+}
+
+/* Línea de texto: algo más baja que la línea, para que se lea como renglón */
+.texto {
+  height: var(--alto, 0.8em);
+  margin-block: 0.35em;
+}
+
+.titulo {
+  height: var(--alto, 0.85em);
+  margin-block: 0.15em;
+  border-radius: 8px;
+}
+
+.imagen {
+  border-radius: var(--radio-md);
+}
+
+.circulo {
+  width: var(--ancho, 48px);
+  height: var(--alto, var(--ancho, 48px));
+  border-radius: 50%;
+}
+
+/* Varias líneas de texto seguidas, la última más corta */
+.parrafo {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* ---- Pantallas de carga (components/skeleton/pantallas.jsx) ---- */
+
+/* Botón «play» de la portada */
+.play {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+/* Tarjeta de serie: imagen con proporción de retrato dentro del alto de la tarjeta */
+.imagenSerie {
+  width: min(80cqw, calc((100cqh - 7rem) * 0.75));
+  height: min(calc(100cqh - 7rem), 107cqw);
+}
+
+.rotuloSerie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-2);
+  width: 100%;
+}
+
+/* Foto de una obra: retrato 3:4 dentro de la zona de la foto */
+.fotoObra {
+  width: min(100cqw, 75cqh);
+  height: min(100cqh, 133cqw);
+}
+
+/* Nombre de la serie en la barra de obras */
+.nombreSerie {
+  width: 100%;
+}
+
+/* Contenido del marco de autor, artículos, eventos y críticas */
+.marco {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--esp-4) clamp(var(--esp-3), 3vw, 50px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-3);
+
+  font-size: var(--fs-base);
+}
+
+.imagenEntrada {
+  width: min(70%, 22rem);
+  height: min(32vh, 18rem);
+  margin-top: var(--esp-2);
+}
+
+.imagenAutor {
+  width: min(50vw, 18rem);
+  height: min(30vh, 15rem);
+  align-self: flex-end;
+  border-radius: 38px;
+}
+
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
+  .imagenSerie {
+    width: min(50cqw, calc(85cqh * 0.75));
+    height: 85cqh;
+  }
+
+  .rotuloSerie {
+    align-items: flex-start;
+    width: min(30cqw, 16rem);
+  }
+
+  .marco {
+    align-items: stretch;
+  }
+
+  .imagenEntrada {
+    align-self: center;
+  }
+}

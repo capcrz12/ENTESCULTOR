@@ -2,6 +2,7 @@
 
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import VisorImagenes from './visorImagenes'
+import ImagenCarga from './skeleton/imagenCarga'
 import styles from '@/styles/obras.module.css'
 
 const comportamiento = () =>
@@ -61,6 +62,8 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
             ref={(el) => { fotosRef.current[i] = el }}
             data-indice={i}
             className={styles.foto}
+            // hueco con brillo mientras se descarga la foto (globals.css)
+            data-hueco-imagen=''
           >
             <button
               type='button'
@@ -68,7 +71,7 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
               aria-label={`Ampliar foto ${i + 1} de ${total} de ${obra.title}`}
               onClick={() => setVisor(i)}
             >
-              <img
+              <ImagenCarga
                 src={imagen}
                 alt={obra.title}
                 className={styles.imagen}
