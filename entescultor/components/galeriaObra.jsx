@@ -1,21 +1,8 @@
 'use client'
 
-import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { RViewer, RViewerTrigger } from 'react-viewerjs'
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import VisorImagenes from './visorImagenes'
 import styles from '@/styles/obras.module.css'
-
-// Visor a pantalla completa: se abre en la foto pulsada y permite pasar por todas (#43 lo sustituirá)
-const opcionesVisor = {
-  title: false,
-  toolbar: {
-    play: false,
-    rotateLeft: false,
-    rotateRight: false,
-    flipHorizontal: false,
-    flipVertical: false,
-    oneToOne: false,
-  },
-}
 
 const comportamiento = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
@@ -30,6 +17,12 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
   const imagenes = obra.images ?? []
   const total = imagenes.length
   const [actual, setActual] = useState(0)
+  // Foto con la que está abierto el visor a pantalla completa (null: cerrado)
+  const [visor, setVisor] = useState(null)
+  const diapositivas = useMemo(
+    () => imagenes.map((src, i) => ({ src, alt: total > 1 ? `${obra.title} (foto ${i + 1} de ${total})` : obra.title })),
+    [imagenes, obra.title, total]
+  )
   const pistaRef = useRef(null)
   const fotosRef = useRef([])
 
@@ -61,34 +54,41 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
 
   return (
     <div className={styles.galeria} role='group' aria-label={`Fotos de ${obra.title}`}>
-      <RViewer options={opcionesVisor} imageUrls={imagenes}>
-        <div ref={pistaRef} className={`${styles.pista} ${total < 2 ? styles.unica : ''}`}>
-          {imagenes.map((imagen, i) => (
-            <div
-              key={imagen}
-              ref={(el) => { fotosRef.current[i] = el }}
-              data-indice={i}
-              className={styles.foto}
+      <div ref={pistaRef} className={`${styles.pista} ${total < 2 ? styles.unica : ''}`}>
+        {imagenes.map((imagen, i) => (
+          <div
+            key={imagen}
+            ref={(el) => { fotosRef.current[i] = el }}
+            data-indice={i}
+            className={styles.foto}
+          >
+            <button
+              type='button'
+              className={styles.abrir}
+              aria-label={`Ampliar foto ${i + 1} de ${total} de ${obra.title}`}
+              onClick={() => setVisor(i)}
             >
-              <RViewerTrigger index={i}>
-                <button
-                  type='button'
-                  className={styles.abrir}
-                  aria-label={`Ampliar foto ${i + 1} de ${total} de ${obra.title}`}
-                >
-                  <img
-                    src={imagen}
-                    alt={obra.title}
-                    className={styles.imagen}
-                    loading={cargar ? 'eager' : 'lazy'}
-                    draggable='false'
-                  />
-                </button>
-              </RViewerTrigger>
-            </div>
-          ))}
-        </div>
-      </RViewer>
+              <img
+                src={imagen}
+                alt={obra.title}
+                className={styles.imagen}
+                loading={cargar ? 'eager' : 'lazy'}
+                draggable='false'
+              />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <VisorImagenes
+        imagenes={diapositivas}
+        indice={visor}
+        onCerrar={(ultima) => {
+          setVisor(null)
+          // al cerrar, la galería queda en la última foto vista en el visor
+          if (ultima !== null && ultima !== undefined) irA(ultima, false)
+        }}
+      />
 
       <div className={styles.controles}>
         {total > 1 && (

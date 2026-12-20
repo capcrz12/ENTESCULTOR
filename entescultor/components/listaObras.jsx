@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import GaleriaObra from './galeriaObra'
+import { visorAbierto } from './visorImagenes'
 import styles from '@/styles/obras.module.css'
 
 const dosCifras = (n) => String(n).padStart(2, '0')
@@ -52,7 +53,7 @@ export default function ListaObras ({ serie, obras = [] }) {
       if (e.target.closest?.('input, textarea, select, [contenteditable]')) return
       // Con el menú o el visor abiertos, la página no se mueve
       if (document.documentElement.style.overflow === 'hidden') return
-      if (document.body.classList.contains('viewer-open')) return
+      if (visorAbierto()) return
 
       const obra = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]
       const foto = { ArrowRight: 1, ArrowLeft: -1 }[e.key]

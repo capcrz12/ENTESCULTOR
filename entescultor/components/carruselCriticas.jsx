@@ -3,9 +3,10 @@
 import styles from '@/styles/criticas.module.css'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
-import React from 'react'
+import React, { useState } from 'react'
 import Slider from 'react-slick'
-import { RViewer, RViewerTrigger } from 'react-viewerjs'
+import VisorImagenes from './visorImagenes'
+import visor from '@/styles/visor.module.css'
 
 export default function CarruselCriticas({ criticas }) {
   const settings = {
@@ -16,51 +17,55 @@ export default function CarruselCriticas({ criticas }) {
     slidesToScroll: 1,
   }
 
-  const options = {
-    toolbar: {
-      prev: false,
-      next: false,
-      play: false,
-      rotateLeft: false,
-      rotateRight: false,
-      flipHorizontal: false,
-      flipVertical: false,
-      oneToOne: false,
-    },
-  }
+  // Imágenes de la entrada abierta en el visor y con cuál se abre
+  const [ampliada, setAmpliada] = useState(null)
+  const ampliar = (critica, indice) => setAmpliada({
+    imagenes: critica.images.map((src) => ({ src, alt: `Crítica de ${critica.autor}` })),
+    indice,
+  })
 
   return (
-    <Slider {...settings} className={styles.seccion}>
-      {criticas.map((critica) => (
-        <article key={critica.id} className={styles.completo}>
-          <h3 className={styles.title}>{critica.autor}</h3>
-          <div>
-            <div className={styles.fecha}>{critica.fecha}</div>
-            <div className={styles.texto}>{critica.texto}</div>
-            {critica.images.length !== 0 ? (
-              <div className={styles.imagenes}>
-                <Slider {...settings} className={styles.carrusel}>
-                  {critica.images.map((image) => (
-                    <div key={image}>
-                      <RViewer options={options} imageUrls={`${image}`}>
-                        <RViewerTrigger>
+    <>
+      <Slider {...settings} className={styles.seccion}>
+        {criticas.map((critica) => (
+          <article key={critica.id} className={styles.completo}>
+            <h3 className={styles.title}>{critica.autor}</h3>
+            <div>
+              <div className={styles.fecha}>{critica.fecha}</div>
+              <div className={styles.texto}>{critica.texto}</div>
+              {critica.images.length !== 0 ? (
+                <div className={styles.imagenes}>
+                  <Slider {...settings} className={styles.carrusel}>
+                    {critica.images.map((image, i) => (
+                      <div key={image}>
+                        <button
+                          type="button"
+                          className={visor.abrir}
+                          aria-label={`Ampliar imagen ${i + 1} de ${critica.images.length}`}
+                          onClick={() => ampliar(critica, i)}
+                        >
                           <img
                             alt={`Crítica de ${critica.autor}`}
                             src={`${image}`}
                             className={styles.image}
                           />
-                        </RViewerTrigger>
-                      </RViewer>
-                    </div>
-                  ))}
-                </Slider>
-              </div>
-            ) : (
-              ''
-            )}
-          </div>
-        </article>
-      ))}
-    </Slider>
+                        </button>
+                      </div>
+                    ))}
+                  </Slider>
+                </div>
+              ) : (
+                ''
+              )}
+            </div>
+          </article>
+        ))}
+      </Slider>
+      <VisorImagenes
+        imagenes={ampliada?.imagenes ?? []}
+        indice={ampliada ? ampliada.indice : null}
+        onCerrar={() => setAmpliada(null)}
+      />
+    </>
   )
 }
