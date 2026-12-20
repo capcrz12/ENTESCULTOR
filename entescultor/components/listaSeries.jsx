@@ -124,7 +124,10 @@ export default function ListaSeries ({ series = [] }) {
             aria-label={`${serie.name} (${i + 1} de ${total})`}
             aria-current={i === activa ? 'true' : undefined}
             onClick={() => irA(i)}
-          />
+          >
+            {/* El nombre aparece junto al punto al pasar el ratón o al llegar con el teclado */}
+            <span className={styles.nombrePunto} aria-hidden='true'>{serie.name}</span>
+          </button>
         ))}
       </nav>
       <div className={styles.progreso} style={{ '--progreso': (activa + 1) / total }} aria-hidden='true' />

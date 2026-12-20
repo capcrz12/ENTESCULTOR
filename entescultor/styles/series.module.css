@@ -184,6 +184,7 @@
   }
 
   .punto {
+    position: relative;
     width: 24px;
     height: 24px;
     padding: 0;
@@ -218,12 +219,41 @@
     outline: 2px solid var(--color-texto);
     border-radius: 50%;
   }
+
+  /* Nombre de la serie a la izquierda del punto */
+  .nombrePunto {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + var(--esp-2));
+
+    padding: var(--esp-1) var(--esp-3);
+    border-radius: 999px;
+    background: var(--color-barra);
+
+    font-size: var(--fs-xs);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-texto);
+
+    opacity: 0;
+    transform: translate(6px, -50%);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+
+  .punto:hover .nombrePunto,
+  .punto:focus-visible .nombrePunto {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .image,
   .progreso,
-  .punto::before {
+  .punto::before,
+  .nombrePunto {
     transition: none;
   }
 }
