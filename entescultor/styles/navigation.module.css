@@ -285,6 +285,11 @@
   }
 }
 
+/* Barra deslizante de la sección actual: solo en escritorio */
+.barraActiva {
+  display: none;
+}
+
 /* Escritorio: header transparente con los enlaces a ambos lados de ENTESCULTOR */
 @media (min-width: 1024px) {
   .header::before,
@@ -335,9 +340,40 @@
     color: inherit;
   }
 
+  /*
+   * En escritorio la sección actual va en negrita, sin el punto del móvil, y con una
+   * barra debajo que se desliza de un enlace a otro al cambiar de página
+   * (posición y ancho en --x, --y y --ancho desde navigation.jsx)
+   */
   .punto {
-    width: 6px;
-    height: 6px;
+    display: none;
+  }
+
+  .enlaces a[aria-current] {
+    font-weight: 500;
+  }
+
+  .barraActiva {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+
+    width: var(--ancho, 0);
+    height: 1px;
+    background: currentColor;
+    color: var(--color-texto);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(var(--x, 0), calc(var(--y, 0) + 0.3em));
+  }
+
+  .barraActiva[data-animar='true'] {
+    transition:
+      transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      width 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.2s;
   }
 
   /* «Atrás» bajo el header, a la izquierda, con su texto */
@@ -359,5 +395,12 @@
     height: auto;
     overflow: visible;
     clip: auto;
+  }
+}
+
+/* Sin animación de la barra si se ha pedido reducir el movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .barraActiva[data-animar='true'] {
+    transition: none;
   }
 }

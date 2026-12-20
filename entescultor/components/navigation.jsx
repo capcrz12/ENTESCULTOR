@@ -35,6 +35,7 @@ export function Navigation () {
   const [menuAbierto, setMenuAbierto] = useState(false)
   const navRef = useRef(null)
   const botonRef = useRef(null)
+  const barraRef = useRef(null)
   const atras = rutaAtras(pathname)
 
   const cerrar = useCallback(() => setMenuAbierto(false), [])
@@ -51,6 +52,48 @@ export function Navigation () {
     escritorio.addEventListener('change', alCambiar)
     return () => escritorio.removeEventListener('change', alCambiar)
   }, [cerrar])
+
+  // Escritorio: la barra bajo la sección actual se desliza hasta el enlace nuevo al cambiar de página
+  const colocarBarra = useCallback(() => {
+    const nav = navRef.current
+    const barra = barraRef.current
+    if (!nav || !barra) return
+    const activo = nav.querySelector(`.${styles.enlaces} a[aria-current]`)
+    if (!activo || !window.matchMedia(ESCRITORIO).matches) {
+      barra.style.opacity = '0'
+      return
+    }
+    const caja = nav.getBoundingClientRect()
+    const enlace = activo.getBoundingClientRect()
+    barra.style.setProperty('--x', `${enlace.left - caja.left}px`)
+    barra.style.setProperty('--y', `${enlace.bottom - caja.top}px`)
+    barra.style.setProperty('--ancho', `${enlace.width}px`)
+    barra.style.opacity = '1'
+  }, [])
+
+  useEffect(() => {
+    colocarBarra()
+  }, [pathname, colocarBarra])
+
+  // Al cargar, al cambiar el tamaño o al llegar las fuentes, la barra se recoloca sin animación
+  useEffect(() => {
+    const barra = barraRef.current
+    if (!barra) return
+    let frame
+    const recolocar = () => {
+      barra.dataset.animar = 'false'
+      colocarBarra()
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => requestAnimationFrame(() => { barra.dataset.animar = 'true' }))
+    }
+    const observador = new ResizeObserver(recolocar)
+    observador.observe(navRef.current)
+    navRef.current.querySelectorAll(`.${styles.enlaces} a`).forEach((a) => observador.observe(a))
+    return () => {
+      observador.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [colocarBarra])
 
   // Con el menú abierto: sin scroll detrás, Esc para cerrar y el foco atrapado dentro del menú
   useEffect(() => {
@@ -110,6 +153,7 @@ export function Navigation () {
         )}
 
         <span className={styles.entescultor}>ENTESCULTOR</span>
+        <span ref={barraRef} className={styles.barraActiva} data-animar='false' aria-hidden='true' />
 
         <button
           ref={botonRef}
