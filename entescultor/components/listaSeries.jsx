@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import ImagenCarga from './skeleton/imagenCarga'
 import styles from '@/styles/series.module.css'
 
 // Nombre de la última serie abierta, para volver a ella al regresar
@@ -97,7 +98,7 @@ export default function ListaSeries ({ series = [] }) {
               onClick={() => sessionStorage.setItem(CLAVE_ULTIMA_SERIE, serie.name)}
               className={styles.serie}
             >
-              <img
+              <ImagenCarga
                 src={serie.image}
                 alt=''
                 className={styles.image}
