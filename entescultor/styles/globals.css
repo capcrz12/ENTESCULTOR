@@ -90,14 +90,6 @@ body {
   overflow-x: hidden;
 }
 
-/* En escritorio cada página cabe en la pantalla y el scroll va dentro de cada sección (ver #45) */
-@media (min-width: 1024px) {
-  html,
-  body {
-    overflow: hidden;
-  }
-}
-
 /* Contenedor de todas las páginas: deja sitio al header y al pie, que son fijos */
 .contenido {
   padding-top: var(--header-h);
