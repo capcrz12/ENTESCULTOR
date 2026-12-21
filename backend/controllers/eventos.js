@@ -45,7 +45,7 @@ eventosRouter.put('/title/:id', userExtractor, async (request, response, next) =
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventosInfo, { returnDocument: 'after' })
+    const result = await Evento.findByIdAndUpdate(id, newEventosInfo, { new: true })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -59,7 +59,7 @@ eventosRouter.put('/fecha/:id', userExtractor, async (request, response, next) =
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { returnDocument: 'after' })
+    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { new: true })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -73,7 +73,7 @@ eventosRouter.put('/nota/:id', userExtractor, async (request, response, next) =>
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { returnDocument: 'after' })
+    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { new: true })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -87,7 +87,7 @@ eventosRouter.put('/enlace/:id', userExtractor, async (request, response, next) 
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoEnlace, { returnDocument: 'after' })
+    const result = await Evento.findByIdAndUpdate(id, newEventoEnlace, { new: true })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -101,7 +101,7 @@ eventosRouter.put('/url/:id', userExtractor, async (request, response, next) => 
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { returnDocument: 'after' })
+    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { new: true })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -129,7 +129,7 @@ eventosRouter.put('/deleteImage/:id', userExtractor, async (request, response, n
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoInfo, { returnDocument: 'after' })
+    const result = await Evento.findByIdAndUpdate(id, newEventoInfo, { new: true })
 
     response.json(result)
   } catch(err) { next(err)}
@@ -149,7 +149,7 @@ eventosRouter.put('/uploadImage/:id', userExtractor, uploadEventos.single('image
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoInfo, { returnDocument: 'after' })
+    const result = await Evento.findByIdAndUpdate(id, newEventoInfo, { new: true })
 
     response.json(result)
   } catch(err) { next(err)}

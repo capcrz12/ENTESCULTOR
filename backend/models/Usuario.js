@@ -1,7 +1,5 @@
 const {model, Schema} = require('mongoose')
-// Desde la versión 6 el paquete es un módulo ES: require() devuelve { default: plugin } (#85)
-const moduloUnique = require('mongoose-unique-validator')
-const uniqueValidator = moduloUnique.default ?? moduloUnique
+const uniqueValidator = require('mongoose-unique-validator')
 
 const usuariosSchema = new Schema({
   nombre: String,

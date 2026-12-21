@@ -77,7 +77,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        returnDocument: 'after',
+        new: true,
       })
       response.json(result)
     } catch (err) {
@@ -95,7 +95,7 @@ obrasRouter.put('/alto/:id', userExtractor, async (request, response, next) => {
   }
 
   try {
-    const result = await Obra.findByIdAndUpdate(id, newObraInfo, { returnDocument: 'after' })
+    const result = await Obra.findByIdAndUpdate(id, newObraInfo, { new: true })
     response.json(result)
   } catch (err) {
     next(err)
@@ -115,7 +115,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        returnDocument: 'after',
+        new: true,
       })
       response.json(result)
     } catch (err) {
@@ -137,7 +137,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        returnDocument: 'after',
+        new: true,
       })
       response.json(result)
     } catch (err) {
@@ -159,7 +159,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        returnDocument: 'after',
+        new: true,
       })
       response.json(result)
     } catch (err) {
@@ -184,7 +184,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        returnDocument: 'after',
+        new: true,
       })
 
       // Actualizamos el array de obras de la serie
@@ -227,7 +227,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        returnDocument: 'after',
+        new: true,
       })
 
       // Si la miniatura de la serie es la de la obra borrada,
@@ -264,7 +264,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        returnDocument: 'after',
+        new: true,
       })
 
       response.json(result)

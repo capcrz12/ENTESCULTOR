@@ -82,7 +82,7 @@ seriesRouter.put(
 
     try {
       const result = await Serie.findByIdAndUpdate(id, newSerieInfo, {
-        returnDocument: 'after',
+        new: true,
       })
       response.json(result)
     } catch (err) {
@@ -104,7 +104,7 @@ seriesRouter.put(
 
     try {
       const result = await Serie.findByIdAndUpdate(id, newSerieInfo, {
-        returnDocument: 'after',
+        new: true,
       })
       response.json(result)
     } catch (err) {
