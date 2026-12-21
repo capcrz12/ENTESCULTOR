@@ -176,7 +176,11 @@ a {
   pointer-events: none;
 }
 
-img[data-carga] {
+/*
+ * :where() deja la regla sin especificidad: una imagen con su propia transición (el zoom
+ * del hover en obras y series) la conserva y añade ahí el fundido (#92)
+ */
+:where(img[data-carga]) {
   transition: opacity 0.45s ease-out;
 }
 

@@ -39,18 +39,23 @@ export default function ListaSeries ({ series = [] }) {
     }
   }, [series])
 
-  // Serie en pantalla (para el indicador) y aparición suave de cada serie al entrar
+  // Serie en pantalla (para el indicador), aparición suave de cada serie al entrar y cuánto
+  // se ve de cada una (--visible, de 0 a 1): el CSS oculta la serie vecina que asoma por
+  // detrás del header o del pie, como en las obras (#92)
   useEffect(() => {
     setAnimar(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
+    const umbrales = Array.from({ length: 21 }, (_, i) => i / 20)
     const observador = new IntersectionObserver((entradas) => {
       entradas.forEach((entrada) => {
-        if (!entrada.isIntersecting) return
+        const ratio = entrada.intersectionRatio
+        entrada.target.style.setProperty('--visible', ratio.toFixed(2))
+        if (!entrada.isIntersecting || ratio < 0.15) return
         const indice = Number(entrada.target.dataset.indice)
         setVisibles((v) => (v.has(indice) ? v : new Set(v).add(indice)))
-        if (entrada.intersectionRatio >= 0.6) setActiva(indice)
+        if (ratio >= 0.6) setActiva(indice)
       })
-    }, { threshold: [0.15, 0.6] })
+    }, { threshold: umbrales })
 
     seccionesRef.current.forEach((seccion) => seccion && observador.observe(seccion))
     return () => observador.disconnect()
