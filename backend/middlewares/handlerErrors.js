@@ -11,9 +11,11 @@ const ERROR_HANDLERS = {
   TokenExpiredError: res =>
     res.status(401).json({ error: 'La sesión ha caducado. Vuelve a iniciar sesión' }),
 
-  MulterError: (res, error) => {
-    console.error('MulterError, campo inesperado:', error.field)
-    res.status(400).send({ error: `Campo de archivo inesperado: ${error.field}` })
+  // Índice unique de MongoDB: por ejemplo, un nombre de usuario que ya existe (#85)
+  MongoServerError: (res, error) => {
+    if (error.code !== 11000) return ERROR_HANDLERS.defaultError(res)
+    const campo = Object.keys(error.keyValue || error.keyPattern || {})[0]
+    res.status(409).send({ error: campo ? `Ya existe un usuario con ese ${campo}` : 'Ese valor ya existe' })
   },
 
   defaultError: res => res.status(500).send({ error: 'Error interno del servidor' })

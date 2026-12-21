@@ -66,7 +66,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        new: true,
+        returnDocument: 'after',
       })
       response.json(result)
     } catch (err) {
@@ -84,7 +84,7 @@ obrasRouter.put('/alto/:id', userExtractor, async (request, response, next) => {
   }
 
   try {
-    const result = await Obra.findByIdAndUpdate(id, newObraInfo, { new: true })
+    const result = await Obra.findByIdAndUpdate(id, newObraInfo, { returnDocument: 'after' })
     response.json(result)
   } catch (err) {
     next(err)
@@ -104,7 +104,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        new: true,
+        returnDocument: 'after',
       })
       response.json(result)
     } catch (err) {
@@ -126,7 +126,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        new: true,
+        returnDocument: 'after',
       })
       response.json(result)
     } catch (err) {
@@ -148,7 +148,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        new: true,
+        returnDocument: 'after',
       })
       response.json(result)
     } catch (err) {
@@ -173,7 +173,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
-        new: true,
+        returnDocument: 'after',
       })
 
       // Actualizamos el array de obras de la serie
@@ -205,7 +205,7 @@ obrasRouter.put(
       const imagenes = obraActual.images.filter((imagen) => imagen !== image)
 
       const result = await Obra.findByIdAndUpdate(id, { images: imagenes }, {
-        new: true,
+        returnDocument: 'after',
       })
 
       // Si la miniatura de la serie es la imagen borrada,
@@ -239,7 +239,7 @@ obrasRouter.put(
 
     try {
       const result = await Obra.findByIdAndUpdate(id, { $push: { images: image } }, {
-        new: true,
+        returnDocument: 'after',
       })
 
       response.json(result)

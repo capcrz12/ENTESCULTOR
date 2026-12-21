@@ -32,7 +32,7 @@ eventosRouter.put('/title/:id', userExtractor, async (request, response, next) =
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventosInfo, { new: true })
+    const result = await Evento.findByIdAndUpdate(id, newEventosInfo, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -46,7 +46,7 @@ eventosRouter.put('/fecha/:id', userExtractor, async (request, response, next) =
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { new: true })
+    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -60,7 +60,7 @@ eventosRouter.put('/nota/:id', userExtractor, async (request, response, next) =>
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { new: true })
+    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -74,7 +74,7 @@ eventosRouter.put('/enlace/:id', userExtractor, async (request, response, next) 
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoEnlace, { new: true })
+    const result = await Evento.findByIdAndUpdate(id, newEventoEnlace, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -88,7 +88,7 @@ eventosRouter.put('/url/:id', userExtractor, async (request, response, next) => 
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { new: true })
+    const result = await Evento.findByIdAndUpdate(id, newEventoRouter, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -101,7 +101,7 @@ eventosRouter.put('/deleteImage/:id', userExtractor, async (request, response, n
     const eventoActual = await Evento.findById(id)
     const imagenes = eventoActual.images.filter((imagen) => imagen !== image)
 
-    const result = await Evento.findByIdAndUpdate(id, { images: imagenes }, { new: true })
+    const result = await Evento.findByIdAndUpdate(id, { images: imagenes }, { returnDocument: 'after' })
 
     // Solo se borra de Cloudinary si ningún otro documento usa la imagen
     if (!(await Evento.exists({ images: image }))) await deleteImage(image)
@@ -120,7 +120,7 @@ eventosRouter.put('/uploadImage/:id', userExtractor, async (request, response, n
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, { $push: { images: image } }, { new: true })
+    const result = await Evento.findByIdAndUpdate(id, { $push: { images: image } }, { returnDocument: 'after' })
 
     response.json(result)
   } catch(err) { next(err)}

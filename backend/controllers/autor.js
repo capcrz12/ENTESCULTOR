@@ -24,7 +24,7 @@ autorRouter.put('/image', userExtractor, async (request, response, next) => {
     const autor = await Autor.find({})
     const { id, image: anterior } = autor[0]
 
-    const result = await Autor.findByIdAndUpdate(id, { image }, { new: true })
+    const result = await Autor.findByIdAndUpdate(id, { image }, { returnDocument: 'after' })
     if (anterior && anterior !== image) await deleteImage(anterior)
 
     response.json(result)
@@ -40,7 +40,7 @@ autorRouter.put('/:id', userExtractor, async (request, response, next) => {
   }
 
   try {
-    const result = await Autor.findByIdAndUpdate(id, newAutorInfo, { new: true })
+    const result = await Autor.findByIdAndUpdate(id, newAutorInfo, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
