@@ -1,3 +1,4 @@
+const crypto = require('crypto')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const nodemailer = require('nodemailer')
@@ -15,6 +16,26 @@ const limiteLogin = limiteIntentos({
   ventanaMs: 15 * 60 * 1000,
   extraerClave: (request) => request.body?.nombreUsuario,
 })
+// Huella de la contraseña actual. Va dentro del token de recuperación: al cambiar la contraseña
+// cambia la huella, así que el enlace solo sirve una vez (#99)
+const huellaPassword = (usuario) =>
+  crypto.createHash('sha256').update(String(usuario.passwordHash)).digest('hex').slice(0, 16)
+
+// Comprueba un token de recuperación: firma, caducidad, tipo 'reset' y que la contraseña no haya
+// cambiado desde que se envió el enlace. Devuelve el usuario o null.
+const usuarioDelTokenReset = async (token) => {
+  let decoded
+  try {
+    decoded = jwt.verify(String(token || ''), process.env.SECRET)
+  } catch {
+    return null
+  }
+  if (decoded.tipo !== 'reset' || !decoded.id) return null
+  const usuario = await Usuario.findById(decoded.id)
+  if (!usuario || decoded.huella !== huellaPassword(usuario)) return null
+  return usuario
+}
+
 const limiteEmail = limiteIntentos({
   prefijo: 'email',
   maximo: 5,
@@ -56,9 +77,11 @@ loginRouter.post('/', limiteLogin, async (request, response, next) => {
 
     await request.limite.reiniciar()
 
+    // tipo 'sesion': userExtractor solo acepta tokens de este tipo (#99)
     const userForToken = {
       id: usuario._id,
-      nombreUsuario: usuario.nombreUsuario
+      nombreUsuario: usuario.nombreUsuario,
+      tipo: 'sesion'
     }
 
     const token = jwt.sign(
@@ -103,7 +126,6 @@ loginRouter.post('/email', limiteEmail, async (request, response, next) => {
   try {
     const { email } = request.body
     await request.limite.contar()
-    console.log('Recuperación de contraseña solicitada para:', email)
 
     const usuario = await Usuario.findOne({ email })
 
@@ -113,8 +135,12 @@ loginRouter.post('/email', limiteEmail, async (request, response, next) => {
       })
     }
 
-    const token = jwt.sign({ id: usuario._id }, process.env.SECRET, { expiresIn: '1h' })
-
+    // tipo 'reset': solo sirve para cambiar la contraseña, no como sesión (#99)
+    const token = jwt.sign(
+      { id: usuario._id, tipo: 'reset', huella: huellaPassword(usuario) },
+      process.env.SECRET,
+      { expiresIn: '1h' }
+    )
 
     const mailOptions = {
       from: process.env.EMAIL_USER,
@@ -123,11 +149,10 @@ loginRouter.post('/email', limiteEmail, async (request, response, next) => {
       text: `Haz clic en el siguiente enlace para recuperar tu contraseña: ${process.env.FRONTEND_URL}reset?token=${token}`
     }
 
-    console.log('Enviando correo de recuperación a:', email)
-    console.log('Contenido del correo:', mailOptions)
-
+    // Sin registrar el correo ni su contenido: el enlace lleva el token (#99)
     try {
       await transporter.sendMail(mailOptions)
+      console.log('Correo de recuperación enviado')
       response.status(200).send('Correo de recuperación enviado')
     } catch (error) {
       console.error('Error enviando el correo de recuperación:', error)
@@ -142,15 +167,17 @@ loginRouter.post('/email', limiteEmail, async (request, response, next) => {
 
 loginRouter.post('/reset-password', async (request, response, next) => {
   try {
-    const { token, newPassword } = request.body
+    const { token, newPassword } = request.body || {}
 
-    const decoded = jwt.verify(token, process.env.SECRET)
-    const usuario = await Usuario.findById(decoded.id)
-
+    const usuario = await usuarioDelTokenReset(token)
     if (!usuario) {
       return response.status(401).json({
         error: 'Token inválido o expirado'
       })
+    }
+
+    if (typeof newPassword !== 'string' || newPassword.length === 0) {
+      return response.status(400).json({ error: 'Falta la nueva contraseña' })
     }
 
     const saltRounds = 10
@@ -166,15 +193,12 @@ loginRouter.post('/reset-password', async (request, response, next) => {
   }
 })
 
-loginRouter.post('/check-token', async (request, response) => {
+loginRouter.post('/check-token', async (request, response, next) => {
   try {
-    const { token } = request.body
-    jwt.verify(token, process.env.SECRET)
+    const usuario = await usuarioDelTokenReset(request.body?.token)
+    if (!usuario) return response.status(401).send('Token inválido o expirado')
     response.status(200).send('Token válido')
-  } catch (err) {
-    console.error('Error en la ruta de verificación de token:', err)
-    response.status(401).send('Token inválido o expirado')
-  }
-}) 
+  } catch (err) { next(err) }
+})
 
 module.exports = loginRouter
