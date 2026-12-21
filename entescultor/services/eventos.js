@@ -1,11 +1,10 @@
 import axios from 'axios'
-import { getToken } from './token'
+import { API_URL } from './api'
 import { subirImagen, subirImagenes } from './uploadToCloudinary'
 
-let token = null
 
 export const getAllEventos = () => {
-  return fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos`, { cache: 'no-store' })
+  return fetch(`${API_URL}/api/eventos`, { cache: 'no-store' })
     .then(res => res.json())
 }
 
@@ -14,16 +13,8 @@ export const createEvento = async ({ title, fecha, nota, url, images, enlace }) 
 
   const urls = await subirImagenes(images, 'eventos')
 
-  token = getToken()
-  
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .post(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos`, { title, fecha, nota, url, images: urls, enlace }, config)
+    .post(`${API_URL}/api/eventos`, { title, fecha, nota, url, images: urls, enlace })
     .then((response) => {
       const { data } = response
       return data
@@ -32,16 +23,8 @@ export const createEvento = async ({ title, fecha, nota, url, images, enlace }) 
 
 export const putTitleEvento = ({ title, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/title/${id}`, { title }, config)
+    .put(`${API_URL}/api/eventos/title/${id}`, { title })
     .then((response) => {
       const { data } = response
       return data
@@ -50,16 +33,8 @@ export const putTitleEvento = ({ title, id }) => {
 
 export const putFechaEvento = ({ fecha, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/fecha/${id}`, { fecha }, config)
+    .put(`${API_URL}/api/eventos/fecha/${id}`, { fecha })
     .then((response) => {
       const { data } = response
       return data
@@ -68,16 +43,8 @@ export const putFechaEvento = ({ fecha, id }) => {
 
 export const putNotaEvento = ({ nota, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/nota/${id}`, { nota }, config)
+    .put(`${API_URL}/api/eventos/nota/${id}`, { nota })
     .then((response) => {
       const { data } = response
       return data
@@ -86,16 +53,8 @@ export const putNotaEvento = ({ nota, id }) => {
 
 export const putUrlEvento = ({ url, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/url/${id}`, { url }, config)
+    .put(`${API_URL}/api/eventos/url/${id}`, { url })
     .then((response) => {
       const { data } = response
       return data
@@ -104,16 +63,8 @@ export const putUrlEvento = ({ url, id }) => {
 
 export const putEnlaceEvento = ({ enlace, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/enlace/${id}`, { enlace }, config)
+    .put(`${API_URL}/api/eventos/enlace/${id}`, { enlace })
     .then((response) => {
       const { data } = response
       return data
@@ -122,16 +73,8 @@ export const putEnlaceEvento = ({ enlace, id }) => {
 
 export const deleteImageEvento = ({ image, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/deleteImage/${id}`, { image }, config)
+    .put(`${API_URL}/api/eventos/deleteImage/${id}`, { image })
     .then((response) => {
       const { data } = response
       return data
@@ -142,16 +85,8 @@ export const uploadImageEvento = async ({ image, id }) => {
 
   const urlImagen = await subirImagen(image, 'eventos')
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/uploadImage/${id}`, { image: urlImagen }, config)
+    .put(`${API_URL}/api/eventos/uploadImage/${id}`, { image: urlImagen })
     .then((response) => {
       const { data } = response
       return data
@@ -160,17 +95,8 @@ export const uploadImageEvento = async ({ image, id }) => {
 
 export const deleteEvento = ({ id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-      'Content-Type': 'multipart/form-data'
-    }
-  }
-
   return axios
-    .delete(`${process.env.NEXT_PUBLIC_API_URL}/api/eventos/${id}`, config)
+    .delete(`${API_URL}/api/eventos/${id}`)
     .then((response) => {
       const { data } = response
       return data

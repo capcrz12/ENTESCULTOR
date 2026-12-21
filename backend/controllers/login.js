@@ -3,6 +3,24 @@ const jwt = require('jsonwebtoken')
 const nodemailer = require('nodemailer')
 const loginRouter = require('express').Router()
 const Usuario = require('../models/Usuario')
+const userExtractor = require('../middlewares/userExtractor')
+const limiteIntentos = require('../middlewares/limiteIntentos')
+const { DURACION_SEGUNDOS, ponerCookieSesion, borrarCookieSesion } = require('../sesion')
+
+// Máximo de intentos seguidos (#32): 5 logins fallidos cada 15 minutos por IP y usuario,
+// y 5 correos de recuperación por hora por IP y correo
+const limiteLogin = limiteIntentos({
+  prefijo: 'login',
+  maximo: 5,
+  ventanaMs: 15 * 60 * 1000,
+  extraerClave: (request) => request.body?.nombreUsuario,
+})
+const limiteEmail = limiteIntentos({
+  prefijo: 'email',
+  maximo: 5,
+  ventanaMs: 60 * 60 * 1000,
+  extraerClave: (request) => request.body?.email,
+})
 
 //Configuración de nodemailer
 const transporter = nodemailer.createTransport({
@@ -15,23 +33,28 @@ const transporter = nodemailer.createTransport({
   }
 })
 
-// Comprobamos si el usuario y la contraseña existen y son correctos
-loginRouter.post('/', async (request, response, next) => {
+// Comprobamos si el usuario y la contraseña existen y son correctos.
+// La sesión va en una cookie httpOnly (#32): el token no se devuelve en el cuerpo.
+loginRouter.post('/', limiteLogin, async (request, response, next) => {
   try {
-    const { body } = request
-    const { nombreUsuario, password } = body
+    const { nombreUsuario, password } = request.body || {}
 
-    const usuario = await Usuario.findOne({ nombreUsuario })
+    const usuario = typeof nombreUsuario === 'string' && typeof password === 'string'
+      ? await Usuario.findOne({ nombreUsuario })
+      : null
 
     const passwordCorrecto = usuario === null
       ? false
       : await bcrypt.compare(password, usuario.passwordHash)
 
     if (!(usuario && passwordCorrecto)) {
+      await request.limite.contar()
       return response.status(401).json({
         error: 'Usuario o contraseña inválido'
       })
     }
+
+    await request.limite.reiniciar()
 
     const userForToken = {
       id: usuario._id,
@@ -42,14 +65,14 @@ loginRouter.post('/', async (request, response, next) => {
       userForToken,
       process.env.SECRET,
       {
-        expiresIn: 60 * 60 * 24   // El token expira en 1 día
+        expiresIn: DURACION_SEGUNDOS   // El token expira en 1 día, igual que la cookie
       }
     )
 
+    ponerCookieSesion(request, response, token)
     response.send({
       nombre: usuario.nombre,
-      nombreUsuario: usuario.nombreUsuario,
-      token
+      nombreUsuario: usuario.nombreUsuario
     })
   } catch (err) {
     console.error('Error en la ruta de login:', err)
@@ -57,9 +80,29 @@ loginRouter.post('/', async (request, response, next) => {
   }
 })
 
-loginRouter.post('/email', async (request, response, next) => {
+// Usuario de la sesión actual (o 401 si no hay sesión válida). Lo usa el panel para saber
+// si puede mostrarse antes de cargar ningún dato (#32).
+loginRouter.get('/sesion', userExtractor, async (request, response, next) => {
+  try {
+    const usuario = await Usuario.findById(request.userId)
+    if (!usuario) {
+      borrarCookieSesion(request, response)
+      return response.status(401).json({ error: 'La sesión no es válida. Vuelve a iniciar sesión' })
+    }
+    response.json({ nombre: usuario.nombre, nombreUsuario: usuario.nombreUsuario })
+  } catch (err) { next(err) }
+})
+
+// Cerrar sesión: borra la cookie
+loginRouter.post('/logout', (request, response) => {
+  borrarCookieSesion(request, response)
+  response.status(204).end()
+})
+
+loginRouter.post('/email', limiteEmail, async (request, response, next) => {
   try {
     const { email } = request.body
+    await request.limite.contar()
     console.log('Recuperación de contraseña solicitada para:', email)
 
     const usuario = await Usuario.findOne({ email })

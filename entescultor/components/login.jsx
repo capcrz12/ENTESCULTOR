@@ -1,32 +1,18 @@
 'use client'
 
 import styles from '@/styles/gestion.module.css'
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { login, emailRecovery } from '@/services/login'
-import { guardarSesion, borrarSesion, recuperarSesion, vigilarSesion } from '@/services/sesion'
 import LoginForm from '@/components/loginForm'
-import Gestion from '@/components/gestion'
 
-export default function Login ({series, obras, autor, articulos, eventos, criticas}) {
+// Pantalla de identificación del panel (/gestion/login). Al iniciar sesión, el backend deja la
+// sesión en una cookie httpOnly (#32) y se entra en /gestion, que la comprueba en el servidor.
+export default function Login ({ caducada = false }) {
   const [nombreUsuario, setNombreUsuario] = useState('')
   const [password, setPassword] = useState('')
-  const [usuario, setUsuario] = useState(null)
   const [email, setEmail] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(caducada ? 'Tu sesión ha caducado. Vuelve a iniciar sesión' : '')
   const [mensaje, setMensaje] = useState('')
-
-  // Recupera la sesión guardada al recargar (si el token no ha caducado)
-  // y vigila las respuestas 401 para volver al login cuando la sesión caduque
-  useEffect(() => {
-    const { usuario, caducada } = recuperarSesion()
-    if (usuario) setUsuario(usuario)
-    if (caducada) setError('Tu sesión ha caducado. Vuelve a iniciar sesión')
-
-    vigilarSesion(() => {
-      setUsuario(null)
-      setError('Tu sesión ha caducado. Vuelve a iniciar sesión')
-    })
-  }, [])
 
   const handleLogin = async (event) => {
     // Previene por defecto para no hacer un post al action del formulario (no tenemos action),
@@ -36,20 +22,18 @@ export default function Login ({series, obras, autor, articulos, eventos, critic
     setError('')
 
     try {
-      const usuario = await login({
+      await login({
         nombreUsuario,
         password
       })
 
-      // Guardamos el usuario en el lado del cliente para mantener la sesion iniciada
-      // Lo correcto sería hacerlo con cookies en el lado del servidor
-      guardarSesion(usuario)
-      setUsuario(usuario)
-      setNombreUsuario('')
-      setPassword('')
+      // Navegación completa: /gestion se vuelve a pedir al servidor, ya con la cookie de sesión
+      window.location.assign('/gestion')
     } catch (error) {
       console.error(error)
-      setError('Credenciales incorrectas')
+      setError(error.response && error.response.status === 429
+        ? error.response.data.error
+        : 'Credenciales incorrectas')
     }
   }
 
@@ -73,48 +57,29 @@ export default function Login ({series, obras, autor, articulos, eventos, critic
     }
     catch (error) {
       console.error(error)
-      setError('Este correo electrónico no está registrado o ha ocurrido un error')
+      setError(error.response && error.response.status === 429
+        ? error.response.data.error
+        : 'Este correo electrónico no está registrado o ha ocurrido un error')
     }
-  }
-
-  const handleLogout = () => {
-    borrarSesion()
-    setUsuario(null)
-    setError('')
   }
 
   return (
     <div className={styles.pagina}>
       <h1>GESTIÓN</h1>
       <div>
-        {
-          usuario
-            ? <Gestion 
-              handleLogout={handleLogout} 
-              initialSeries={series}
-              initialObras={obras} 
-              initialAutor={autor} 
-              initialArticulos={articulos} 
-              initialEventos={eventos} 
-              initialCriticas={criticas} 
-            />
-
-            : <div>
-              <h2>IDENTIFICACIÓN</h2>
-              <LoginForm
-                handleLogin={handleLogin}
-                handleEmail={handleEmail}
-                nombreUsuario={nombreUsuario}
-                setNombreUsuario={setNombreUsuario}
-                password={password}
-                setPassword={setPassword}
-                email={email}
-                setEmail={setEmail}
-                error={error}
-                mensaje={mensaje}
-              />
-            </div>
-        }
+        <h2>IDENTIFICACIÓN</h2>
+        <LoginForm
+          handleLogin={handleLogin}
+          handleEmail={handleEmail}
+          nombreUsuario={nombreUsuario}
+          setNombreUsuario={setNombreUsuario}
+          password={password}
+          setPassword={setPassword}
+          email={email}
+          setEmail={setEmail}
+          error={error}
+          mensaje={mensaje}
+        />
       </div>
     </div>
   )

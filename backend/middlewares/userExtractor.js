@@ -1,12 +1,15 @@
 const jwt = require('jsonwebtoken')
 
-// Comprueba que la petición trae un JWT válido en la cabecera Authorization ("Bearer <token>").
+const { leerCookieSesion } = require('../sesion')
+
+// Comprueba que la petición trae un JWT válido: en la cookie de sesión httpOnly (#32) o, mientras
+// dure la transición, en la cabecera Authorization ("Bearer <token>").
 // Responde siempre 401 con un mensaje claro: nunca deja escapar una excepción (que acabaría en 500).
 module.exports = (request, response, next) => {
-  const authorization = request.get('authorization')
-  let token = ''
+  let token = leerCookieSesion(request)
 
-  if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
+  const authorization = request.get('authorization')
+  if (!token && authorization && authorization.toLowerCase().startsWith('bearer ')) {
     token = authorization.substring(7).trim()
   }
 
