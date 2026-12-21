@@ -37,6 +37,11 @@ module.exports = (request, response, next) => {
     return response.status(401).json({ error: 'El token de sesión no es válido. Vuelve a iniciar sesión' })
   }
 
+  // Solo los tokens de sesión: el de recuperación de contraseña (tipo 'reset') no abre el panel (#99)
+  if (decodedToken.tipo !== 'sesion') {
+    return response.status(401).json({ error: 'La sesión no es válida. Vuelve a iniciar sesión' })
+  }
+
   request.userId = decodedToken.id
   next()
 }

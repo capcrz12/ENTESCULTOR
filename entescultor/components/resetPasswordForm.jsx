@@ -12,11 +12,14 @@ const ResetPasswordForm = ({ token }) => {
     event.preventDefault()
 
     try {
-      resetPassword(token, newPassword)
+      // Solo se informa del éxito si el backend lo confirma (#24)
+      await resetPassword(token, newPassword)
       setMessage('Contraseña actualizada con éxito')
       setError('')
     } catch (error) {
-      setError('Error actualizando la contraseña')
+      setError(error.response && error.response.status === 401
+        ? 'El enlace ya no es válido: ha caducado o ya se ha usado. Pide uno nuevo'
+        : 'Error actualizando la contraseña')
       setMessage('')
     }
   }
