@@ -1,22 +1,9 @@
 const eventosRouter = require('express').Router()
 const Evento = require('../models/Evento')
 const userExtractor = require('../middlewares/userExtractor')
-// const multer = require('multer')
 const deleteImage = require('./deleteImage')
-const { uploadEventos } = require('../cloudinaryConfig')
+const { esImagenPropia } = require('../cloudinaryConfig')
 
-
-
-// const storage = multer.diskStorage({
-//   destination: (req, file, cb) => {
-//     cb(null, './images/eventos')
-//   },
-//   filename : (req, file, cb) => {
-//     cb(null, file.originalname.replace(/ /g, '_'))
-//   }
-// })
-
-// const upload = multer({ storage })
 
 eventosRouter.get('/', async (request, response, next) => {
   try {
@@ -108,48 +95,32 @@ eventosRouter.put('/url/:id', userExtractor, async (request, response, next) => 
 
 eventosRouter.put('/deleteImage/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
-  const cuerpo = request.body
-
-  const eventoActual = await Evento.findById(id)
-
-  let masEventos = await Evento.find({images : { $all: [cuerpo.image] }})
-
-  // Si masEventos solo contiene un evento es porque solo se ha encontrado el evento
-  // que queremos borrar, y por tanto la imagen no se usa en otros eventos
-  if (masEventos.length === 1) {
-    deleteImage(`.${cuerpo.image}`)
-  }
-
-  let imagenes = eventoActual.images
-
-  imagenes = imagenes.filter((imagen) => imagen !== cuerpo.image)
-
-  const newEventoInfo = {
-    images: imagenes,
-  }
+  const { image } = request.body
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoInfo, { new: true })
+    const eventoActual = await Evento.findById(id)
+    const imagenes = eventoActual.images.filter((imagen) => imagen !== image)
+
+    const result = await Evento.findByIdAndUpdate(id, { images: imagenes }, { new: true })
+
+    // Solo se borra de Cloudinary si ningún otro documento usa la imagen
+    if (!(await Evento.exists({ images: image }))) await deleteImage(image)
 
     response.json(result)
   } catch(err) { next(err)}
 })
 
-eventosRouter.put('/uploadImage/:id', userExtractor, uploadEventos.single('image'), async (request, response, next) => {
+// El panel sube la imagen a Cloudinary y envía su URL (#30)
+eventosRouter.put('/uploadImage/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
+  const { image } = request.body
 
-  const eventoActual = await Evento.findById(id)
-
-  let imagenes = eventoActual.images
-
-  imagenes.push(`${request.file.path}`)
-
-  const newEventoInfo = {
-    images: imagenes
+  if (!esImagenPropia(image)) {
+    return response.status(400).json({ error: 'Imagen no válida' })
   }
 
   try {
-    const result = await Evento.findByIdAndUpdate(id, newEventoInfo, { new: true })
+    const result = await Evento.findByIdAndUpdate(id, { $push: { images: image } }, { new: true })
 
     response.json(result)
   } catch(err) { next(err)}
@@ -158,36 +129,26 @@ eventosRouter.put('/uploadImage/:id', userExtractor, uploadEventos.single('image
 eventosRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
 
-  let evento = await Evento.findById(id)
-
-  for (let i = 0; i<evento.images.length; i++) {
-    const url = `.${evento.images[i]}`
-
-    let masEventos = await Evento.find({images : { $all: [evento.images[i]] }})
-
-    // Si masEventos solo contiene un evento es porque solo se ha encontrado el evento
-    // que queremos borrar, y por tanto la imagen no se usa en otros eventos
-    if (masEventos.length === 1) {
-      deleteImage(url)
-    }
-  }
-
   try {
-    await Evento.findByIdAndDelete(id)
+    const evento = await Evento.findByIdAndDelete(id)
+
+    // Solo se borran de Cloudinary las imágenes que no usa ningún otro documento
+    for (const imagen of evento?.images ?? []) {
+      if (!(await Evento.exists({ images: imagen }))) await deleteImage(imagen)
+    }
+
     response.status(204).end()
   } catch (err) { next(err)}
 })
 
-eventosRouter.post('/', userExtractor, uploadEventos.array('images[]'), async (request, response, next) => {
+// El panel sube las imágenes a Cloudinary y envía sus URLs (#30)
+eventosRouter.post('/', userExtractor, async (request, response, next) => {
   try {
     const evento = request.body
 
-    const numImages = request.files.length
-
-    let urlImages = []
-
-    for (let i = 0; i < numImages; i++) {
-      urlImages.push(`${request.files[i].path}`)
+    const urlImages = evento.images ?? []
+    if (!Array.isArray(urlImages) || !urlImages.every(esImagenPropia)) {
+      return response.status(400).json({ error: 'Imágenes no válidas' })
     }
 
     const newEvento = new Evento({

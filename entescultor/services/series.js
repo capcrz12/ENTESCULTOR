@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { getToken } from './token'
+import { subirImagen } from './uploadToCloudinary'
 
 let token = null
 
@@ -8,12 +9,11 @@ export const setToken = newToken => {
   token = `Bearer ${newToken}`
 }*/
 
-export const createSerie = ({ name, image }) => {
-  token = getToken()
+// La imagen se sube antes a Cloudinary y se envía su URL (#30)
+export const createSerie = async ({ name, image }) => {
+  const urlImagen = await subirImagen(image, 'series')
 
-  const formData = new FormData()
-  formData.append('name', name)
-  formData.append('image', image)
+  token = getToken()
 
   const config = {
     headers: {
@@ -22,7 +22,7 @@ export const createSerie = ({ name, image }) => {
   }
 
   return axios
-    .post(`${process.env.NEXT_PUBLIC_API_URL}/api/series`, formData, config)
+    .post(`${process.env.NEXT_PUBLIC_API_URL}/api/series`, { name, image: urlImagen }, config)
     .then((response) => response.data)
     .catch((error) => {
       console.error('Error creating serie:', error)

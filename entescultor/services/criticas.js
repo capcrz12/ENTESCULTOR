@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { getToken } from './token'
+import { subirImagen, subirImagenes } from './uploadToCloudinary'
 
 let token = null
 
@@ -8,19 +9,21 @@ export const getAllCriticas = () => {
     .then(res => res.json())
 }
 
-export const createCritica = ({ autor, fecha, texto, images }) => {
+// Las imágenes se suben antes a Cloudinary y se envían sus URLs (#30)
+export const createCritica = async ({ autor, fecha, texto, images }) => {
+
+  const urls = await subirImagenes(images, 'criticas')
 
   token = getToken()
   
   const config = {
     headers: {
-      Authorization: token,
-      'Content-Type': 'multipart/form-data'
+      Authorization: token
     }
   }
 
   return axios
-    .post(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas`, { autor, fecha, texto, images }, config)
+    .post(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas`, { autor, fecha, texto, images: urls }, config)
     .then((response) => {
       const { data } = response
       return data
@@ -99,19 +102,20 @@ export const deleteImageCritica = ({ image, id }) => {
     })
 }
 
-export const uploadImageCritica = ({ image, id }) => {
+export const uploadImageCritica = async ({ image, id }) => {
+
+  const urlImagen = await subirImagen(image, 'criticas')
 
   token = getToken()
 
   const config = {
     headers: {
-      Authorization: token,
-      'Content-Type': 'multipart/form-data'
+      Authorization: token
     }
   }
 
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas/uploadImage/${id}`, { image }, config)
+    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas/uploadImage/${id}`, { image: urlImagen }, config)
     .then((response) => {
       const { data } = response
       return data

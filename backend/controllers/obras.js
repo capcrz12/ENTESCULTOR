@@ -2,20 +2,9 @@ const obrasRouter = require('express').Router()
 const Obra = require('../models/Obra')
 const Serie = require('../models/Serie')
 const userExtractor = require('../middlewares/userExtractor')
-// const multer = require('multer')
-const { uploadObras } = require('../cloudinaryConfig')
+const { esImagenPropia } = require('../cloudinaryConfig')
 const deleteImage = require('./deleteImage')
 
-// const storage = multer.diskStorage({
-//   destination: (req, file, cb) => {
-//     cb(null, './images/obras')
-//   },
-//   filename : (req, file, cb) => {
-//     cb(null, file.originalname.replace(/ /g, '_'))
-//   }
-// })
-
-// const upload = multer({ storage })
 
 obrasRouter.get('/', async (request, response, next) => {
   try {
@@ -198,45 +187,36 @@ obrasRouter.put(
   }
 )
 
+// Solo se borra de Cloudinary una imagen que ya no usa ninguna obra ni ninguna serie
+const borrarSiNoSeUsa = async (imagen) => {
+  const enUso = (await Obra.exists({ images: imagen })) || (await Serie.exists({ image: imagen }))
+  if (!enUso) await deleteImage(imagen)
+}
+
 obrasRouter.put(
   '/deleteImage/:id',
   userExtractor,
   async (request, response, next) => {
     const { id } = request.params
-    const cuerpo = request.body
-
-    const obraActual = await Obra.findById(id)
-
-    const serie = await Serie.findOne({ image: cuerpo.image })
-
-    let masObras = await Obra.find({ images: { $all: [cuerpo.image] } })
-
-    // Si masObras solo contiene una obra es porque solo se ha encontrado la obra
-    // que queremos borrar, y por tanto la imagen no se usa en otras obras
-    if (masObras.length === 1) {
-      deleteImage(`.${cuerpo.image}`)
-    }
-
-    let imagenes = obraActual.images
-
-    imagenes = imagenes.filter((imagen) => imagen !== cuerpo.image)
-
-    const newObraInfo = {
-      images: imagenes,
-    }
+    const { image } = request.body
 
     try {
-      const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
+      const obraActual = await Obra.findById(id)
+      const imagenes = obraActual.images.filter((imagen) => imagen !== image)
+
+      const result = await Obra.findByIdAndUpdate(id, { images: imagenes }, {
         new: true,
       })
 
-      // Si la miniatura de la serie es la de la obra borrada,
-      // se sustituye por la primera encontrada en la coleccion de obras
-      // de esa serie
+      // Si la miniatura de la serie es la imagen borrada,
+      // se sustituye por la primera que le queda a la obra
+      const serie = await Serie.findOne({ image })
       if (serie !== null) {
         serie.image = imagenes[0]
         await serie.save()
       }
+
+      await borrarSiNoSeUsa(image)
 
       response.json(result)
     } catch (err) {
@@ -245,25 +225,20 @@ obrasRouter.put(
   }
 )
 
+// El panel sube la imagen a Cloudinary y envía su URL (#30)
 obrasRouter.put(
   '/uploadImage/:id',
   userExtractor,
-  uploadObras.single('image'),
   async (request, response, next) => {
     const { id } = request.params
+    const { image } = request.body
 
-    const obraActual = await Obra.findById(id)
-
-    let imagenes = obraActual.images
-
-    imagenes.push(`${request.file.path}`)
-
-    const newObraInfo = {
-      images: imagenes,
+    if (!esImagenPropia(image)) {
+      return response.status(400).json({ error: 'Imagen no válida' })
     }
 
     try {
-      const result = await Obra.findByIdAndUpdate(id, newObraInfo, {
+      const result = await Obra.findByIdAndUpdate(id, { $push: { images: image } }, {
         new: true,
       })
 
@@ -277,38 +252,21 @@ obrasRouter.put(
 obrasRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
 
-  let obra = await Obra.findById(id)
-  if (obra) {
-    for (let i = 0; i < obra.images.length; i++) {
-      const serie = await Serie.findOne({ image: obra.images[i] })
-
-      const url = `.${obra.images[i]}`
-
-      let masObras = await Obra.find({ images: { $all: [obra.images[i]] } })
-
-      // Si masObras solo contiene una obra es porque solo se ha encontrado la obra
-      // que queremos borrar, y por tanto la imagen no se usa en otras obras
-      if (masObras.length === 1) {
-        deleteImage(url)
-      }
-
-      try {
-        // Si la miniatura de la serie es la de la obra borrada,
-        // se sustituye por la primera encontrada en la coleccion de obras
-        // de esa serie
-        if (serie !== null) {
-          obra = await Obra.findOne({ serieId: serie.id })
-          serie.image = obra.images[0]
-          await serie.save()
-        }
-      } catch (err) {
-        next(err)
-      }
-    }
-  }
-
   try {
-    await Obra.findByIdAndDelete(id)
+    const obra = await Obra.findByIdAndDelete(id)
+
+    for (const imagen of obra?.images ?? []) {
+      // Si la miniatura de la serie es una imagen de la obra borrada,
+      // se sustituye por la primera de otra obra de esa serie
+      const serie = await Serie.findOne({ image: imagen })
+      if (serie !== null) {
+        const otraObra = await Obra.findOne({ serieId: serie.id, 'images.0': { $exists: true } })
+        serie.image = otraObra ? otraObra.images[0] : ''
+        await serie.save()
+      }
+
+      await borrarSiNoSeUsa(imagen)
+    }
 
     response.status(204).end()
   } catch (err) {
@@ -327,6 +285,10 @@ obrasRouter.post('/', userExtractor, async (req, res, next) => {
 
     if (!serieId) {
       return res.status(400).json({ error: 'serieId es obligatorio' })
+    }
+
+    if (!Array.isArray(images) || !images.every(esImagenPropia)) {
+      return res.status(400).json({ error: 'Imágenes no válidas' })
     }
 
     const serie = await Serie.findById(serieId)

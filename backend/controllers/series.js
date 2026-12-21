@@ -1,19 +1,8 @@
 const seriesRouter = require('express').Router()
 const Serie = require('../models/Serie')
 const userExtractor = require('../middlewares/userExtractor')
-const { uploadSeries } = require('../cloudinaryConfig')
-// const multer = require('multer')
+const { esImagenPropia } = require('../cloudinaryConfig')
 
-// const storage = multer.diskStorage({
-//   destination: (req, file, cb) => {
-//     cb(null, './images/series')
-//   },
-//   filename : (req, file, cb) => {
-//     cb(null, file.originalname.replace(/ /g, '_'))
-//   }
-// })
-
-// const upload = multer({ storage })
 
 seriesRouter.get('/', async (request, response, next) => {
   try {
@@ -40,34 +29,26 @@ seriesRouter.get('/', async (request, response, next) => {
   }
 })
 
-seriesRouter.post(
-  '/',
-  userExtractor,
-  (req, res, next) => {
-    uploadSeries.single('image')(req, res, (err) => {
-      if (err) {
-        console.error('Error en multer/cloudinary:', err)
-        return res.status(500).json({ error: 'Error en la subida de imagen' })
-      }
-      next()
-    })
-  },
-  async (request, response, next) => {
-    try {
-      const serie = request.body
+// El panel sube la imagen a Cloudinary y envía su URL (#30)
+seriesRouter.post('/', userExtractor, async (request, response, next) => {
+  try {
+    const serie = request.body
 
-      const newSerie = new Serie({
-        name: serie.name,
-        image: `${request.file.path}`,
-      })
-
-      const savedSerie = await newSerie.save()
-      response.json(savedSerie)
-    } catch (err) {
-      next(err)
+    if (!esImagenPropia(serie.image)) {
+      return response.status(400).json({ error: 'Imagen no válida' })
     }
+
+    const newSerie = new Serie({
+      name: serie.name,
+      image: serie.image,
+    })
+
+    const savedSerie = await newSerie.save()
+    response.json(savedSerie)
+  } catch (err) {
+    next(err)
   }
-)
+})
 
 seriesRouter.put(
   '/title/:id',

@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { getToken } from './token'
-import { uploadToCloudinary } from './uploadToCloudinary'
+import { subirImagen, subirImagenes } from './uploadToCloudinary'
 
 let token = null
 
@@ -37,14 +37,9 @@ export const createObra = async ({
   alto,
   serieId,
 }) => {
+  const urls = await subirImagenes(images, 'obras')
+
   token = getToken()
-
-  const urls = []
-
-  for (let i = 0; i < images.length; i++) {
-    const url = await uploadToCloudinary(images[i], 'obras')
-    urls.push(url)
-  }
 
   const body = {
     title,
@@ -59,7 +54,6 @@ export const createObra = async ({
   const config = {
     headers: {
       Authorization: token,
-      // "Content-Type": "multipart/form-data",
       'Content-Type': 'application/json',
     },
   }
@@ -216,20 +210,21 @@ export const deleteImageObra = ({ image, id }) => {
     })
 }
 
-export const uploadImageObra = ({ image, id }) => {
+export const uploadImageObra = async ({ image, id }) => {
+  const urlImagen = await subirImagen(image, 'obras')
+
   token = getToken()
 
   const config = {
     headers: {
       Authorization: token,
-      'Content-Type': 'multipart/form-data',
     },
   }
 
   return axios
     .put(
       `${process.env.NEXT_PUBLIC_API_URL}/api/obras/uploadImage/${id}`,
-      { image },
+      { image: urlImagen },
       config
     )
     .then((response) => {

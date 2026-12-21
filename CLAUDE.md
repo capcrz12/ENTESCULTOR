@@ -13,7 +13,7 @@ Monorepo con workspaces de npm (`package.json` raíz):
   - `components/`: componentes y formularios del panel. `services/*.js`: llamadas axios al backend. `styles/*.module.css`: CSS Modules.
 - `backend/`: API **Express + Mongoose** (MongoDB Atlas). Entrada: `backend/api/index.js`.
   - `controllers/`, `models/`, `middlewares/userExtractor.js` (JWT), `cloudinaryConfig.js`.
-- Las imágenes viven en **Cloudinary**: el panel las sube desde el navegador con un preset sin firmar (ver #30).
+- Las imágenes viven en **Cloudinary**: el panel las sube desde el navegador con una firma del backend (`POST /api/uploads/signature`, #30) y luego manda las URLs a la API (JSON, sin multer). Al quitar una imagen, `controllers/deleteImage.js` la borra de Cloudinary si nada más la usa.
 
 ## Despliegue (importante)
 
@@ -36,7 +36,7 @@ No hay tests automatizados todavía.
 
 Variables de entorno, en `.env` y nunca en el repo:
 - Backend: `MONGO_DB_URI`, `SECRET`, `PORT`, `CLOUDINARY_*`, `EMAIL_USER`, `EMAIL_PASS`, `FRONTEND_URL`.
-- Frontend: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CLOUDINARY_*`. Next expone solo las `NEXT_PUBLIC_*`:
+- Frontend: `NEXT_PUBLIC_API_URL`. Next expone solo las `NEXT_PUBLIC_*`:
   `API_URL` ya no se mapea (#67). La redirección `/inicio.php` → `/` vive en `next.config.js`.
 
 ## Flujo de trabajo

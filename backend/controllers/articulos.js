@@ -1,21 +1,9 @@
 const articulosRouter = require('express').Router()
 const Articulo = require('../models/Articulo')
 const userExtractor = require('../middlewares/userExtractor')
-// const multer = require('multer')
 const deleteImage = require('./deleteImage')
-const { uploadArticulos } = require('../cloudinaryConfig')
+const { esImagenPropia } = require('../cloudinaryConfig')
 
-
-// const storage = multer.diskStorage({
-//   destination: (req, file, cb) => {
-//     cb(null, './images/articulos')
-//   },
-//   filename : (req, file, cb) => {
-//     cb(null, file.originalname.replace(/ /g, '_'))
-//   }
-// })
-
-// const upload = multer({ storage })
 
 articulosRouter.get('/', async (request, response, next) => {
   try {
@@ -91,19 +79,19 @@ articulosRouter.put('/url/:id', userExtractor, async (request, response, next) =
   } catch(err) { next(err)}
 })
 
-articulosRouter.put('/image/:id', userExtractor, uploadArticulos.single('image'), async (request, response, next) => {
+// El panel sube la imagen a Cloudinary y envía su URL (#30)
+articulosRouter.put('/image/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
+  const { image } = request.body
 
-  const articuloActual = await Articulo.findById(id)
-
-  deleteImage(`.${articuloActual.image}`)
-
-  const newArticuloInfo = {
-    image: `${request.file.path}`,
+  if (!esImagenPropia(image)) {
+    return response.status(400).json({ error: 'Imagen no válida' })
   }
 
   try {
-    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { new: true })
+    const articuloActual = await Articulo.findById(id)
+    const result = await Articulo.findByIdAndUpdate(id, { image }, { new: true })
+    if (articuloActual?.image && articuloActual.image !== image) await deleteImage(articuloActual.image)
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -111,26 +99,21 @@ articulosRouter.put('/image/:id', userExtractor, uploadArticulos.single('image')
 articulosRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
 
-  let articulo = await Articulo.findById(id)
-
-  const url = `.${articulo.image}`
-
   try {
-    if (url !== '.'){
-      deleteImage(url)
-    }
-    await Articulo.findByIdAndDelete(id)
+    const articulo = await Articulo.findByIdAndDelete(id)
+    if (articulo?.image) await deleteImage(articulo.image)
     response.status(204).end()
   } catch(err) { next(err)}
 })
 
-articulosRouter.post('/', userExtractor, uploadArticulos.single('image'), async (request, response, next) => {
+// La imagen es opcional: si la hay, el panel la ha subido antes a Cloudinary (#30)
+articulosRouter.post('/', userExtractor, async (request, response, next) => {
   try {
     const articulo = request.body
 
-    let url = ''
-    if (request.file !== null & request.file !== undefined) {
-      url = `${request.file.path}`
+    const url = articulo.image || ''
+    if (url && !esImagenPropia(url)) {
+      return response.status(400).json({ error: 'Imagen no válida' })
     }
 
     const newArticulo = new Articulo({
