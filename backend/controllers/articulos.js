@@ -44,7 +44,7 @@ articulosRouter.put('/title/:id', userExtractor, async (request, response, next)
   }
 
   try {
-    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { new: true })
+    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -58,7 +58,7 @@ articulosRouter.put('/fecha/:id', userExtractor, async (request, response, next)
   }
 
   try {
-    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { new: true })
+    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -72,7 +72,7 @@ articulosRouter.put('/texto/:id', userExtractor, async (request, response, next)
   }
 
   try {
-    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { new: true })
+    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -86,7 +86,7 @@ articulosRouter.put('/url/:id', userExtractor, async (request, response, next) =
   }
 
   try {
-    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { new: true })
+    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
@@ -103,7 +103,7 @@ articulosRouter.put('/image/:id', userExtractor, uploadArticulos.single('image')
   }
 
   try {
-    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { new: true })
+    const result = await Articulo.findByIdAndUpdate(id, newArticuloInfo, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
