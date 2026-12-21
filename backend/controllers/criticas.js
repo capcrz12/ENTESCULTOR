@@ -45,7 +45,7 @@ criticasRouter.put('/autor/:id', userExtractor, async (request, response, next) 
   }
 
   try {
-    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { new: true })
+    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { returnDocument: 'after' })
     response.json(result)
   } catch (err) { next(err)}
 })
@@ -59,7 +59,7 @@ criticasRouter.put('/fecha/:id', userExtractor, async (request, response, next) 
   }
 
   try {
-    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { new: true })
+    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { returnDocument: 'after' })
     response.json(result)
   } catch (err) { next(err)}
 })
@@ -73,7 +73,7 @@ criticasRouter.put('/texto/:id', userExtractor, async (request, response, next) 
   }
 
   try {
-    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { new: true })
+    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { returnDocument: 'after' })
     response.json(result)
   } catch (err) { next(err)}
 })
@@ -101,7 +101,7 @@ criticasRouter.put('/deleteImage/:id', userExtractor, async (request, response, 
   }
 
   try {
-    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { new: true })
+    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { returnDocument: 'after' })
 
     response.json(result)
   } catch(err) { next(err)}
@@ -121,7 +121,7 @@ criticasRouter.put('/uploadImage/:id', userExtractor, uploadCriticas.single('ima
   }
 
   try {
-    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { new: true })
+    const result = await Critica.findByIdAndUpdate(id, newCriticaInfo, { returnDocument: 'after' })
 
     response.json(result)
   } catch(err) { next(err)}

@@ -52,7 +52,7 @@ autorRouter.put('/:id', userExtractor, async (request, response, next) => {
   }
 
   try {
-    const result = await Autor.findByIdAndUpdate(id, newAutorInfo, { new: true })
+    const result = await Autor.findByIdAndUpdate(id, newAutorInfo, { returnDocument: 'after' })
     response.json(result)
   } catch(err) { next(err)}
 })
