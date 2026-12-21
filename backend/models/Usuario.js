@@ -1,6 +1,7 @@
 const {model, Schema} = require('mongoose')
-const uniqueValidator = require('mongoose-unique-validator')
 
+// nombreUsuario y email son únicos gracias a los índices unique de MongoDB: si se repiten,
+// save() falla con el error E11000 y handlerErrors responde 409 (#85)
 const usuariosSchema = new Schema({
   nombre: String,
   nombreUsuario: {
@@ -26,8 +27,6 @@ usuariosSchema.set('toJSON', {
     delete returnedObject.passwordHash
   }
 })
-
-usuariosSchema.plugin(uniqueValidator)
 
 const Usuario = model('Usuario', usuariosSchema)
 

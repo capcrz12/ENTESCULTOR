@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "./api/index.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "nodemon api/index.js",
     "start": "node api/index.js"
@@ -19,8 +22,7 @@
     "dotenv": "^16.3.1",
     "express": "^4.21.1",
     "jsonwebtoken": "9.0.1",
-    "mongoose": "^8.24.15",
-    "mongoose-unique-validator": "^5.0.1",
+    "mongoose": "^9.13.6",
     "nodemailer": "^6.9.16"
   }
 }
