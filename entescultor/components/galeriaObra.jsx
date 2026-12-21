@@ -3,7 +3,11 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import VisorImagenes from './visorImagenes'
 import ImagenCarga from './skeleton/imagenCarga'
+import { imagenCloudinary, miniaturaCloudinary } from '@/lib/cloudinary'
 import styles from '@/styles/obras.module.css'
+
+// Ancho que ocupa cada foto: casi toda la pantalla en móvil, una columna en dos columnas (#48)
+const TAMANO_FOTO = '(min-width: 1024px) 45vw, (min-width: 640px) and (orientation: landscape) 45vw, 88vw'
 
 const comportamiento = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
@@ -76,7 +80,7 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
                 onClick={() => setVisor(i)}
               >
                 <ImagenCarga
-                  src={imagen}
+                  {...imagenCloudinary(imagen, TAMANO_FOTO)}
                   alt={obra.title}
                   className={styles.imagen}
                   loading={cargar ? 'eager' : 'lazy'}
@@ -110,7 +114,7 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
                 aria-current={i === actual ? 'true' : undefined}
                 onClick={() => irA(i)}
               >
-                <img src={imagen} alt='' loading='lazy' draggable='false' />
+                <img src={miniaturaCloudinary(imagen, 40)} alt='' loading='lazy' draggable='false' />
               </button>
             ))}
           </div>

@@ -7,6 +7,7 @@ import React, { useState } from 'react'
 import Slider from 'react-slick'
 import VisorImagenes from './visorImagenes'
 import visor from '@/styles/visor.module.css'
+import { imagenCloudinary } from '@/lib/cloudinary'
 
 export default function CarruselCriticas({ criticas }) {
   const settings = {
@@ -46,7 +47,7 @@ export default function CarruselCriticas({ criticas }) {
                         >
                           <img
                             alt={`Crítica de ${critica.autor}`}
-                            src={`${image}`}
+                            {...imagenCloudinary(image, '(min-width: 1024px) 60vw, 90vw')}
                             className={styles.image}
                           />
                         </button>

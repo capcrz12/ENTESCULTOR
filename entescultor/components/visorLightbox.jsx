@@ -10,6 +10,7 @@ import Slideshow from 'yet-another-react-lightbox/plugins/slideshow'
 import 'yet-another-react-lightbox/styles.css'
 import 'yet-another-react-lightbox/plugins/counter.css'
 import 'yet-another-react-lightbox/plugins/thumbnails.css'
+import { miniaturaCloudinary, urlCloudinary } from '@/lib/cloudinary'
 
 const ETIQUETAS = {
   Previous: 'Anterior',
@@ -31,6 +32,9 @@ const ETIQUETAS = {
   Pause: 'Pausar',
 }
 
+// Lado de las miniaturas, en px
+const MINIATURA = 64
+
 // Fondo casi negro y opaco, para que nada distraiga de la obra
 const ESTILOS = {
   root: {
@@ -49,6 +53,16 @@ export default function VisorLightbox ({ imagenes, indice, onCerrar, recorrido }
   // todas (hasta 8); en el recorrido de la portada, solo las vecinas
   const precarga = recorrido ? 2 : Math.max(2, Math.min(imagenes.length - 1, 8))
 
+  // Fotos optimizadas (#48): hasta 2560 px para poder ampliarlas y miniaturas pequeñas
+  const diapositivas = useMemo(
+    () => imagenes.map((imagen) => ({
+      ...imagen,
+      src: urlCloudinary(imagen.src, 2560),
+      thumbnail: miniaturaCloudinary(imagen.src, MINIATURA),
+    })),
+    [imagenes]
+  )
+
   const plugins = useMemo(() => {
     const lista = [Zoom, Fullscreen]
     if (varias) lista.push(Counter)
@@ -61,7 +75,7 @@ export default function VisorLightbox ({ imagenes, indice, onCerrar, recorrido }
     <Lightbox
       open
       index={indice}
-      slides={imagenes}
+      slides={diapositivas}
       plugins={plugins}
       labels={ETIQUETAS}
       styles={ESTILOS}
@@ -73,7 +87,7 @@ export default function VisorLightbox ({ imagenes, indice, onCerrar, recorrido }
       // Zoom hasta la resolución real de la foto (sin ampliar por encima de sus píxeles).
       // Doble toque: ~2,5×, luego el máximo y el tercero vuelve al tamaño normal
       zoom={{ maxZoomPixelRatio: 1, scrollToZoom: true }}
-      thumbnails={{ width: 64, height: 64, border: 2, borderRadius: 10, padding: 0, gap: 8, imageFit: 'cover' }}
+      thumbnails={{ width: MINIATURA, height: MINIATURA, border: 2, borderRadius: 10, padding: 0, gap: 8, imageFit: 'cover' }}
       slideshow={{ autoplay: true, delay: 3000 }}
       render={varias ? undefined : { buttonPrev: () => null, buttonNext: () => null }}
     />

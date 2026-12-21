@@ -1,0 +1,37 @@
+// Fotos de Cloudinary optimizadas al vuelo (#48).
+//
+// Las imágenes se suben tal cual (JPG, PNG…) y Cloudinary guarda el original. La web las
+// pide con transformaciones en la URL, que Cloudinary genera la primera vez y guarda:
+// - f_auto: AVIF o WebP si el navegador los admite (JPG si no);
+// - q_auto: la compresión más fuerte que no se nota a simple vista;
+// - c_limit,w_N: como mucho N px de ancho, sin agrandar nunca la foto.
+// Con srcset y sizes, cada navegador descarga solo el tamaño que va a mostrar.
+// Una URL que no es de Cloudinary se devuelve tal cual.
+
+const SUBIDA = '/image/upload/'
+
+// Anchos que se ofrecen en srcset (en px reales, ya con la densidad de pantalla)
+export const ANCHOS = [320, 480, 640, 828, 1080, 1440, 1920]
+
+export const esCloudinary = (url) =>
+  typeof url === 'string' && url.startsWith('https://res.cloudinary.com/') && url.includes(SUBIDA)
+
+export const urlCloudinary = (url, ancho) => {
+  if (!esCloudinary(url)) return url
+  const transformacion = ['f_auto', 'q_auto', ancho && `c_limit,w_${ancho}`].filter(Boolean).join(',')
+  return url.replace(SUBIDA, `${SUBIDA}${transformacion}/`)
+}
+
+// Atributos src, srcSet y sizes para un <img>. `sizes` dice qué ancho ocupará la foto
+// en pantalla (por ejemplo '(min-width: 1024px) 45vw, 88vw').
+export const imagenCloudinary = (url, sizes, anchos = ANCHOS) => {
+  if (!esCloudinary(url)) return { src: url }
+  return {
+    src: urlCloudinary(url, 1080),
+    srcSet: anchos.map((ancho) => `${urlCloudinary(url, ancho)} ${ancho}w`).join(', '),
+    sizes,
+  }
+}
+
+// Miniatura cuadrada de lado `lado` px en pantalla, para pantallas de hasta 3x
+export const miniaturaCloudinary = (url, lado) => urlCloudinary(url, lado * 3)

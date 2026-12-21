@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import ImagenCarga from './skeleton/imagenCarga'
 import styles from '@/styles/series.module.css'
+import { imagenCloudinary } from '@/lib/cloudinary'
 
 // Nombre de la última serie abierta, para volver a ella al regresar
 const CLAVE_ULTIMA_SERIE = 'ultimaSerie'
@@ -99,7 +100,7 @@ export default function ListaSeries ({ series = [] }) {
               className={styles.serie}
             >
               <ImagenCarga
-                src={serie.image}
+                {...imagenCloudinary(serie.image, '(min-width: 1024px) 60vw, 90vw')}
                 alt=''
                 className={styles.image}
                 loading={i === 0 ? 'eager' : 'lazy'}
