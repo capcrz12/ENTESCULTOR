@@ -110,11 +110,20 @@
  * (atrás/adelante); el gesto vertical sigue llegando al documento.
  */
 .pista {
+  /*
+   * El scroll horizontal obliga a recortar también en vertical. Para que no se corten la
+   * sombra de la foto ni el zoom del hover (#92), la pista se extiende por arriba y por
+   * abajo con un margen negativo y gana ese mismo espacio de relleno: ocupa el mismo
+   * sitio que antes y la foto mide lo mismo.
+   */
+  --holgura-sombra: 1.75rem;
+
   flex: 1;
   min-height: 0;
   position: relative;
   box-sizing: border-box;
-  padding: var(--esp-2) 6%;
+  margin-block: calc(-1 * var(--holgura-sombra));
+  padding: calc(var(--esp-2) + var(--holgura-sombra)) 6%;
 
   display: flex;
   gap: var(--esp-3);
@@ -160,7 +169,16 @@
   cursor: zoom-in;
 }
 
+/*
+ * El anillo de foco va en la foto y no en el botón, para que crezca con ella en el zoom
+ * del hover (#92). Tras cerrar con el ratón un visor abierto con el ratón no se muestra
+ * (data-sin-anillo, galeriaObra.jsx).
+ */
 .abrir:focus-visible {
+  outline: none;
+}
+
+.abrir:focus-visible:not([data-sin-anillo]) .imagen {
   outline: 2px solid var(--color-texto);
   outline-offset: 4px;
 }
@@ -193,6 +211,9 @@
 
 /* Puntos (móvil) o miniaturas (escritorio) y contador de fotos */
 .controles {
+  /* por delante de la pista, que se extiende por debajo de ellos (#92) */
+  position: relative;
+  z-index: 1;
   min-height: 1.5rem;
 
   display: flex;
@@ -305,7 +326,8 @@
 
 @media (hover: hover) {
   .imagen {
-    transition: transform var(--transicion);
+    /* el zoom del hover y el fundido al cargar (globals.css) */
+    transition: transform var(--transicion), opacity 0.45s ease-out;
   }
 
   .abrir:hover .imagen {
@@ -379,8 +401,14 @@
     gap: var(--esp-5);
   }
 
+  /*
+   * Aquí una foto apaisada puede ocupar todo el ancho: la caja deja a los lados la misma
+   * holgura que arriba y abajo, para que la sombra y el zoom no se corten (#92)
+   */
   .foto {
+    box-sizing: border-box;
     flex-basis: 100%;
+    padding-inline: var(--holgura-sombra);
   }
 }
 

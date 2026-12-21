@@ -35,6 +35,14 @@
   container-type: size;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+
+  /*
+   * La serie se ve solo cuando ocupa buena parte de la pantalla: invisible por debajo del
+   * 30 % y del todo visible desde el 70 %, como las obras. Así no asoma la anterior ni la
+   * siguiente por detrás del header o del pie (#92). Sin JavaScript se ve siempre.
+   */
+  opacity: clamp(0, (var(--visible, 1) - 0.3) * 2.5, 1);
+  transition: opacity 0.15s linear;
 }
 
 .serie {
@@ -51,7 +59,8 @@
 
   border-radius: var(--radio-md);
   box-shadow: var(--sombra-imagen);
-  transition: transform var(--transicion);
+  /* el zoom del hover y el fundido al cargar (globals.css) */
+  transition: transform var(--transicion), opacity 0.45s ease-out;
 }
 
 .rotulo {

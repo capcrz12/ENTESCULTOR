@@ -24,6 +24,10 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
   const [actual, setActual] = useState(0)
   // Foto con la que está abierto el visor a pantalla completa (null: cerrado)
   const [visor, setVisor] = useState(null)
+  // Foto cuyo botón no debe mostrar el anillo de foco: al cerrar el visor, el foco vuelve
+  // al botón que lo abrió y el navegador lo marcaría como si se hubiera llegado con el
+  // teclado. Solo se oculta si se abrió con el ratón o el dedo (#92); con el teclado se ve.
+  const [sinAnillo, setSinAnillo] = useState(null)
   const diapositivas = useMemo(
     () => imagenes.map((src, i) => ({ src, alt: total > 1 ? `${obra.title} (foto ${i + 1} de ${total})` : obra.title })),
     [imagenes, obra.title, total]
@@ -65,7 +69,8 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
           const proporcion = obra.proporciones?.[i]
           return (
             <div
-              key={imagen}
+              // con la posición: una obra puede tener la misma foto dos veces
+              key={`${i}-${imagen}`}
               ref={(el) => { fotosRef.current[i] = el }}
               data-indice={i}
               className={`${styles.foto} ${proporcion ? styles.conProporcion : ''}`}
@@ -77,7 +82,10 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
                 type='button'
                 className={styles.abrir}
                 aria-label={`Ampliar foto ${i + 1} de ${total} de ${obra.title}`}
-                onClick={() => setVisor(i)}
+                // detail es 0 cuando el clic viene del teclado (Intro o espacio)
+                onClick={(e) => { setSinAnillo(e.detail > 0 ? i : null); setVisor(i) }}
+                onBlur={() => { if (visor === null) setSinAnillo(null) }}
+                data-sin-anillo={sinAnillo === i ? '' : undefined}
               >
                 <ImagenCarga
                   {...imagenCloudinary(imagen, TAMANO_FOTO)}
@@ -107,7 +115,7 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
           <div className={styles.miniaturas}>
             {imagenes.map((imagen, i) => (
               <button
-                key={imagen}
+                key={`${i}-${imagen}`}
                 type='button'
                 className={styles.miniatura}
                 aria-label={`Ver foto ${i + 1} de ${total}`}
