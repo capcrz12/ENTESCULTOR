@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { getToken } from './token'
+import { subirImagen } from './uploadToCloudinary'
 
 let token = null
 
@@ -26,19 +27,20 @@ export const createTextoAutor = ({ texto }) => {
     })
 }
 
-export const putImageAutor = ({ image }) => {
+export const putImageAutor = async ({ image }) => {
+
+  const urlImagen = await subirImagen(image, 'autor')
 
   token = getToken()
 
   const config = {
     headers: {
-      Authorization: token,
-      'Content-Type': 'multipart/form-data'
+      Authorization: token
     }
   }
 
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/autor/image`, { image }, config)
+    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/autor/image`, { image: urlImagen }, config)
     .then((response) => {
       const { data } = response
       return data

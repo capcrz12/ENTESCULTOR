@@ -36,7 +36,7 @@ La aplicación está desplegada en varios servicios externos. El código fuente 
 | **Base de datos** | [MongoDB Atlas](https://www.mongodb.com/atlas) | Base de datos `entescultor` (variable de entorno `MONGO_DB_URI`) |
 | **Imágenes** | [Cloudinary](https://cloudinary.com/) | Almacenamiento en la nube; MongoDB guarda solo las URLs |
 
-El frontend se comunica con la API a través de la variable de entorno `NEXT_PUBLIC_API_URL`, que apunta al backend en Vercel. Las imágenes se suben a Cloudinary (directamente desde el frontend en el caso de las obras, o a través del backend en el resto de entidades).
+El frontend se comunica con la API a través de la variable de entorno `NEXT_PUBLIC_API_URL`, que apunta al backend en Vercel. Las imágenes las sube el panel de gestión directamente a Cloudinary, con una firma que genera el backend (`POST /api/uploads/signature`); después envía sus URLs a la API.
 
 ***
 
@@ -126,9 +126,6 @@ Estos paquetes se pueden consultar en el package.json del Back
 * [Jsonwebtoken](https://www.npmjs.com/package/jsonwebtoken) Estandar para la creación de tokens de acceso. Lo utilizamos para identificarse en la parte de gestión del [Front](#FrontEnd).
   
   Versión: 9.0.1
-* [Multer](https://www.npmjs.com/package/multer) Middleware para cargar imagenes en la API. Lo usamos para guardar las imagenes en la carpeta images de la API. 
-  
-  Versión: 1.4.5-lts.1
 * [Bcrypt](https://www.npmjs.com/package/bcrypt) Función de hashing de contraseñas utilizada para encriptar las contraseñas de los usuarios creados.
   
   Versión: 5.1.1

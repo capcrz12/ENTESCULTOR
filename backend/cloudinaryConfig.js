@@ -1,152 +1,46 @@
 const cloudinary = require('cloudinary').v2
-const { CloudinaryStorage } = require('multer-storage-cloudinary')
-const multer = require('multer')
 
-// Configurar Cloudinary
+// Configurar Cloudinary. Las imágenes las sube el panel directamente a Cloudinary
+// con una firma que genera el backend (controllers/uploads.js, #30).
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
 })
 
-cloudinary.api.resources({ max_results: 1 }, function (error, result) {
-  if (error) return console.error('Error:', error)
-  console.log('Cloudinary OK:', result)
-})
+// Carpetas de Cloudinary a las que el panel puede subir imágenes
+const CARPETAS = ['obras', 'series', 'articulos', 'eventos', 'autor', 'criticas']
 
-const removeFileExtension = (filename) => {
-  return filename.replace(/\.[^/.]+$/, '')
+// Prefijo que tienen todas las URLs de nuestras imágenes
+const prefijoImagenes = () => `https://res.cloudinary.com/${process.env.CLOUDINARY_NAME}/image/upload/`
+
+// Comprueba que una URL es de una imagen de nuestra cuenta de Cloudinary
+const esImagenPropia = (url) => typeof url === 'string' && url.startsWith(prefijoImagenes())
+
+// Obtiene el public_id de una URL de Cloudinary:
+// https://res.cloudinary.com/<cloud>/image/upload/[transformaciones/][v123/]carpeta/nombre.jpg → carpeta/nombre
+const publicIdDeUrl = (url) => {
+  if (typeof url !== 'string') return null
+  const marca = '/image/upload/'
+  const posicion = url.indexOf(marca)
+  if (posicion === -1) return null
+  const segmentos = url.slice(posicion + marca.length).split('?')[0].split('/')
+  // Lo que va tras la versión (v123) es el public_id; sin versión, se saltan los segmentos
+  // iniciales de transformaciones (como "c_limit,w_800" o "f_auto")
+  const version = segmentos.findIndex((segmento) => /^v\d+$/.test(segmento))
+  let inicio = version + 1
+  if (version === -1) {
+    inicio = 0
+    while (inicio < segmentos.length - 1 && /^[a-z]{1,3}_[^,]+(,[a-z]{1,3}_[^,]+)*$/.test(segmentos[inicio])) inicio++
+  }
+  const ruta = segmentos.slice(inicio).join('/')
+  return decodeURIComponent(ruta.replace(/\.[^/.]+$/, '')) || null
 }
-
-const storageObras = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
-    return {
-      folder: 'obras',
-      format: 'jpg', // Puedes cambiar el formato si es necesario
-      public_id: removeFileExtension(file.originalname.replace(/ /g, '_')),
-    }
-  },
-})
-
-const storageSeries = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
-    return {
-      folder: 'series',
-      format: 'jpg', // Puedes cambiar el formato si es necesario
-      public_id: removeFileExtension(file.originalname.replace(/ /g, '_')),
-    }
-  },
-})
-
-const storageArticulos = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
-    return {
-      folder: 'articulos',
-      format: 'jpg', // Puedes cambiar el formato si es necesario
-      public_id: removeFileExtension(file.originalname.replace(/ /g, '_')),
-    }
-  },
-})
-
-const storageEventos = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
-    return {
-      folder: 'eventos',
-      format: 'jpg', // Puedes cambiar el formato si es necesario
-      public_id: removeFileExtension(file.originalname.replace(/ /g, '_')),
-    }
-  },
-})
-
-const storageAutor = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
-    return {
-      folder: 'autor',
-      format: 'jpg', // Puedes cambiar el formato si es necesario
-      public_id: removeFileExtension(file.originalname.replace(/ /g, '_')),
-    }
-  },
-})
-
-const storageFondos = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
-    return {
-      folder: 'fondos',
-      format: 'jpg', // Puedes cambiar el formato si es necesario
-      public_id: removeFileExtension(file.originalname.replace(/ /g, '_')),
-    }
-  },
-})
-
-const storageCriticas = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
-    return {
-      folder: 'criticas',
-      format: 'jpg', // Puedes cambiar el formato si es necesario
-      public_id: removeFileExtension(file.originalname.replace(/ /g, '_')),
-    }
-  },
-})
-
-const storageIcon = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: async (req, file) => {
-    return {
-      folder: 'icon',
-      format: 'jpg', // Puedes cambiar el formato si es necesario
-      public_id: removeFileExtension(file.originalname.replace(/ /g, '_')),
-    }
-  },
-})
-
-const uploadObras = multer({
-  storage: storageObras,
-  limits: { fileSize: 50 * 1024 * 1024 },
-})
-const uploadSeries = multer({
-  storage: storageSeries,
-  limits: { fileSize: 50 * 1024 * 1024 },
-})
-const uploadArticulos = multer({
-  storage: storageArticulos,
-  limits: { fileSize: 50 * 1024 * 1024 },
-})
-const uploadEventos = multer({
-  storage: storageEventos,
-  limits: { fileSize: 50 * 1024 * 1024 },
-})
-const uploadAutor = multer({
-  storage: storageAutor,
-  limits: { fileSize: 50 * 1024 * 1024 },
-})
-const uploadFondos = multer({
-  storage: storageFondos,
-  limits: { fileSize: 50 * 1024 * 1024 },
-})
-const uploadCriticas = multer({
-  storage: storageCriticas,
-  limits: { fileSize: 50 * 1024 * 1024 },
-})
-const uploadIcon = multer({
-  storage: storageIcon,
-  limits: { fileSize: 50 * 1024 * 1024 },
-})
 
 module.exports = {
   cloudinary,
-  uploadObras,
-  uploadSeries,
-  uploadArticulos,
-  uploadEventos,
-  uploadAutor,
-  uploadFondos,
-  uploadCriticas,
-  uploadIcon,
+  CARPETAS,
+  esImagenPropia,
+  publicIdDeUrl,
 }

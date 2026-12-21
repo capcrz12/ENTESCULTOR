@@ -22,6 +22,7 @@ const eventosRouter = require('../controllers/eventos')
 const criticasRouter = require('../controllers/criticas')
 const usuariosRouter = require('../controllers/usuarios')
 const loginRouter = require('../controllers/login')
+const uploadsRouter = require('../controllers/uploads')
 
 app.use(express.json({ limit: '50mb' }))
 app.use(express.urlencoded({ limit: '50mb', extended: true }))
@@ -59,6 +60,9 @@ app.use('/api/criticas', criticasRouter)
 
 // USUARIOS
 app.use('/api/usuarios', usuariosRouter)
+
+// SUBIDAS (firma para subir imágenes a Cloudinary desde el panel)
+app.use('/api/uploads', uploadsRouter)
 
 // LOGIN
 app.use('/api/login', loginRouter)

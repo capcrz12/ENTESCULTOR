@@ -1,11 +1,18 @@
-// const { unlink } = require('fs/promises')
-const { cloudinary } = require('../cloudinaryConfig')
-module.exports = async (filePath) => {
+const { cloudinary, publicIdDeUrl } = require('../cloudinaryConfig')
+
+// Borra de Cloudinary la imagen de una URL. No lanza errores: si falla, lo registra
+// y la petición sigue adelante (la imagen ya no está referenciada en la base de datos).
+module.exports = async (url) => {
+  const publicId = publicIdDeUrl(url)
+  if (!publicId) {
+    console.error(`No se puede borrar la imagen: URL no reconocida (${url})`)
+    return
+  }
   try {
-    cloudinary.uploader.destroy(filePath)
-    // await unlink(filePath)
-    console.log(`${filePath} borrado`)
+    const { result } = await cloudinary.uploader.destroy(publicId, { invalidate: true })
+    if (result === 'ok') console.log(`Imagen borrada de Cloudinary: ${publicId}`)
+    else console.warn(`Cloudinary no ha borrado ${publicId}: ${result}`)
   } catch (error) {
-    console.error(`Hubo un error intentando borrar el archivo: ${error.message}`)
+    console.error(`Hubo un error intentando borrar ${publicId}: ${error.message}`)
   }
 }
