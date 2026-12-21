@@ -8,6 +8,7 @@ import React, { useState } from 'react'
 import Slider from 'react-slick'
 import VisorImagenes from './visorImagenes'
 import visor from '@/styles/visor.module.css'
+import { imagenCloudinary } from '@/lib/cloudinary'
 
 export default function CarruselArticulos({ articulos }) {
   // Imagen abierta en el visor: [{ src, alt }] o null
@@ -39,7 +40,7 @@ export default function CarruselArticulos({ articulos }) {
                 >
                   <img
                     alt={articulo.title}
-                    src={`${articulo.image}`}
+                    {...imagenCloudinary(articulo.image, '(min-width: 1024px) 60vw, 90vw')}
                     className={styles.image}
                   />
                 </button>

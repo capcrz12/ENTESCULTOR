@@ -2,6 +2,7 @@ import styles from '@/styles/seccion.module.css'
 import React from 'react'
 import { getAutor } from '@/services/autor'
 import ImagenCarga from './skeleton/imagenCarga'
+import { imagenCloudinary } from '@/lib/cloudinary'
 
 export default async function ListaAutor() {
   const autor = await getAutor()
@@ -12,7 +13,7 @@ export default async function ListaAutor() {
       <div className={styles.pie}>
         <ImagenCarga
           alt="Indalecio Pérez Entrena"
-          src={`${autor[0].image}`}
+          {...imagenCloudinary(autor[0].image, '50vw')}
           className={styles.imagenAutor}
         />
       </div>

@@ -9,6 +9,7 @@ import VisorImagenes from './visorImagenes'
 import visor from '@/styles/visor.module.css'
 import styles from '@/styles/eventos.module.css'
 import Link from 'next/link'
+import { imagenCloudinary } from '@/lib/cloudinary'
 
 export default function PlayerEventos({ eventos }) {
   const settings = {
@@ -68,7 +69,7 @@ export default function PlayerEventos({ eventos }) {
                         >
                           <img
                             alt={evento.title}
-                            src={`${image}`}
+                            {...imagenCloudinary(image, '(min-width: 1024px) 60vw, 90vw')}
                             className={styles.image}
                           />
                         </button>
