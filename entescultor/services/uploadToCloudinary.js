@@ -1,14 +1,13 @@
 import axios from 'axios'
-import { getToken } from './token'
+import { API_URL } from './api'
 
 // Sube una imagen directamente a Cloudinary con una firma que genera el backend (#30).
 // El backend decide el public_id (único, #31), así que dos archivos con el mismo nombre
 // no se pisan. Devuelve la URL de la imagen subida y lanza un error si algo falla.
 export const uploadToCloudinary = async (file, folder) => {
   const { data: firma } = await axios.post(
-    `${process.env.NEXT_PUBLIC_API_URL}/api/uploads/signature`,
-    { carpeta: folder, nombre: file.name },
-    { headers: { Authorization: getToken() } }
+    `${API_URL}/api/uploads/signature`,
+    { carpeta: folder, nombre: file.name }
   )
 
   const formData = new FormData()

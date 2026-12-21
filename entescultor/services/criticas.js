@@ -1,11 +1,10 @@
 import axios from 'axios'
-import { getToken } from './token'
+import { API_URL } from './api'
 import { subirImagen, subirImagenes } from './uploadToCloudinary'
 
-let token = null
 
 export const getAllCriticas = () => {
-  return fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas`, { cache: 'no-store' })
+  return fetch(`${API_URL}/api/criticas`, { cache: 'no-store' })
     .then(res => res.json())
 }
 
@@ -14,16 +13,8 @@ export const createCritica = async ({ autor, fecha, texto, images }) => {
 
   const urls = await subirImagenes(images, 'criticas')
 
-  token = getToken()
-  
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .post(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas`, { autor, fecha, texto, images: urls }, config)
+    .post(`${API_URL}/api/criticas`, { autor, fecha, texto, images: urls })
     .then((response) => {
       const { data } = response
       return data
@@ -32,16 +23,8 @@ export const createCritica = async ({ autor, fecha, texto, images }) => {
 
 export const putAutorCritica = ({ autor, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas/autor/${id}`, { autor }, config)
+    .put(`${API_URL}/api/criticas/autor/${id}`, { autor })
     .then((response) => {
       const { data } = response
       return data
@@ -50,16 +33,8 @@ export const putAutorCritica = ({ autor, id }) => {
 
 export const putFechaCritica = ({ fecha, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas/fecha/${id}`, { fecha }, config)
+    .put(`${API_URL}/api/criticas/fecha/${id}`, { fecha })
     .then((response) => {
       const { data } = response
       return data
@@ -68,16 +43,8 @@ export const putFechaCritica = ({ fecha, id }) => {
 
 export const putTextoCritica = ({ texto, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas/texto/${id}`, { texto }, config)
+    .put(`${API_URL}/api/criticas/texto/${id}`, { texto })
     .then((response) => {
       const { data } = response
       return data
@@ -86,16 +53,8 @@ export const putTextoCritica = ({ texto, id }) => {
 
 export const deleteImageCritica = ({ image, id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas/deleteImage/${id}`, { image }, config)
+    .put(`${API_URL}/api/criticas/deleteImage/${id}`, { image })
     .then((response) => {
       const { data } = response
       return data
@@ -106,16 +65,8 @@ export const uploadImageCritica = async ({ image, id }) => {
 
   const urlImagen = await subirImagen(image, 'criticas')
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token
-    }
-  }
-
   return axios
-    .put(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas/uploadImage/${id}`, { image: urlImagen }, config)
+    .put(`${API_URL}/api/criticas/uploadImage/${id}`, { image: urlImagen })
     .then((response) => {
       const { data } = response
       return data
@@ -124,17 +75,8 @@ export const uploadImageCritica = async ({ image, id }) => {
 
 export const deleteCritica = ({ id }) => {
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-      'Content-Type': 'multipart/form-data'
-    }
-  }
-
   return axios
-    .delete(`${process.env.NEXT_PUBLIC_API_URL}/api/criticas/${id}`, config)
+    .delete(`${API_URL}/api/criticas/${id}`)
     .then((response) => {
       const { data } = response
       return data

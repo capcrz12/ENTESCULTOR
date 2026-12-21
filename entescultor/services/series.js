@@ -1,28 +1,14 @@
 import axios from 'axios'
-import { getToken } from './token'
+import { API_URL } from './api'
 import { subirImagen } from './uploadToCloudinary'
 
-let token = null
-
-/*
-export const setToken = newToken => {
-  token = `Bearer ${newToken}`
-}*/
 
 // La imagen se sube antes a Cloudinary y se envía su URL (#30)
 export const createSerie = async ({ name, image }) => {
   const urlImagen = await subirImagen(image, 'series')
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
-    .post(`${process.env.NEXT_PUBLIC_API_URL}/api/series`, { name, image: urlImagen }, config)
+    .post(`${API_URL}/api/series`, { name, image: urlImagen })
     .then((response) => response.data)
     .catch((error) => {
       console.error('Error creating serie:', error)
@@ -31,20 +17,10 @@ export const createSerie = async ({ name, image }) => {
 }
 
 export const putTitleSerie = ({ name, id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/series/title/${id}`,
-      { name },
-      config
-    )
+      `${API_URL}/api/series/title/${id}`,
+      { name })
     .then((response) => {
       const { data } = response
       return data
@@ -52,20 +28,10 @@ export const putTitleSerie = ({ name, id }) => {
 }
 
 export const putImageSerie = ({ image, id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/series/image/${id}`,
-      { image },
-      config
-    )
+      `${API_URL}/api/series/image/${id}`,
+      { image })
     .then((response) => {
       const { data } = response
       return data
@@ -74,7 +40,7 @@ export const putImageSerie = ({ image, id }) => {
 export const getAllSeries = async () => {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/series`,
+      `${API_URL}/api/series`,
       { cache: 'no-store' }
     )
     if (!response.ok) {
@@ -87,22 +53,13 @@ export const getAllSeries = async () => {
   }
 }
 // export const getAllSeries = () => {
-//   return fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/series`)
+//   return fetch(`${API_URL}/api/series`)
 //     .then(res => res.json())
 // }
 
 export const deleteSerie = ({ id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-      'Content-Type': 'multipart/form-data',
-    },
-  }
-
   return axios
-    .delete(`${process.env.NEXT_PUBLIC_API_URL}/api/series/${id}`, config)
+    .delete(`${API_URL}/api/series/${id}`)
     .then((response) => {
       const { data } = response
       return data

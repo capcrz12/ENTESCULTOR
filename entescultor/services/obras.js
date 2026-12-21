@@ -1,18 +1,17 @@
 import axios from 'axios'
-import { getToken } from './token'
+import { API_URL } from './api'
 import { subirImagen, subirImagenes } from './uploadToCloudinary'
 
-let token = null
 
 export const getAllObras = () => {
-  return fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/obras`, {
+  return fetch(`${API_URL}/api/obras`, {
     cache: 'no-store',
   }).then((res) => res.json())
 }
 
 // Devuelve null si la serie no existe (el backend responde 404 con { error })
 export const getObrasBySerie = async (name) => {
-  const api = process.env.NEXT_PUBLIC_API_URL
+  const api = API_URL
   let res = await fetch(`${api}/api/obras/serie/${name}`, { cache: 'no-store' })
 
   // Transición (#25): un backend anterior a /serie/:name responde 404 sin cuerpo.
@@ -39,8 +38,6 @@ export const createObra = async ({
 }) => {
   const urls = await subirImagenes(images, 'obras')
 
-  token = getToken()
-
   const body = {
     title,
     material,
@@ -51,33 +48,16 @@ export const createObra = async ({
     images: urls,
   }
 
-  const config = {
-    headers: {
-      Authorization: token,
-      'Content-Type': 'application/json',
-    },
-  }
-
   return axios
-    .post(`${process.env.NEXT_PUBLIC_API_URL}/api/obras`, body, config)
+    .post(`${API_URL}/api/obras`, body)
     .then((response) => response.data)
 }
 
 export const putTitleObra = ({ title, id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/obras/title/${id}`,
-      { title },
-      config
-    )
+      `${API_URL}/api/obras/title/${id}`,
+      { title })
     .then((response) => {
       const { data } = response
       return data
@@ -85,20 +65,10 @@ export const putTitleObra = ({ title, id }) => {
 }
 
 export const putAltoObra = ({ alto, id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/obras/alto/${id}`,
-      { alto },
-      config
-    )
+      `${API_URL}/api/obras/alto/${id}`,
+      { alto })
     .then((response) => {
       const { data } = response
       return data
@@ -106,20 +76,10 @@ export const putAltoObra = ({ alto, id }) => {
 }
 
 export const putAnchoObra = ({ ancho, id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/obras/ancho/${id}`,
-      { ancho },
-      config
-    )
+      `${API_URL}/api/obras/ancho/${id}`,
+      { ancho })
     .then((response) => {
       const { data } = response
       return data
@@ -127,20 +87,10 @@ export const putAnchoObra = ({ ancho, id }) => {
 }
 
 export const putLargoObra = ({ largo, id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/obras/largo/${id}`,
-      { largo },
-      config
-    )
+      `${API_URL}/api/obras/largo/${id}`,
+      { largo })
     .then((response) => {
       const { data } = response
       return data
@@ -148,20 +98,10 @@ export const putLargoObra = ({ largo, id }) => {
 }
 
 export const putMaterialObra = ({ material, id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/obras/material/${id}`,
-      { material },
-      config
-    )
+      `${API_URL}/api/obras/material/${id}`,
+      { material })
     .then((response) => {
       const { data } = response
       return data
@@ -169,20 +109,10 @@ export const putMaterialObra = ({ material, id }) => {
 }
 
 export const putSerieObra = ({ serieId, id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/obras/serieId/${id}`,
-      { serieId },
-      config
-    )
+      `${API_URL}/api/obras/serieId/${id}`,
+      { serieId })
     .then((response) => {
       const { data } = response
       return data
@@ -190,20 +120,10 @@ export const putSerieObra = ({ serieId, id }) => {
 }
 
 export const deleteImageObra = ({ image, id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/obras/deleteImage/${id}`,
-      { image },
-      config
-    )
+      `${API_URL}/api/obras/deleteImage/${id}`,
+      { image })
     .then((response) => {
       const { data } = response
       return data
@@ -213,20 +133,10 @@ export const deleteImageObra = ({ image, id }) => {
 export const uploadImageObra = async ({ image, id }) => {
   const urlImagen = await subirImagen(image, 'obras')
 
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
     .put(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/obras/uploadImage/${id}`,
-      { image: urlImagen },
-      config
-    )
+      `${API_URL}/api/obras/uploadImage/${id}`,
+      { image: urlImagen })
     .then((response) => {
       const { data } = response
       return data
@@ -234,16 +144,8 @@ export const uploadImageObra = async ({ image, id }) => {
 }
 
 export const deleteObra = ({ id }) => {
-  token = getToken()
-
-  const config = {
-    headers: {
-      Authorization: token,
-    },
-  }
-
   return axios
-    .delete(`${process.env.NEXT_PUBLIC_API_URL}/api/obras/${id}`, config)
+    .delete(`${API_URL}/api/obras/${id}`)
     .then((response) => {
       const { data } = response
       return data

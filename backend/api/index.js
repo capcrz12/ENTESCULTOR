@@ -26,7 +26,15 @@ const uploadsRouter = require('../controllers/uploads')
 
 app.use(express.json({ limit: '50mb' }))
 app.use(express.urlencoded({ limit: '50mb', extended: true }))
-app.use(cors())
+// El navegador llama a la API desde el dominio del frontend (rewrite /api/* de Next, #32),
+// así que no necesita CORS. Solo se permite el origen del frontend por si algo llama directamente.
+const origenesPermitidos = ['http://localhost:3000']
+try {
+  if (process.env.FRONTEND_URL) origenesPermitidos.push(new URL(process.env.FRONTEND_URL).origin)
+} catch {
+  console.error('FRONTEND_URL no es una URL válida:', process.env.FRONTEND_URL)
+}
+app.use(cors({ origin: origenesPermitidos }))
 app.use('/images', express.static('./images'))
 // Despues del build, sustituir la linea anterior por : app.use(express.static('//La ruta de la carpeta build'))
 
