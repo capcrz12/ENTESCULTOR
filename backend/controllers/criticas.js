@@ -100,8 +100,8 @@ criticasRouter.put('/uploadImage/:id', userExtractor, async (request, response, 
 })
 
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
-// Las imágenes se cambian con sus propios endpoints.
-criticasRouter.put('/:id', userExtractor, actualizarConCampos(Critica, ['autor', 'fecha', 'texto']))
+// Las fotos también (ver camposPermitidos.js).
+criticasRouter.put('/:id', userExtractor, actualizarConCampos(Critica, ['autor', 'fecha', 'texto', 'images']))
 
 criticasRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params

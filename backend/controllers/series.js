@@ -1,7 +1,9 @@
 const seriesRouter = require('express').Router()
 const Serie = require('../models/Serie')
 const userExtractor = require('../middlewares/userExtractor')
-const { actualizarConCampos } = require('../camposPermitidos')
+const Obra = require('../models/Obra')
+const { elegirCampos, sinCambios, noEncontrado, fotosNoValidas } = require('../camposPermitidos')
+const { borrarSiNoSeUsa, meterEnSerie, eliminarObra } = require('../relacionObras')
 const { esImagenPropia } = require('../cloudinaryConfig')
 
 
@@ -35,13 +37,14 @@ seriesRouter.post('/', userExtractor, async (request, response, next) => {
   try {
     const serie = request.body
 
-    if (!esImagenPropia(serie.image)) {
+    // Sin imagen, la miniatura será la portada de la primera obra que se añada
+    if (serie.image && !esImagenPropia(serie.image)) {
       return response.status(400).json({ error: 'Imagen no válida' })
     }
 
     const newSerie = new Serie({
       name: serie.name,
-      image: serie.image,
+      image: serie.image || '',
     })
 
     const savedSerie = await newSerie.save()
@@ -96,14 +99,53 @@ seriesRouter.put(
 )
 
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
-// Las imágenes se cambian con sus propios endpoints.
-seriesRouter.put('/:id', userExtractor, actualizarConCampos(Serie, ['name']))
+// `image` es la miniatura: una foto de sus obras. La anterior no se borra de Cloudinary.
+const CAMPOS_SERIE = ['name', 'image']
 
-seriesRouter.delete('/:id', userExtractor, async (request, response, next) => {
+seriesRouter.put('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
+  const cambios = elegirCampos(request.body, CAMPOS_SERIE)
+  if (Object.keys(cambios).length === 0) return sinCambios(response, CAMPOS_SERIE)
 
   try {
-    await Serie.findByIdAndDelete(id)
+    const actual = await Serie.findById(id)
+    if (!actual) return noEncontrado(response)
+    if ('image' in cambios && fotosNoValidas([cambios.image], [actual.image])) {
+      return response.status(400).json({ error: 'Imagen no válida' })
+    }
+
+    response.json(await Serie.findByIdAndUpdate(id, cambios, { returnDocument: 'after', runValidators: true }))
+  } catch (err) {
+    next(err)
+  }
+})
+
+// Eliminar una serie no deja obras sin serie (#38). Si las tiene, hay que decir qué hacer con ellas:
+// ?moverA=<id de otra serie> o ?obras=eliminar
+seriesRouter.delete('/:id', userExtractor, async (request, response, next) => {
+  const { id } = request.params
+  const { moverA, obras: accion } = request.query
+
+  try {
+    const serie = await Serie.findById(id)
+    if (!serie) return response.status(204).end()
+
+    const obras = await Obra.find({ serieId: id })
+    if (obras.length > 0 && moverA) {
+      const destino = moverA === id ? null : await Serie.findById(String(moverA))
+      if (!destino) return response.status(400).json({ error: 'La serie de destino no existe' })
+      for (const obra of obras) {
+        await Obra.updateOne({ _id: obra._id }, { serieId: destino._id })
+        await meterEnSerie(obra, destino._id)
+      }
+    } else if (obras.length > 0 && accion === 'eliminar') {
+      for (const obra of obras) await eliminarObra(obra._id)
+    } else if (obras.length > 0) {
+      return response.status(409).json({ error: 'La serie tiene obras: elige si moverlas a otra serie o eliminarlas' })
+    }
+
+    const { image } = await Serie.findByIdAndDelete(id)
+    if (image) await borrarSiNoSeUsa(image)
     response.status(204).end()
   } catch (err) {
     next(err)

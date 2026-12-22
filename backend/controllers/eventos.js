@@ -128,8 +128,8 @@ eventosRouter.put('/uploadImage/:id', userExtractor, async (request, response, n
 })
 
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
-// Las imágenes se cambian con sus propios endpoints.
-eventosRouter.put('/:id', userExtractor, actualizarConCampos(Evento, ['title', 'fecha', 'nota', 'url', 'enlace']))
+// Las fotos también (ver camposPermitidos.js).
+eventosRouter.put('/:id', userExtractor, actualizarConCampos(Evento, ['title', 'fecha', 'nota', 'url', 'enlace', 'images']))
 
 eventosRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params

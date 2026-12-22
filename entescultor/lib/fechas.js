@@ -19,9 +19,11 @@ export const diaSemana = (fecha) => (aDate(fecha).getUTCDay() + 6) % 7
 
 const formatos = {
   corta: new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+  diaMes: new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
   larga: new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }),
   completa: new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
 }
+export const fechaDiaMes = (fecha) => formatos.diaMes.format(aDate(fecha))
 export const fechaCorta = (fecha) => formatos.corta.format(aDate(fecha))
 export const fechaLarga = (fecha) => formatos.larga.format(aDate(fecha))
 export const fechaCompleta = (fecha) => formatos.completa.format(aDate(fecha))

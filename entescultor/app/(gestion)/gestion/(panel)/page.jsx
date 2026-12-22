@@ -1,27 +1,29 @@
-import React, { Suspense } from 'react'
+import React, { Suspense, cache } from 'react'
 import Dashboard from '@/components/dashboard'
-import { CargaContenido } from '@/components/estadisticas/skeletons'
-import ResumenContenido from '@/components/resumenContenido'
+import { CargaContenido, CargaPendientes } from '@/components/estadisticas/skeletons'
+import ResumenContenido, { Pendientes } from '@/components/resumenContenido'
 import { exigirSesion } from '@/lib/sesionServidor'
 import { resumirContenido } from '@/lib/resumenContenido'
-import { getAllSeries } from '@/services/series'
-import { getAllObras } from '@/services/obras'
-import { getAllArticulos } from '@/services/articulos'
-import { getAllEventos } from '@/services/eventos'
-import { getAllCriticas } from '@/services/criticas'
+import { cargarEntidad } from '@/lib/datosPanel'
 
 export const metadata = { title: 'Inicio · ENTESCULTOR' }
 
-async function Contenido () {
-  const [series, obras, articulos, eventos, criticas] = await Promise.all([
-    getAllSeries(),
-    getAllObras(),
-    getAllArticulos(),
-    getAllEventos(),
-    getAllCriticas()
-  ])
+// Con cache, los dos bloques que lo usan comparten las peticiones
+const cargarResumen = cache(async () => {
+  const [series, obras, articulos, eventos, criticas] = await Promise.all(
+    ['series', 'obras', 'articulos', 'eventos', 'criticas'].map(cargarEntidad)
+  )
+  return resumirContenido({ series, obras, articulos, eventos, criticas })
+})
 
-  return <ResumenContenido {...resumirContenido({ series, obras, articulos, eventos, criticas })} />
+async function PorCompletar () {
+  const { pendientes } = await cargarResumen()
+  return <Pendientes pendientes={pendientes} />
+}
+
+async function Contenido () {
+  const { contadores, proximoEvento, actividad } = await cargarResumen()
+  return <ResumenContenido contadores={contadores} proximoEvento={proximoEvento} actividad={actividad} />
 }
 
 // Pantalla de inicio del panel (#64). El contenido se resume en el servidor y llega cuando está
@@ -30,7 +32,7 @@ export default async function InicioPage () {
   await exigirSesion()
 
   return (
-    <Dashboard>
+    <Dashboard pendientes={<Suspense fallback={<CargaPendientes />}><PorCompletar /></Suspense>}>
       <Suspense fallback={<CargaContenido />}>
         <Contenido />
       </Suspense>

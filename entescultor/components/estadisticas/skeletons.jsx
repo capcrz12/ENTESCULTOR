@@ -17,15 +17,15 @@ const Carga = ({ etiqueta, children }) => (
   </div>
 )
 
-// tarjetas: [nombre, líneas de debajo de la cifra]
-const Tarjetas = ({ tarjetas }) => (
-  <div className={styles.tarjetas}>
-    {tarjetas.map(([nombre, lineas]) => (
-      <div key={nombre} className={styles.tarjeta}>
-        <span className={styles.tarjetaNombre}>{nombre}</span>
-        <span className={`${styles.cifra} ${styles.renglon}`}><Hueco ancho='5.5rem' /></span>
+// cifras: [nombre, líneas de debajo]
+const Cifras = ({ cifras }) => (
+  <div className={styles.cifras}>
+    {cifras.map(([nombre, lineas]) => (
+      <div key={nombre} className={styles.cifra}>
+        <strong className={styles.renglon}><Hueco ancho='5.5rem' /></strong>
+        <span>{nombre}</span>
         {Array.from({ length: lineas }, (_, i) => (
-          <span key={i} className={`${styles.nota} ${styles.renglon}`}><Hueco ancho={i ? '7rem' : '4rem'} /></span>
+          <small key={i} className={styles.renglon}><Hueco ancho={i ? '7rem' : '6rem'} /></small>
         ))}
       </div>
     ))}
@@ -64,31 +64,38 @@ const Contadores = ({ nombres }) => (
   </div>
 )
 
-export function CargaEstadisticas () {
+export function CargaVisitas () {
   return (
-    <Carga etiqueta='Cargando las estadísticas'>
-      <Tarjetas tarjetas={[['Visitas', 2], ['Visitantes', 2], ['Tiempo por visita', 1], ['Páginas por visita', 1], ['Desde el móvil', 1]]} />
-      <div className={styles.rejillaBloques}>
-        <Bloque titulo='Visitas por día' ancho><Grafica /></Bloque>
-        <Bloque titulo='Obras que más interesan' nota='Veces que se han ampliado sus fotos'><Lista conImagen /></Bloque>
-        <Bloque titulo='¿De dónde llegan?' nota='Visitas según la web de la que vienen'><Lista /></Bloque>
-        <Bloque titulo='Series más visitadas' nota='Veces que se ha abierto su página'><Lista conImagen /></Bloque>
-        <Bloque titulo='Obras que menos se amplían' nota={<span className={styles.renglon}><Hueco ancho='80%' /></span>}><Lista conImagen /></Bloque>
-        <Bloque titulo='Cuándo te visitan' nota={<span className={styles.renglon}><Hueco ancho='80%' /></span>}><Hueco alto='116px' /><Hueco alto='116px' /></Bloque>
-        <Bloque titulo='Países' nota='Aproximados, según las páginas vistas'><Lista filas={3} /></Bloque>
-        <Bloque titulo='Qué hacen en la web' ancho><Contadores nombres={['Fotos ampliadas', 'Recorridos iniciados']} /></Bloque>
-      </div>
+    <Carga etiqueta='Cargando las visitas'>
+      <Cifras cifras={[['visitas', 2], ['visitantes', 2], ['de media por visita', 1], ['páginas por visita', 1], ['desde el móvil', 1]]} />
+      <Grafica />
     </Carga>
+  )
+}
+
+// Va dentro de la rejilla de bloques: por eso no lleva un contenedor propio
+export function CargaDetalle () {
+  const renglon = <span className={styles.renglon}><Hueco ancho='80%' /></span>
+  return (
+    <>
+      <Bloque titulo='Obras que más interesan' nota='Veces que se han ampliado sus fotos'><Lista conImagen /></Bloque>
+      <Bloque titulo='De dónde llegan' nota='Visitas según la web de la que vienen'><Lista /></Bloque>
+      <Bloque titulo='Series más visitadas' nota='Veces que se ha abierto su página'><Lista conImagen /></Bloque>
+      <Bloque titulo='Obras que menos se amplían' nota={renglon}><Lista conImagen /></Bloque>
+      <Bloque titulo='Cuándo te visitan' nota={renglon}><Hueco alto='116px' /><Hueco alto='116px' /></Bloque>
+      <Bloque titulo='Países' nota='Aproximados, según las páginas vistas'><Lista filas={3} /></Bloque>
+      <Bloque titulo='Qué hacen en la web' ancho><Contadores nombres={['Fotos ampliadas', 'Recorridos iniciados']} /></Bloque>
+    </>
   )
 }
 
 export function CargaDetalleObra () {
   return (
     <Carga etiqueta='Cargando las estadísticas de la obra'>
-      <Tarjetas tarjetas={[['Fotos ampliadas', 1], ['Visitas a su serie', 1], ['Tiempo medio en la serie', 1]]} />
+      <Cifras cifras={[['fotos ampliadas', 1], ['visitas a su serie', 1], ['de media en la serie', 1]]} />
       <div className={styles.rejillaBloques}>
         <Bloque titulo='Fotos ampliadas por día' ancho><Grafica /></Bloque>
-        <Bloque titulo='¿De dónde llegan a su serie?' nota='Visitas que empiezan en la página de la serie' ancho><Lista filas={3} /></Bloque>
+        <Bloque titulo='De dónde llegan a su serie' nota='Visitas que empiezan en la página de la serie' ancho><Lista filas={3} /></Bloque>
       </div>
     </Carga>
   )
@@ -106,7 +113,6 @@ export function CargaContenido () {
         <Bloque titulo='En la web'>
           <Contadores nombres={['Obras', 'Series', 'Artículos', 'Eventos', 'Críticas']} />
         </Bloque>
-        <Bloque titulo='Avisos'><Renglones anchos={['75%', '50%', '40%']} /></Bloque>
         <Bloque titulo='Próximo evento'><Renglones anchos={['45%', '60%']} /></Bloque>
         <Bloque titulo='Lo último que has añadido'><Renglones anchos={['90%', '80%', '85%', '70%', '75%']} /></Bloque>
       </div>
@@ -114,16 +120,15 @@ export function CargaContenido () {
   )
 }
 
-// Una sección del panel: su formulario, que empieza por elegir entre las fotos de lo que hay
-export function CargaEntidad () {
+export function CargaPendientes () {
   return (
-    <Carga etiqueta='Cargando el contenido'>
-      <div className={styles.bloque}>
-        <Hueco ancho='12rem' alto='1.2rem' />
-        <div className={styles.huecoFotos}>
-          {Array.from({ length: 6 }, (_, i) => <Hueco key={i} alto='100%' />)}
-        </div>
-      </div>
-    </Carga>
+    <section className={styles.pendientes}>
+      <h2>Por completar</h2>
+      <Carga etiqueta='Cargando lo que falta por completar'>
+        <ul>
+          {['45%', '30%', '55%'].map((ancho) => <li key={ancho}><Renglones anchos={[ancho, '80%']} /></li>)}
+        </ul>
+      </Carga>
+    </section>
   )
 }

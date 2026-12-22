@@ -98,8 +98,8 @@ articulosRouter.put('/image/:id', userExtractor, async (request, response, next)
 })
 
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
-// Las imágenes se cambian con sus propios endpoints.
-articulosRouter.put('/:id', userExtractor, actualizarConCampos(Articulo, ['title', 'fecha', 'texto', 'url']))
+// Las fotos también (ver camposPermitidos.js).
+articulosRouter.put('/:id', userExtractor, actualizarConCampos(Articulo, ['title', 'fecha', 'texto', 'url', 'image']))
 
 articulosRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params

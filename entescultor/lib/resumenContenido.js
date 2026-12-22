@@ -1,4 +1,5 @@
-import { rutaEntidad } from './entidades'
+import { idSerie } from './datosPanel'
+import { mayuscula, rutaEntidad } from './entidades'
 import { diasEntre, fechaEnMadrid, leerFechaEvento } from './fechas'
 
 const MAX_ACTIVIDAD = 6
@@ -9,48 +10,31 @@ const momentoDeAlta = (id) => {
   return Number.isFinite(segundos) ? new Date(segundos * 1000) : null
 }
 
-// Contadores, avisos, próximo evento y últimas altas para el inicio del panel (#64)
+// Contadores, pendientes, próximo evento y últimas altas para el inicio del panel (#64)
 export const resumirContenido = ({ series, obras, articulos, eventos, criticas }) => {
   const hoy = fechaEnMadrid()
 
-  const seriesConObras = new Set(obras.map((obra) => obra.serieId?.id || obra.serieId?._id || obra.serieId))
-  const avisos = [
-    {
-      id: 'sin-serie',
-      titulos: obras.filter((obra) => !obra.serieId).map((obra) => obra.title),
-      texto: (n) => n === 1 ? 'obra sin serie: no se ve en la web' : 'obras sin serie: no se ven en la web',
-      href: rutaEntidad('obras', 'sin-serie'),
-      enlace: 'Asignar serie',
-    },
-    {
-      id: 'sin-imagenes',
-      titulos: obras.filter((obra) => !obra.images?.length).map((obra) => obra.title),
-      texto: (n) => n === 1 ? 'obra sin imágenes' : 'obras sin imágenes',
-      href: rutaEntidad('obras'),
-      enlace: 'Añadir imágenes',
-    },
-    {
-      id: 'series-vacias',
-      titulos: series.filter((serie) => !seriesConObras.has(serie.id)).map((serie) => serie.name),
-      texto: (n) => n === 1 ? 'serie sin obras' : 'series sin obras',
-      href: rutaEntidad('obras', 'crear'),
-      enlace: 'Crear obra',
-    },
-  ]
-    .filter(({ titulos }) => titulos.length)
-    .map(({ texto, ...aviso }) => ({ ...aviso, texto: `${aviso.titulos.length} ${texto(aviso.titulos.length)}` }))
+  // Lo que falta por completar, con el enlace a la ficha donde se arregla
+  const sonUno = ({ alto, ancho, largo }) => [alto, ancho, largo].every((medida) => medida === 1)
+  const conObras = new Set(obras.map(idSerie))
+  const pendientes = [
+    ...obras.filter((obra) => !idSerie(obra)).map((obra) => ['obras', obra.id, obra.title, 'No se ve en la web: le falta la serie']),
+    ...obras.filter((obra) => !obra.images?.length).map((obra) => ['obras', obra.id, obra.title, 'No tiene ninguna foto']),
+    ...obras.filter(sonUno).map((obra) => ['obras', obra.id, obra.title, 'Tiene medidas de 1 × 1 × 1 cm']),
+    ...series.filter((serie) => !conObras.has(serie.id)).map((serie) => ['series', serie.id, serie.name, 'La serie todavía no tiene obras']),
+  ].map(([entidad, id, nombre, falta]) => ({ clave: `${id} ${falta}`, nombre: mayuscula(nombre), falta, href: rutaEntidad(entidad, id) }))
 
   const [proximo] = eventos
-    .map((evento) => ({ titulo: evento.title, fecha: leerFechaEvento(evento.fecha) }))
+    .map((evento) => ({ id: evento.id, titulo: evento.title, fecha: leerFechaEvento(evento.fecha) }))
     .filter(({ fecha }) => fecha && fecha >= hoy)
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
 
   const actividad = [
-    ...series.map((x) => ({ id: x.id, que: 'la serie', nombre: x.name })),
-    ...obras.map((x) => ({ id: x.id, que: 'la obra', nombre: x.title })),
-    ...articulos.map((x) => ({ id: x.id, que: 'el artículo', nombre: x.title })),
-    ...eventos.map((x) => ({ id: x.id, que: 'el evento', nombre: x.title })),
-    ...criticas.map((x) => ({ id: x.id, que: 'la crítica de', nombre: x.autor })),
+    ...series.map((x) => ({ id: x.id, href: rutaEntidad('series', x.id), que: 'la serie', nombre: x.name })),
+    ...obras.map((x) => ({ id: x.id, href: rutaEntidad('obras', x.id), que: 'la obra', nombre: x.title })),
+    ...articulos.map((x) => ({ id: x.id, href: rutaEntidad('articulos', x.id), que: 'el artículo', nombre: x.title })),
+    ...eventos.map((x) => ({ id: x.id, href: rutaEntidad('eventos', x.id), que: 'el evento', nombre: x.title })),
+    ...criticas.map((x) => ({ id: x.id, href: rutaEntidad('criticas', x.id), que: 'la crítica de', nombre: x.autor })),
   ]
     .map((x) => ({ ...x, momento: momentoDeAlta(x.id) }))
     .filter(({ momento }) => momento)
@@ -69,7 +53,7 @@ export const resumirContenido = ({ series, obras, articulos, eventos, criticas }
       { nombre: 'Eventos', total: eventos.length, href: rutaEntidad('eventos') },
       { nombre: 'Críticas', total: criticas.length, href: rutaEntidad('criticas') },
     ],
-    avisos,
+    pendientes,
     proximoEvento: proximo ? { ...proximo, dias: diasEntre(hoy, proximo.fecha) } : null,
     actividad,
   }

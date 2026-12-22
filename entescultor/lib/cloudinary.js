@@ -35,3 +35,8 @@ export const imagenCloudinary = (url, sizes, anchos = ANCHOS) => {
 
 // Miniatura cuadrada de lado `lado` px en pantalla, para pantallas de hasta 3x
 export const miniaturaCloudinary = (url, lado) => urlCloudinary(url, lado * 3)
+
+// Fotos de los listados del panel: todas con el mismo alto y sin recortar. Un solo tamaño para
+// todas (el doble del mayor que se ve) para que Cloudinary genere una única versión de cada foto.
+export const fotoDeListado = (url) =>
+  esCloudinary(url) ? url.replace(SUBIDA, `${SUBIDA}f_auto,q_auto,c_limit,h_500/`) : url

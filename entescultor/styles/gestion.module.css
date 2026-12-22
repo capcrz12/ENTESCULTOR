@@ -1,251 +1,133 @@
+/* Base del panel (colores, letras y fondo) y pantallas sin sesión: acceso y nueva contraseña.
+   Lo demás está en panel.module.css. Mobile-first. */
 .layout {
-  height: 100vh;
-  width: 100%;
+  --tinta: #161616;
+  --suave: #636363;
+  --linea: #dcdcda;
+  --borde: #9b9b98;
+  --muro: #f1f1ef;
+  --rojo: #c4161c;
+  --lado: clamp(16px, 3.2vw, 48px);
+  --serif: 'Crimson Text', Georgia, serif;
+
   margin: 0;
-  background-color: aliceblue;
-  color: black;
-  overflow-x: hidden;
+  overflow-x: clip;
+  background: #fff;
+  color: var(--tinta);
+  font: 16px/1.5 Roboto, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.pagina {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.acceso {
+  display: grid;
+  grid-template-rows: 34vh auto;
+  min-height: 100dvh;
 }
 
-.identificacion {
-  display: flex;
-  flex-direction: column;
-  padding: 5%;
-  gap: 20px;
-
-  font-size: 100%;
-  
-  background: rgba(128, 128, 128, 0.472);
-  border-radius: 28px;
-  box-shadow: 0px 4px 30px 0px rgba(0, 0, 0, 0.2);
-
-  align-items: center;
-  justify-content: center;
-  
-  margin-top: 200px;
+.acceso * {
+  box-sizing: border-box;
 }
 
-.identificacion > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: larger;
+.foto {
+  position: relative;
+  background: #d9d9d7;
 }
 
-.error {
-  color: red;
+.foto img {
+  object-fit: cover;
+  object-position: center 62%;
 }
 
-/* --- Formularios del panel (#34). Las variables de color vienen de panel.module.css -------- */
 .formulario {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 20px;
-  max-width: 880px;
-  padding: 20px 16px;
-  border: 1px solid var(--linea);
-  border-radius: 12px;
-  background: var(--superficie);
+  width: 100%;
+  max-width: 560px;
+  padding: 32px clamp(20px, 6vw, 90px);
 }
 
-.formulario h2 {
-  font-size: 1.15rem;
-}
-
-.formulario h3 {
-  font-size: 1rem;
+.formulario h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(34px, 4vw, 46px);
+  font-weight: 600;
+  line-height: 1.1;
 }
 
 .formulario p {
-  color: var(--tinta-suave);
-  font-size: 0.875rem;
+  margin: 0;
 }
 
-/* Los de modificar llevan otros dentro, uno por campo */
-.formulario form,
-.formulario > div:has(form) {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.formulario > div > form,
-.formulario > .mini {
-  box-sizing: border-box;
-  width: 100%;
-  padding-top: 16px;
-  border-top: 1px solid var(--linea);
-}
-
-.formulario form > div,
-.formulario form > label {
-  width: 100%;
-}
-
-.formulario input:not([type='radio'], [type='file']),
-.formulario select,
-.formulario textarea {
+.formulario label {
   display: block;
-  box-sizing: border-box;
+  font-weight: 500;
+}
+
+.formulario input {
+  display: block;
   width: 100%;
-  max-width: 32rem;
-  min-height: 44px;
+  min-height: 46px;
   margin-top: 6px;
-  padding: 8px 12px;
-  border: 1px solid #aab4be;
-  border-radius: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 3px;
   background: #fff;
   color: inherit;
   font: inherit;
 }
 
-.formulario textarea {
-  max-width: none;
-  max-height: 60vh;
-  resize: vertical;
+.formulario :focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 3px;
 }
 
-.formulario input[type='file'] {
-  display: block;
-  max-width: 100%;
-  margin-top: 6px;
-  font: inherit;
-}
-
-.formulario button {
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 0 16px;
+.entrar {
+  min-height: 46px;
+  padding: 0 20px;
   border: 0;
-  border-radius: 8px;
-  background: var(--enlace);
+  border-radius: 3px;
+  background: var(--tinta);
   color: #fff;
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
-.formulario button.error {
-  background: #b3261e;
-  color: #fff;
+.entrar:disabled {
+  opacity: 0.7;
+  cursor: default;
 }
 
-.formulario input:focus-visible,
-.formulario select:focus-visible,
-.formulario textarea:focus-visible {
-  outline: 2px solid var(--datos);
-  outline-offset: 1px;
-}
-
-/* Elegir una obra, una serie o una foto */
-.selector {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 16px;
-  max-height: 60vh;
-  margin-top: 12px;
-  padding: 4px;
-  overflow-y: auto;
-}
-
-.selector > label {
-  position: relative;
+.enlace {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: #a9a9a6;
+  text-underline-offset: 4px;
   cursor: pointer;
-  font-size: 0.8rem;
 }
 
-.selector input[type='radio'] {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  width: 20px;
-  height: 20px;
-  margin: 0;
+.error {
+  color: var(--rojo);
 }
 
-.selector > label:has(input:checked) .image {
-  outline: 3px solid var(--datos);
-}
-
-.image {
-  display: block;
-  max-width: 100%;
-  max-height: 40vh;
-  border-radius: 8px;
-}
-
-.selector .image {
-  width: 100%;
-  aspect-ratio: 1;
-  background: var(--linea);
-  object-fit: cover;
-}
-
-.formulario .texto {
-  margin-top: 6px;
-  font-size: 0.95rem;
-  overflow-wrap: anywhere;
-}
-
-/* --- Aviso tras guardar ------------------------------------------------------------------- */
-.aviso {
-  position: fixed;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  left: 50%;
-  z-index: 20;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 12px 20px;
-  transform: translateX(-50%);
-  border-radius: 8px;
-  background: #1d5c2b;
-  color: #fff;
-  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
-.avisoError {
-  background: #b3261e;
-}
-
-.aviso:empty {
-  display: none;
-}
-
-@media (min-width: 640px) {
-  .formulario {
-    padding: 24px;
+@media (min-width: 821px) {
+  .acceso {
+    grid-template-rows: none;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
   }
-}
 
-/* --- Login --------------------------------------------------------------------------------- */
-.fotgot {
-  color: red;
-  cursor: pointer;
-
-  margin: 0 auto;
-
-  align-self: center;
-  justify-self: center;
-}
-
-.mensaje {
-  color: rgb(45, 98, 49);
-}
-
-.input {
-  width: 6vw;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid black;
+  .foto {
+    height: 100%;
+  }
 }

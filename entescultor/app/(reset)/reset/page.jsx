@@ -1,6 +1,8 @@
 'use client'
 
 import React, { use, useEffect, useState } from 'react'
+import styles from '@/styles/gestion.module.css'
+import PantallaAcceso from '@/components/pantallaAcceso'
 import ResetPasswordForm from '@/components/resetPasswordForm'
 import { checkToken } from '@/services/login'
 
@@ -30,25 +32,21 @@ const ResetPasswordPage = ({ searchParams }) => {
     }
   }, [token])
 
-  if (loading) {
-    return <div>Cargando...</div>
-  }
+  if (loading) return <PantallaAcceso><p className={styles.formulario}>Comprobando el enlace…</p></PantallaAcceso>
 
   if (!isValid) {
     return (
-      <div>
-        <h1>Token inválido o expirado</h1>
-        <p>Por favor, solicita un nuevo enlace de reseteo de contraseña.</p>
-      </div>
+      <PantallaAcceso>
+        <div className={styles.formulario}>
+          <h1>El enlace ya no es válido</h1>
+          <p>Ha caducado o ya se ha usado. Pide uno nuevo desde «He olvidado la contraseña».</p>
+          <a href='/gestion/login' className={styles.enlace}>Ir a la página de acceso</a>
+        </div>
+      </PantallaAcceso>
     )
   }
 
-  return (
-    <div>
-      <h1>Restablecer Contraseña</h1>
-      <ResetPasswordForm token={token} />
-    </div>
-  )
+  return <PantallaAcceso><ResetPasswordForm token={token} /></PantallaAcceso>
 }
 
 export default ResetPasswordPage
