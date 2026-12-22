@@ -24,8 +24,10 @@ const usuariosRouter = require('../controllers/usuarios')
 const loginRouter = require('../controllers/login')
 const uploadsRouter = require('../controllers/uploads')
 
-app.use(express.json({ limit: '50mb' }))
-app.use(express.urlencoded({ limit: '50mb', extended: true }))
+// La API solo recibe JSON con textos y URLs: las imágenes van directas a Cloudinary (#30).
+// 1 MB sobra (la respuesta más grande, todos los artículos, pesa ~60 KB) y evita que cualquiera,
+// sin sesión, haga leer al backend cuerpos enormes (#110). Lo que pase de ahí responde 413.
+app.use(express.json({ limit: '1mb' }))
 // El navegador llama a la API desde el dominio del frontend (rewrite /api/* de Next, #32),
 // así que no necesita CORS. Solo se permite el origen del frontend por si algo llama directamente.
 const origenesPermitidos = ['http://localhost:3000']

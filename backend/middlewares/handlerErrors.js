@@ -34,6 +34,13 @@ const ERROR_HANDLERS = {
 // eslint-disable-next-line no-unused-vars
 module.exports = (error, request, response, next) => {
   console.error(error.name, error.message)
+  // Errores al leer el cuerpo (express.json): demasiado grande o JSON mal formado (#110)
+  if (error.type === 'entity.too.large') {
+    return response.status(413).json({ error: 'La petición es demasiado grande' })
+  }
+  if (error.type === 'entity.parse.failed') {
+    return response.status(400).json({ error: 'El cuerpo de la petición no es un JSON válido' })
+  }
   const handler = ERROR_HANDLERS[error.name] || ERROR_HANDLERS.defaultError
 
   handler(response, error)
