@@ -1,0 +1,387 @@
+/*
+ * Página de una obra (#42). Mobile-first: la primera foto, la ficha con el texto entero y las
+ * demás fotos. En dos columnas, la ficha se queda quieta a la izquierda y las fotos pasan a la derecha.
+ * A diferencia de la serie, el scroll es libre: aquí hay texto para leer.
+ */
+.pagina {
+  --lado: var(--esp-4);
+
+  text-align: left;
+}
+
+/* El dibujo de fondo, más tenue: aquí mandan la foto y el texto */
+:global(html):has(.pagina) :global(.imagen_fondo) {
+  opacity: 0.55;
+}
+
+.hoja {
+  padding-inline: var(--lado);
+}
+
+.primera {
+  padding-block: var(--esp-4) var(--esp-3);
+}
+
+.resto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+/* --- Fotos --- */
+.foto {
+  --alto-foto: 78vh;
+
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0;
+
+  border: 0;
+  border-radius: var(--radio-md);
+  background: none;
+  cursor: zoom-in;
+}
+
+.foto:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
+/* Al cerrar el visor abierto con el ratón o el dedo, el foco vuelve a la foto sin marcarla (#92) */
+.foto[data-sin-anillo] {
+  outline: none;
+}
+
+.imagen {
+  display: block;
+  max-width: 100%;
+  max-height: var(--alto-foto);
+
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-imagen);
+  user-select: none;
+}
+
+/* Con la proporción de la foto se reserva su sitio exacto antes de que llegue (#89) */
+.conProporcion {
+  --hueco-ancho: 100%;
+  --hueco-alto: 100%;
+
+  width: min(100%, calc(var(--alto-foto) * var(--proporcion)));
+}
+
+.conProporcion .imagen {
+  width: 100%;
+  max-height: none;
+  aspect-ratio: var(--proporcion);
+}
+
+/* --- Ficha --- */
+.ficha {
+  padding-block: var(--esp-2) var(--esp-5);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.serie {
+  margin: 0 0 var(--esp-2);
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+}
+
+.serie a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
+.titulo {
+  margin: 0;
+
+  font-size: var(--fs-titulo);
+  font-weight: 100;
+  line-height: 1.08;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.periodo {
+  margin: var(--esp-2) 0 0;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-lg);
+  font-weight: 200;
+}
+
+.datos {
+  margin: 0;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3) var(--esp-5);
+
+  font-size: var(--fs-base);
+}
+
+.datos dt {
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+}
+
+.datos dd {
+  margin: 0.125rem 0 0;
+}
+
+.texto {
+  max-width: 62ch;
+  margin: 0;
+
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+
+.compartir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-3);
+
+  font-size: var(--fs-sm);
+}
+
+.compartir button {
+  min-height: 44px;
+  padding: 0 1.25rem;
+
+  border: 1px solid #8a8a8a;
+  border-radius: 22px;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.pagina a:focus-visible,
+.compartir button:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 3px;
+}
+
+/* --- Otras obras de la serie, y anterior y siguiente --- */
+.otras {
+  padding-block: var(--esp-6) var(--esp-4);
+}
+
+.otras h2 {
+  margin: 0 var(--lado) var(--esp-4);
+
+  font-size: var(--fs-lg);
+  font-weight: 200;
+}
+
+.otras ul {
+  margin: 0;
+  /* el margen evita que se corte el anillo de foco */
+  padding: 6px var(--lado) var(--esp-3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+
+  display: flex;
+  gap: var(--esp-4);
+
+  list-style: none;
+}
+
+.otras li {
+  flex: none;
+}
+
+.otras a {
+  display: block;
+  width: min-content;
+
+  font-size: var(--fs-sm);
+}
+
+.otras img {
+  display: block;
+  width: auto;
+  min-width: 5rem;
+  max-width: 75vw;
+  height: clamp(10rem, 28vh, 16rem);
+  object-fit: cover;
+
+  border-radius: 18px;
+  transition: opacity 0.2s;
+}
+
+.otras span {
+  display: block;
+  margin-top: var(--esp-2);
+}
+
+.vecinas {
+  margin-inline: var(--lado);
+  padding-block: var(--esp-4) max(var(--esp-5), env(safe-area-inset-bottom));
+
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-4);
+
+  border-top: 1px solid #3a3a3a;
+}
+
+.vecina {
+  min-height: 44px;
+
+  font-size: var(--fs-lg);
+  font-weight: 200;
+}
+
+.siguiente {
+  margin-left: auto;
+
+  text-align: right;
+}
+
+.vecina span {
+  display: block;
+  margin-bottom: 0.125rem;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+  font-weight: 300;
+}
+
+@media (hover: hover) {
+  .compartir button:hover {
+    background: var(--color-texto);
+    color: var(--color-fondo);
+  }
+
+  .otras a:hover img {
+    opacity: 0.75;
+  }
+
+  .vecina:hover,
+  .otras a:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+}
+
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
+  .pagina {
+    --lado: var(--margen-lateral);
+  }
+
+  .hoja {
+    padding-right: var(--esp-6);
+
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--esp-6);
+    align-items: start;
+  }
+
+  .primera {
+    grid-area: 1 / 2;
+    padding-block: var(--esp-3) var(--esp-6);
+  }
+
+  .resto {
+    grid-area: 2 / 2;
+    gap: var(--esp-6);
+  }
+
+  .ficha {
+    grid-area: 1 / 1 / 3 / 2;
+    position: sticky;
+    /* si la ficha es más alta que el hueco, sube lo que sobra (--alto-ficha, de fotosObra.jsx) */
+    top: min(var(--header-h), calc(var(--alto-visible) - var(--pie-h) - var(--alto-ficha, 0px)));
+    padding-block: var(--esp-4);
+  }
+
+  /* Con una sola foto, la que se queda quieta es ella si el texto es más largo */
+  .una .primera {
+    grid-row: 1 / 3;
+    position: sticky;
+    top: var(--header-h);
+  }
+
+  .foto {
+    /* entera entre el header y el degradado de abajo */
+    --alto-foto: calc(var(--alto-contenido) - 3rem);
+  }
+}
+
+/*
+ * En el escritorio, el header es transparente: con scroll libre, las fotos y el texto se verían por
+ * detrás del menú. Un velo igual que el fondo (su color y el mismo dibujo, en el mismo sitio) tapa esa
+ * franja con un degradado. Otro, pegado al borde de abajo, hace que las fotos aparezcan poco a poco.
+ * El pie no es fijo: va al final de la página.
+ */
+.velo {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  :global(html):has(.pagina) {
+    --pie-h: 0px;
+
+    scroll-padding-block: calc(var(--header-h) + var(--esp-3)) var(--esp-5);
+  }
+
+  .velo {
+    position: fixed;
+    inset: 0;
+    z-index: 5; /* sobre el contenido y bajo el header */
+    display: block;
+
+    background: var(--color-fondo);
+    pointer-events: none;
+    mask-image: linear-gradient(#000 3.25rem, transparent calc(var(--header-h) + var(--esp-3)));
+  }
+
+  .veloFotos {
+    z-index: 3;
+    mask-image: linear-gradient(to top, #000, transparent 2rem);
+  }
+
+  /* El velo de abajo es solo para las fotos de la obra: el resto va por encima */
+  .ficha,
+  .otras,
+  .vecinas,
+  :global(html):has(.pagina) :global(body > footer > div) {
+    z-index: 4;
+  }
+
+  .otras,
+  .vecinas {
+    position: relative;
+  }
+
+  :global(html):has(.pagina) :global(body > footer > div) {
+    position: relative;
+    height: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otras img,
+  .compartir button {
+    transition: none;
+  }
+}

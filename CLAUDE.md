@@ -17,6 +17,7 @@ Monorepo con workspaces de npm (`package.json` raíz):
     Las piezas están en `components/panel/`. `ficha.jsx` guarda todo de una vez: sube las fotos nuevas y manda un solo `PUT`. `useSalida.js` avisa al salir con cambios sin guardar.
     Los datos del panel se leen con `cargarEntidad` (`lib/datosPanel.js`), que falla si la API falla. Los avisos salen con `useAviso()` (`avisoPanel.jsx`).
     El diseño (aprobado en una maqueta) es blanco, con títulos en Crimson Text y rojo solo para eliminar y errores; colores en `styles/gestion.module.css`.
+  - Series y obras (#42): `/series/<serie>` es un recorrido con una obra por pantalla (solo portada, título y año) y cada una enlaza a su página, `/series/<serie>/<slug>` (`fotosObra.jsx`, `obra.module.css`), con la ficha, el texto y todas las fotos. Las rutas se montan con `rutaObra` (`lib/obra.js`). El `slug` sale del título al crear la obra y no cambia después (`backend/slug.js`); una obra sin slug usa su id, y las direcciones antiguas redirigen a la actual.
   - `components/`: componentes de la web y del panel (`panel/`, `estadisticas/`). `services/*.js`: llamadas axios al backend. `styles/*.module.css`: CSS Modules.
 - `backend/`: API **Express + Mongoose** (MongoDB Atlas). Entrada: `backend/api/index.js`.
   - `controllers/`, `models/`, `middlewares/userExtractor.js` (JWT), `cloudinaryConfig.js`.

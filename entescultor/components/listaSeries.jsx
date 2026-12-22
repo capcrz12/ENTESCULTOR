@@ -5,6 +5,7 @@ import Link from 'next/link'
 import ImagenCarga from './skeleton/imagenCarga'
 import styles from '@/styles/series.module.css'
 import { imagenCloudinary } from '@/lib/cloudinary'
+import { CLAVE_ULTIMA_OBRA } from '@/lib/obra'
 
 // Nombre de la última serie abierta, para volver a ella al regresar
 const CLAVE_ULTIMA_SERIE = 'ultimaSerie'
@@ -31,6 +32,8 @@ export default function ListaSeries ({ series = [] }) {
   useEffect(() => {
     const ultima = sessionStorage.getItem(CLAVE_ULTIMA_SERIE)
     sessionStorage.removeItem(CLAVE_ULTIMA_SERIE)
+    // Desde aquí, una serie se abre por el principio y no por la última obra vista
+    sessionStorage.removeItem(CLAVE_ULTIMA_OBRA)
     const indice = series.findIndex((serie) => serie.name === ultima)
     if (indice >= 0) {
       setVisibles((v) => new Set(v).add(indice))

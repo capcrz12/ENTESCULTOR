@@ -1,9 +1,11 @@
 const obrasRouter = require('express').Router()
+const { isValidObjectId } = require('mongoose')
 const Obra = require('../models/Obra')
 const Serie = require('../models/Serie')
 const userExtractor = require('../middlewares/userExtractor')
 const { elegirCampos, sinCambios, noEncontrado, fotosNoValidas } = require('../camposPermitidos')
 const { esImagenPropia } = require('../cloudinaryConfig')
+const { guardarConSlug } = require('../slug')
 const { borrarSiNoSeUsa, sacarDeSerie, meterEnSerie, retirarFotos, eliminarObra } = require('../relacionObras')
 
 
@@ -37,6 +39,21 @@ obrasRouter.get('/serie/:name', async (request, response, next) => {
     })
 
     response.json(obras)
+  } catch (err) {
+    next(err)
+  }
+})
+
+// Una obra por su dirección (#42). También vale su id, por si aún no tiene slug.
+obrasRouter.get('/slug/:slug', async (request, response, next) => {
+  try {
+    const { slug } = request.params
+    const conSerie = (consulta) => consulta.populate('serieId', { name: 1, image: 1 })
+
+    const obra = await conSerie(Obra.findOne({ slug })) ||
+      (isValidObjectId(slug) ? await conSerie(Obra.findById(slug)) : null)
+
+    obra ? response.json(obra) : response.status(404).json({ error: 'La obra no existe' })
   } catch (err) {
     next(err)
   }
@@ -318,7 +335,7 @@ obrasRouter.post('/', userExtractor, async (req, res, next) => {
       serieId: serieId || null,
     })
 
-    const savedObra = await newObra.save()
+    const savedObra = await guardarConSlug(newObra)
 
     if (savedObra.serieId) await meterEnSerie(savedObra, savedObra.serieId)
 

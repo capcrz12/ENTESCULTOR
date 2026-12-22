@@ -1,3 +1,5 @@
+import { rutaObra } from './obra'
+
 // Secciones del panel (#34): una por tipo de contenido. Cada una tiene su lista (/gestion/obras) y
 // una ficha por elemento (/gestion/obras/<id>), que es la misma para añadir (/gestion/obras/nuevo).
 //
@@ -69,10 +71,9 @@ export const esEntidad = (entidad) => Object.hasOwn(ENTIDADES, entidad)
 export const NUEVO = 'nuevo'
 export const rutaEntidad = (entidad, id) => `/gestion/${entidad}${id ? `/${id}` : ''}`
 
-// Dónde se ve cada elemento en la web pública. Una obra se ve dentro de su serie, hasta que tenga
-// su página (#42). Eventos, artículos y críticas abren el carrusel en el elemento (#41).
+// Dónde se ve cada elemento en la web pública. Una obra sin serie no se ve (#42). Eventos, artículos y críticas abren el carrusel en el elemento (#41).
 export const rutaWeb = (entidad, elemento, serie) => {
-  if (entidad === 'obras') return serie ? `/series/${encodeURIComponent(serie)}` : null
+  if (entidad === 'obras') return serie ? rutaObra(serie, elemento) : null
   if (entidad === 'series') return `/series/${encodeURIComponent(elemento.name)}`
   return entidad === 'autor' ? '/autor' : `/${entidad}#${elemento.id}`
 }

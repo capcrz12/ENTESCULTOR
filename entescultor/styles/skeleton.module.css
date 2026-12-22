@@ -78,6 +78,13 @@
   height: min(100cqh, 133cqw);
 }
 
+/* Primera foto en la página de una obra */
+.fotoFicha {
+  width: min(100%, 45vh);
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+
 /* Nombre de la serie en la barra de obras */
 .nombreSerie {
   width: 100%;

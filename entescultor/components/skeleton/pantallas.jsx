@@ -5,6 +5,7 @@ import esqueleto from '@/styles/skeleton.module.css'
 import seccion from '@/styles/seccion.module.css'
 import main from '@/styles/main.module.css'
 import series from '@/styles/series.module.css'
+import obra from '@/styles/obra.module.css'
 import obras from '@/styles/obras.module.css'
 
 /*
@@ -49,7 +50,7 @@ export function CargaSeries () {
   )
 }
 
-// Obras de una serie (#62): barra con la serie y una obra (foto, controles y ficha)
+// Obras de una serie (#42): barra con la serie y una obra (portada y título)
 export function CargaObras () {
   return (
     <Cargando className={obras.recorrido} etiqueta='Cargando las obras'>
@@ -62,28 +63,34 @@ export function CargaObras () {
         </div>
       </div>
       <div className={obras.obra}>
-        <div className={obras.galeria}>
-          <div className={`${obras.pista} ${obras.unica}`}>
-            <div className={obras.foto}>
-              <Skeleton tipo='imagen' className={esqueleto.fotoObra} />
-            </div>
+        <div className={obras.enlace}>
+          <div className={obras.marco}>
+            <Skeleton tipo='imagen' className={esqueleto.fotoObra} />
           </div>
-          <div className={obras.controles}>
-            <Skeleton ancho='4em' alto='0.75em' />
+          <div className={obras.rotulo}>
+            <Skeleton tipo='titulo' ancho='min(10em, 70%)' />
           </div>
         </div>
-        <div className={obras.datos}>
-          <Skeleton tipo='titulo' ancho='min(12em, 70%)' alto='var(--fs-lg)' />
-          <div className={obras.ficha}>
-            <div>
-              <Skeleton ancho='6em' alto='0.7em' />
-              <Skeleton ancho='11em' />
-            </div>
-            <div>
-              <Skeleton ancho='7em' alto='0.7em' />
-              <Skeleton ancho='8em' />
-            </div>
+      </div>
+    </Cargando>
+  )
+}
+
+// Página de una obra (#42): la primera foto y la ficha
+export function CargaObra () {
+  return (
+    <Cargando className={obra.pagina} etiqueta='Cargando la obra'>
+      <div className={`${obra.hoja} ${obra.una}`}>
+        <div className={obra.primera}>
+          <Skeleton tipo='imagen' className={esqueleto.fotoFicha} />
+        </div>
+        <div className={obra.ficha}>
+          <div>
+            <Skeleton ancho='7em' alto='0.75em' />
+            <Skeleton tipo='titulo' ancho='min(5em, 80%)' alto='var(--fs-titulo)' />
           </div>
+          <Skeleton ancho='min(18em, 90%)' />
+          <Parrafo lineas={4} />
         </div>
       </div>
     </Cargando>

@@ -78,6 +78,7 @@ const PAGINAS = [
   [/^\/$/, 'inicio'],
   [/^\/series$/, 'series'],
   [/^\/series\/([^/]{1,300})$/, 'serie'],
+  [/^\/series\/[^/]{1,300}\/([a-z0-9-]{1,100})$/, 'obra'],
   [/^\/autor$/, 'autor'],
   [/^\/articulos$/, 'articulos'],
   [/^\/eventos$/, 'eventos'],
@@ -105,6 +106,13 @@ const leerPagina = async (valor) => {
   for (const [patron, tipo] of PAGINAS) {
     const encontrada = ruta.match(patron)
     if (!encontrada) continue
+    if (tipo === 'obra') {
+      // Con el id y no con la dirección, que cambia si la obra pasa a otra serie (#42)
+      const slug = encontrada[1]
+      const obra = await Obra.exists({ $or: [{ slug }, ...(isValidObjectId(slug) ? [{ _id: slug }] : [])] })
+      const id = obra && String(obra._id)
+      return id ? { ruta: `obra:${id}`, tipo, refId: id } : null
+    }
     if (tipo !== 'serie') return { ruta, tipo }
     let nombre
     try {
@@ -275,8 +283,9 @@ statsRouter.post('/evento', limiteStats, async (request, response, next) => {
 
     const inc = { [`eventos.${nombre}`]: 1 }
     const sumas = [sumar({ fecha, ruta: '*' }, inc, { tipo: 'total' }), sumar({ fecha, ruta: pagina.ruta }, inc, alCrear)]
-    // Las fotos ampliadas también se cuentan por obra (ranking del dashboard)
-    if (nombre === 'imagen_ampliada' && isValidObjectId(datos.obraId) && await Obra.exists({ _id: datos.obraId })) {
+    // Las fotos ampliadas también se cuentan por obra (ranking del dashboard). En la página de la
+    // obra ya se han sumado; esto es para los avisos de una web abierta desde antes de #42.
+    if (pagina.tipo !== 'obra' && nombre === 'imagen_ampliada' && isValidObjectId(datos.obraId) && await Obra.exists({ _id: datos.obraId })) {
       const id = String(datos.obraId)
       sumas.push(sumar({ fecha, ruta: `obra:${id}` }, inc, { tipo: 'obra', refId: id }))
     }
@@ -433,7 +442,7 @@ statsRouter.get('/series', userExtractor, async (request, response, next) => {
 })
 
 // Ranking de obras por fotos ampliadas en el visor: todas, también las que no tienen ninguna
-// (para ver cuáles destacar). Las vistas por obra llegarán con su página propia (#42).
+// (para ver cuáles destacar). `vistas` son las de su página (#42).
 statsRouter.get('/obras', userExtractor, async (request, response, next) => {
   try {
     const periodo = leerPeriodo(request, response)
@@ -447,11 +456,14 @@ statsRouter.get('/obras', userExtractor, async (request, response, next) => {
       title: o.title,
       image: o.images?.[0] || null,
       serie: o.serieId?.name || null,
+      vistas: 0,
       imagenesAmpliadas: 0,
     }]))
     for (const doc of docs) {
       const obra = porObra.get(doc.refId)
-      if (obra) obra.imagenesAmpliadas += doc.eventos?.get('imagen_ampliada') || 0
+      if (!obra) continue
+      obra.vistas += doc.vistas || 0
+      obra.imagenesAmpliadas += doc.eventos?.get('imagen_ampliada') || 0
     }
     response.json({ ...periodo, obras: [...porObra.values()].sort((a, b) => b.imagenesAmpliadas - a.imagenesAmpliadas) })
   } catch (error) {
@@ -459,8 +471,8 @@ statsRouter.get('/obras', userExtractor, async (request, response, next) => {
   }
 })
 
-// Detalle de una obra: sus fotos ampliadas día a día y, como la obra se ve dentro de la página de su
-// serie (hasta que tenga la suya, #42), las visitas de la serie y de dónde llegan
+// Detalle de una obra: las visitas a su página (#42), sus fotos ampliadas día a día y las visitas
+// de su serie y de dónde llegan
 statsRouter.get('/obras/:id', userExtractor, async (request, response, next) => {
   try {
     const { id } = request.params
@@ -480,6 +492,7 @@ statsRouter.get('/obras/:id', userExtractor, async (request, response, next) => 
 
     const ampliadas = new Map(docsObra.map((doc) => [doc.fecha, doc.eventos?.get('imagen_ampliada') || 0]))
     const porDia = diasDelPeriodo(periodo).map((dia) => ({ fecha: dia, imagenesAmpliadas: ampliadas.get(dia) || 0 }))
+    const { vistas, tiempoMedio } = publico(docsObra.reduce(acumular, vacio()))
     const totalSerie = vacio()
     const porFuente = {}
     for (const doc of docsSerie) {
@@ -491,6 +504,8 @@ statsRouter.get('/obras/:id', userExtractor, async (request, response, next) => 
       ...periodo,
       primerDia,
       obra: { id: obra._id.toString(), title: obra.title, image: obra.images?.[0] || null },
+      vistas,
+      tiempoMedio,
       imagenesAmpliadas: porDia.reduce((suma, d) => suma + d.imagenesAmpliadas, 0),
       porDia,
       serie: serieId

@@ -25,6 +25,14 @@ export const getObrasBySerie = async (name) => {
   return res.json()
 }
 
+// Una obra por su dirección (o por su id), con su serie. Devuelve null si no existe (#42)
+export const getObraBySlug = async (slug) => {
+  const res = await fetch(`${API_URL}/api/obras/slug/${slug}`, { cache: 'no-store' })
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`Error ${res.status} al cargar la obra`)
+  return res.json()
+}
+
 // Las fotos ya están subidas a Cloudinary (uploadToCloudinary.js): aquí van sus URLs (#30)
 export const createObra = (datos) => {
   return axios
