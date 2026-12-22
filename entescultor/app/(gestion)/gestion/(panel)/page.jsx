@@ -1,5 +1,6 @@
-import React from 'react'
+import React, { Suspense } from 'react'
 import Dashboard from '@/components/dashboard'
+import { CargaContenido } from '@/components/estadisticas/skeletons'
 import ResumenContenido from '@/components/resumenContenido'
 import { exigirSesion } from '@/lib/sesionServidor'
 import { resumirContenido } from '@/lib/resumenContenido'
@@ -11,11 +12,7 @@ import { getAllCriticas } from '@/services/criticas'
 
 export const metadata = { title: 'Inicio · ENTESCULTOR' }
 
-// Pantalla de inicio del panel (#64). El contenido se resume en el servidor; las estadísticas
-// las pide el navegador, porque cambian con el selector de periodo.
-export default async function InicioPage () {
-  await exigirSesion()
-
+async function Contenido () {
   const [series, obras, articulos, eventos, criticas] = await Promise.all([
     getAllSeries(),
     getAllObras(),
@@ -24,9 +21,19 @@ export default async function InicioPage () {
     getAllCriticas()
   ])
 
+  return <ResumenContenido {...resumirContenido({ series, obras, articulos, eventos, criticas })} />
+}
+
+// Pantalla de inicio del panel (#64). El contenido se resume en el servidor y llega cuando está
+// listo, sin frenar al resto; las estadísticas las pide el navegador, porque cambian con el periodo.
+export default async function InicioPage () {
+  await exigirSesion()
+
   return (
     <Dashboard>
-      <ResumenContenido {...resumirContenido({ series, obras, articulos, eventos, criticas })} />
+      <Suspense fallback={<CargaContenido />}>
+        <Contenido />
+      </Suspense>
     </Dashboard>
   )
 }

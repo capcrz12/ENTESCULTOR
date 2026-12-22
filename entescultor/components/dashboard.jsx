@@ -9,7 +9,8 @@ import GraficaDias from './estadisticas/graficaDias'
 import ListaBarras from './estadisticas/listaBarras'
 import SelectorPeriodo from './estadisticas/selectorPeriodo'
 import Tarjeta from './estadisticas/tarjeta'
-import { Cargando, ErrorDatos } from './estadisticas/aviso'
+import { ErrorDatos } from './estadisticas/aviso'
+import { CargaEstadisticas } from './estadisticas/skeletons'
 import { useDatos } from './estadisticas/useDatos'
 import { getRankingObras, getRankingSeries, getResumen } from '@/services/estadisticas'
 import { fechaEnMadrid } from '@/lib/fechas'
@@ -54,7 +55,7 @@ export default function Dashboard ({ children }) {
 
       <div className={cargando && datos ? styles.atenuado : undefined} aria-busy={cargando}>
         {error ? <ErrorDatos error={error} reintentar={reintentar} />
-          : !datos ? <Cargando />
+          : !datos ? <CargaEstadisticas />
             : !datos.resumen.primerDia ? <SinDatos />
               : <Estadisticas {...datos} />}
       </div>

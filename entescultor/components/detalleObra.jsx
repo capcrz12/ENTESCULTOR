@@ -8,7 +8,8 @@ import GraficaDias from './estadisticas/graficaDias'
 import ListaBarras from './estadisticas/listaBarras'
 import SelectorPeriodo from './estadisticas/selectorPeriodo'
 import Tarjeta from './estadisticas/tarjeta'
-import { Cargando, ErrorDatos } from './estadisticas/aviso'
+import { ErrorDatos } from './estadisticas/aviso'
+import { CargaDetalleObra } from './estadisticas/skeletons'
 import { useDatos } from './estadisticas/useDatos'
 import { getEstadisticasObra } from '@/services/estadisticas'
 import { fechaEnMadrid } from '@/lib/fechas'
@@ -46,7 +47,7 @@ export default function DetalleObra ({ id }) {
         <SelectorPeriodo dias={dias} setDias={setDias} />
       </div>
       <div className={cargando && datos ? styles.atenuado : undefined} aria-busy={cargando}>
-        {error ? <ErrorDatos error={error} reintentar={reintentar} /> : !datos ? <Cargando /> : <Detalle {...datos} />}
+        {error ? <ErrorDatos error={error} reintentar={reintentar} /> : !datos ? <CargaDetalleObra /> : <Detalle {...datos} />}
       </div>
     </main>
   )

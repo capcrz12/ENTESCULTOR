@@ -178,6 +178,46 @@
   font-size: 0.875rem;
 }
 
+/* --- Skeleton: huecos con un brillo suave mientras llegan los datos ----------------------- */
+@keyframes brillo {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* Con .panel gana a las clases que ya traen fondo: las barras y las miniaturas también van en gris */
+.panel .hueco {
+  display: block;
+  max-width: 100%;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #e6ebf0 40%, #f3f6f9 50%, #e6ebf0 60%) #e6ebf0;
+  background-size: 250% 100%;
+  animation: brillo 1.6s ease-in-out infinite;
+}
+
+/* Un hueco con el alto de la línea de texto a la que sustituye */
+.renglon {
+  display: flex;
+  align-items: center;
+  height: 1lh;
+}
+
+.huecoTabla {
+  display: block;
+  padding: 13px 0;
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel .hueco {
+    animation: none;
+  }
+}
+
 /* --- Tarjetas de cifras ----------------------------------------------------------------- */
 .tarjetas {
   display: grid;
@@ -541,12 +581,14 @@
   flex-direction: column-reverse;
 }
 
-.contadores dt {
+.contadores dt,
+.contadores small {
   color: var(--tinta-suave);
   font-size: 0.875rem;
 }
 
-.contadores dd {
+.contadores dd,
+.contadores .numero {
   font-size: 1.4rem;
   font-weight: 650;
 }

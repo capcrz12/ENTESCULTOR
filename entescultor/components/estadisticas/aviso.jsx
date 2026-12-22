@@ -10,7 +10,3 @@ export function ErrorDatos ({ error, reintentar }) {
     </div>
   )
 }
-
-export function Cargando () {
-  return <div className={styles.bloque} role='status'>Cargando las estadísticas…</div>
-}
