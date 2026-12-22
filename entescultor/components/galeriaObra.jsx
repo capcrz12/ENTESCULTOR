@@ -4,6 +4,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, use
 import VisorImagenes from './visorImagenes'
 import ImagenCarga from './skeleton/imagenCarga'
 import { imagenCloudinary, miniaturaCloudinary } from '@/lib/cloudinary'
+import { registrarEvento } from '@/lib/estadisticas'
 import styles from '@/styles/obras.module.css'
 
 // Ancho que ocupa cada foto: casi toda la pantalla en móvil, una columna en dos columnas (#48)
@@ -83,7 +84,7 @@ const GaleriaObra = forwardRef(function GaleriaObra ({ obra, cargar }, ref) {
                 className={styles.abrir}
                 aria-label={`Ampliar foto ${i + 1} de ${total} de ${obra.title}`}
                 // detail es 0 cuando el clic viene del teclado (Intro o espacio)
-                onClick={(e) => { setSinAnillo(e.detail > 0 ? i : null); setVisor(i) }}
+                onClick={(e) => { setSinAnillo(e.detail > 0 ? i : null); setVisor(i); registrarEvento('imagen_ampliada', { obraId: obra.id }) }}
                 onBlur={() => { if (visor === null) setSinAnillo(null) }}
                 data-sin-anillo={sinAnillo === i ? '' : undefined}
               >

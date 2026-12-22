@@ -47,3 +47,5 @@ const limiteIntentos = ({ prefijo, maximo, ventanaMs, extraerClave = () => '', p
 }
 
 module.exports = limiteIntentos
+// También la usa la analítica para las huellas de visitante (#63)
+module.exports.ipCliente = ipCliente

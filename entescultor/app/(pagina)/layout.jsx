@@ -2,6 +2,7 @@ import React from 'react'
 import '@/styles/globals.css'
 import { Navigation } from '@/components/navigation'
 import { Pie } from '@/components/pie'
+import SeguimientoVisitas from '@/components/seguimientoVisitas'
 import Image from 'next/image'
 // Dibujo de fondo, servido desde el propio frontend (#48): Next conoce su tamaño y lo da en WebP
 import fondo from '@/public/fondos/fondo.jpg'
@@ -19,6 +20,7 @@ export default function RootLayout ({ children }) {
         <meta charSet='utf-8' />
       </head>
       <body>
+        <SeguimientoVisitas />
         <Navigation />
         <div className='contenido'>{children}</div>
         <Image className='imagen_fondo' src={fondo} alt='' sizes='78vmin' />
