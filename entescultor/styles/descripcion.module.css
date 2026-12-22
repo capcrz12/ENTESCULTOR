@@ -1,0 +1,252 @@
+/* Descripción de una obra (#82): el principio en la ficha y el texto entero en un panel */
+.descripcion {
+  max-width: 34rem;
+}
+
+/*
+ * En pantallas bajas (la mayoría de los móviles, con las barras del navegador a la vista) no
+ * cabe el principio del texto sin quitarle sitio a la foto: queda solo «Leer más», en la línea
+ * del título. La ficha (.datos, obras.module.css) es su referencia.
+ */
+.resumen {
+  display: none;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.leer {
+  position: absolute;
+  top: calc(var(--fs-lg) * 0.6 - 1.375rem);
+  right: var(--esp-4);
+  min-height: 2.75rem;
+  padding: 0;
+
+  border: 0;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--color-texto-suave);
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.leer:focus-visible,
+.cerrar:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 2px;
+}
+
+/* --- Panel de lectura --- */
+.panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: 80vh;
+  max-height: 80dvh;
+  margin: auto 0 0;
+  padding: 0;
+  overflow: hidden;
+
+  border: 0;
+  border-radius: var(--radio-md) var(--radio-md) 0 0;
+  background: var(--color-overlay);
+  color: var(--color-texto);
+  text-align: left;
+
+  translate: var(--fuera);
+  transition: translate 0.28s cubic-bezier(0.22, 1, 0.36, 1), display 0.28s allow-discrete, overlay 0.28s allow-discrete;
+
+  --fuera: 0 100%;
+}
+
+.panel[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  .panel[open] {
+    translate: var(--fuera);
+  }
+}
+
+.panel::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.contenido {
+  box-sizing: border-box;
+  max-height: inherit;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.cabecera {
+  position: relative;
+  padding: var(--esp-4) var(--esp-4) var(--esp-2);
+
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-3);
+
+  touch-action: none;
+}
+
+/* El tirador: el panel se puede arrastrar hacia abajo */
+.cabecera::before {
+  content: '';
+  position: absolute;
+  top: 0.625rem;
+  left: calc(50% - 1.25rem);
+  width: 2.5rem;
+  height: 4px;
+
+  border-radius: 2px;
+  background: var(--color-scroll);
+}
+
+.cabecera h2 {
+  margin: 0;
+
+  font-size: var(--fs-lg);
+  font-weight: 200;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.cabecera h2 span {
+  color: var(--color-texto-suave);
+  font-size: 0.75em;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.cerrar {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  padding: 0;
+
+  border: 0;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.lectura {
+  min-height: 0;
+  padding: 0 var(--esp-4) max(var(--esp-5), env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lectura:focus-visible {
+  outline: 1px solid var(--color-scroll);
+  outline-offset: -1px;
+}
+
+.lectura p {
+  max-width: 65ch;
+  margin: 0;
+
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* Móvil alto: caben dos líneas y la foto sigue por encima del 60 % del alto */
+@media (min-height: 780px) {
+  .resumen {
+    display: -webkit-box;
+  }
+
+  .resumen + .leer {
+    position: static;
+    margin-block: -0.5rem -0.75rem;
+  }
+}
+
+/* Dos columnas: el panel tapa solo la columna de la ficha */
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
+  .resumen + .leer {
+    position: static;
+  }
+
+  .panel {
+    width: max(40%, 20rem);
+    height: 100%;
+    max-height: none;
+    margin: 0 auto 0 0;
+
+    border-radius: 0;
+
+    --fuera: -100% 0;
+  }
+
+  .panel::backdrop {
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  .contenido {
+    height: 100%;
+  }
+
+  .cabecera {
+    padding-top: var(--esp-3);
+    padding-left: max(var(--esp-4), env(safe-area-inset-left));
+
+    touch-action: auto;
+  }
+
+  .cabecera::before {
+    display: none;
+  }
+
+  .lectura {
+    padding-left: max(var(--esp-4), env(safe-area-inset-left));
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 680px) {
+  .descripcion {
+    margin-top: var(--esp-3);
+  }
+
+  .resumen {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+
+    font-size: var(--fs-base);
+  }
+
+  .resumen + .leer {
+    margin-block: 0;
+
+    font-size: var(--fs-base);
+  }
+
+  .cabecera {
+    padding: var(--esp-5) var(--esp-5) var(--esp-3);
+  }
+
+  .lectura {
+    padding-inline: var(--esp-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transition: none;
+  }
+}

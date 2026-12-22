@@ -1,4 +1,5 @@
 import { ENTIDADES } from './entidades'
+import { leerPeriodo, textoPeriodo } from './periodo'
 
 // La ficha trabaja con textos, que es lo que hay en los campos. Aquí se pasa del elemento que
 // guarda el backend al formulario, y del formulario a los cambios que se mandan.
@@ -13,6 +14,8 @@ export const aFormulario = (entidad, elemento = {}) => {
   const { campos, fotos } = ENTIDADES[entidad]
   return {
     ...Object.fromEntries(campos.flatMap(clavesDe).map((clave) => [clave, texto(elemento[clave])])),
+    // El año de una obra son dos campos en el backend (#82)
+    ...(entidad === 'obras' && { anio: textoPeriodo(elemento) }),
     fotos: [].concat(elemento[fotos] || []).map((url) => ({ url })),
   }
 }
@@ -35,10 +38,13 @@ export const validar = (entidad, datos, cambiados, series = [], id) => {
   const errores = {}
   const { titulo } = ENTIDADES[entidad]
   if (titulo && !datos[titulo].trim()) errores[titulo] = 'Rellena este campo para poder guardar.'
-  for (const { campo, tipo } of cambiados) {
+  for (const { campo, tipo, maximo } of cambiados) {
     if (tipo === 'medidas' && MEDIDAS.some((m) => datos[m].trim() && !(aNumero(datos[m]) > 0))) {
       errores.medidas = 'Las medidas tienen que ser números mayores que cero.'
     }
+    const sobran = maximo && datos[campo].trim().length - maximo
+    if (sobran > 0) errores[campo] = `El máximo son ${maximo} caracteres: ${sobran === 1 ? 'sobra 1' : `sobran ${sobran}`}.`
+    if (tipo === 'anio' && leerPeriodo(datos[campo]).error) errores[campo] = leerPeriodo(datos[campo]).error
     if (tipo === 'url' && datos[campo].trim() && !/^https?:\/\/\S+$/.test(datos[campo].trim())) {
       errores[campo] = 'El enlace tiene que empezar por https://'
     }
@@ -60,7 +66,8 @@ export const aPeticion = (entidad, datos, cambiados) => {
       cuerpo[fotos] = fotos === 'image' ? urls[0] || '' : urls
     } else if (tipo === 'medidas') {
       for (const medida of MEDIDAS) cuerpo[medida] = datos[medida].trim() ? aNumero(datos[medida]) : null
-    } else if (tipo === 'serie') cuerpo[campo] = datos[campo] || null
+    } else if (tipo === 'anio') Object.assign(cuerpo, leerPeriodo(datos[campo]))
+    else if (tipo === 'serie') cuerpo[campo] = datos[campo] || null
     else cuerpo[campo] = datos[campo].trim()
   }
   return cuerpo

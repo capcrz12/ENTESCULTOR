@@ -62,4 +62,5 @@ Variables de entorno, en `.env` y nunca en el repo:
 - Para editar una entidad usa su `PUT /:id` unificado (#33): acepta un objeto parcial, solo cambia los campos de su lista blanca y valida con el esquema del modelo (`runValidators`). En el frontend, `updateObra(id, cambios)`, `updateSerie`, etc. Las fotos van en el mismo `PUT`: `images` con la lista completa en su orden (la primera es la portada) o `image`; las que falten se borran de Cloudinary. No añadas endpoints `PUT /campo/:id` ni de imágenes: los antiguos ya no los usa nadie y están pendientes de quitar.
 - `DELETE /api/series/:id` con obras pide `?moverA=<id>` o `?obras=eliminar` (409 si no). Una serie sin portada no sale en la web.
 - Las funciones de `services/` deben devolver la promesa (`return axios…`) y el panel no debe mostrar éxito si la petición falla (#24).
+- El año de una obra (#82) son dos números, `anioInicio` y `anioFin` (solo si duró más de un año). En la ficha del panel y en la web es un texto («1997–1998»): conviértelo con `lib/periodo.js`.
 - No subas dependencias de versión mayor sin un issue que lo pida (#29).

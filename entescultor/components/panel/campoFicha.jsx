@@ -8,7 +8,7 @@ const FECHA_EXACTA = /^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/
 
 // Un campo de la ficha con su etiqueta, su ayuda y, si no es válido, el error justo debajo.
 // - inicial: el valor guardado. Si no es una fecha completa («1993»), se edita como texto.
-export default function CampoFicha ({ campo, etiqueta, tipo, ayuda, grande, datos, inicial, error, series, cambiar }) {
+export default function CampoFicha ({ campo, etiqueta, tipo, ayuda, maximo, grande, datos, inicial, error, series, cambiar }) {
   const id = `campo-${campo}`
   const descrito = [error && `${id}-error`, ayuda && `${id}-ayuda`].filter(Boolean).join(' ') || undefined
   const comunes = { id, value: datos[campo], 'aria-invalid': error ? true : undefined, 'aria-describedby': descrito }
@@ -16,7 +16,12 @@ export default function CampoFicha ({ campo, etiqueta, tipo, ayuda, grande, dato
   const pie = (
     <>
       {error && <p id={`${id}-error`} className={styles.errorCampo}>{error}</p>}
-      {ayuda && <small id={`${id}-ayuda`}>{ayuda}</small>}
+      {ayuda && (
+        <small id={`${id}-ayuda`}>
+          {ayuda}
+          {maximo && <span className={styles.cuenta}>{datos[campo].trim().length} de {maximo}</span>}
+        </small>
+      )}
     </>
   )
 

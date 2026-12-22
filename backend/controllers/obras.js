@@ -158,10 +158,18 @@ obrasRouter.put(
   }
 )
 
+// Los dos años de ejecución tienen que ir en orden (#82). Se comprueba aquí y no en el esquema
+// porque al editar puede llegar solo uno de los dos
+const errorPeriodo = ({ anioInicio, anioFin }) => {
+  if (anioFin == null || anioFin === '') return null
+  if (anioInicio == null || anioInicio === '') return 'Falta el año en que se empezó la obra'
+  return Number(anioFin) < Number(anioInicio) ? 'El año de fin no puede ser anterior al de inicio' : null
+}
+
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
 // - serieId: null deja la obra sin serie (no se ve en la web).
 // - images: la lista completa en su orden, con la portada primero. Las que falten se borran.
-const CAMPOS_OBRA = ['title', 'material', 'largo', 'ancho', 'alto', 'serieId', 'images']
+const CAMPOS_OBRA = ['title', 'material', 'largo', 'ancho', 'alto', 'descripcion', 'anioInicio', 'anioFin', 'serieId', 'images']
 
 const actualizarObra = async (request, response, next) => {
   const { id } = request.params
@@ -171,6 +179,10 @@ const actualizarObra = async (request, response, next) => {
   try {
     const actual = await Obra.findById(id)
     if (!actual) return noEncontrado(response)
+
+    const errorAnios = ('anioInicio' in cambios || 'anioFin' in cambios) &&
+      errorPeriodo({ anioInicio: actual.anioInicio, anioFin: actual.anioFin, ...cambios })
+    if (errorAnios) return response.status(400).json({ error: errorAnios })
 
     if ('serieId' in cambios) {
       cambios.serieId = cambios.serieId || null
@@ -279,11 +291,14 @@ obrasRouter.delete('/:id', userExtractor, async (request, response, next) => {
 
 obrasRouter.post('/', userExtractor, async (req, res, next) => {
   try {
-    const { title, material, largo, ancho, alto, images, serieId } = req.body
+    const { title, material, largo, ancho, alto, descripcion, anioInicio, anioFin, images, serieId } = req.body
 
     if (!Array.isArray(images) || !images.every(esImagenPropia)) {
       return res.status(400).json({ error: 'Imágenes no válidas' })
     }
+
+    const errorAnios = errorPeriodo({ anioInicio, anioFin })
+    if (errorAnios) return res.status(400).json({ error: errorAnios })
 
     // La serie es opcional: sin ella, la obra no se ve en la web hasta que se le asigne una
     if (serieId && !(await Serie.exists({ _id: serieId }))) {
@@ -297,6 +312,9 @@ obrasRouter.post('/', userExtractor, async (req, res, next) => {
       largo,
       ancho,
       alto,
+      descripcion,
+      anioInicio,
+      anioFin,
       serieId: serieId || null,
     })
 

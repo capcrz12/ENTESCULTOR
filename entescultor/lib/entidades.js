@@ -3,7 +3,8 @@
 //
 // - titulo: el campo que da nombre al elemento.
 // - fotos: el campo de las fotos; `images` es una lista y `image` una sola.
-// - campos: los de la ficha, en orden. Tipos: titulo, texto, largo, url, fecha, serie y medidas.
+// - campos: los de la ficha, en orden. Tipos: titulo, texto, largo, url, fecha, anio, serie y medidas.
+//   Con `maximo`, un texto largo enseña cuántos caracteres lleva.
 export const ENTIDADES = {
   obras: {
     nombre: 'Obras', una: 'obra', la: 'la', nueva: 'Nueva obra', anadida: 'Obra añadida',
@@ -13,6 +14,8 @@ export const ENTIDADES = {
       { campo: 'serieId', etiqueta: 'Serie', tipo: 'serie', ayuda: 'Sin serie, la obra no se ve en la web.' },
       { campo: 'medidas', etiqueta: 'Medidas en centímetros', tipo: 'medidas' },
       { campo: 'material', etiqueta: 'Material', tipo: 'texto' },
+      { campo: 'anio', etiqueta: 'Año', tipo: 'anio', ayuda: 'Opcional. Por ejemplo, 1998 o 1997–1998.' },
+      { campo: 'descripcion', etiqueta: 'Descripción', tipo: 'largo', maximo: 3000, ayuda: 'Opcional. Qué representa o de dónde nace la idea.' },
     ],
   },
   series: {

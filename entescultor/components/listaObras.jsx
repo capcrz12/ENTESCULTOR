@@ -1,8 +1,10 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import DescripcionObra from './descripcionObra'
 import GaleriaObra from './galeriaObra'
 import { visorAbierto } from './visorImagenes'
+import { textoPeriodo } from '@/lib/periodo'
 import styles from '@/styles/obras.module.css'
 
 const dosCifras = (n) => String(n).padStart(2, '0')
@@ -94,6 +96,7 @@ export default function ListaObras ({ serie, obras = [] }) {
           <ol className={styles.lista}>
             {obras.map((obra, i) => {
               const medidas = dimensiones(obra)
+              const periodo = textoPeriodo(obra)
               return (
                 <li
                   key={obra.id ?? obra.title}
@@ -107,7 +110,7 @@ export default function ListaObras ({ serie, obras = [] }) {
                     cargar={i <= activa + 1}
                   />
                   <div className={styles.datos}>
-                    <h2 className={styles.titulo}>{obra.title}</h2>
+                    <h2 className={styles.titulo}>{obra.title}{periodo && <span className={styles.periodo}>, {periodo}</span>}</h2>
                     <dl className={styles.ficha}>
                       {obra.material && (
                         <div>
@@ -122,6 +125,7 @@ export default function ListaObras ({ serie, obras = [] }) {
                         </div>
                       )}
                     </dl>
+                    {obra.descripcion && <DescripcionObra titulo={obra.title} periodo={periodo} texto={obra.descripcion} />}
                   </div>
                 </li>
               )
