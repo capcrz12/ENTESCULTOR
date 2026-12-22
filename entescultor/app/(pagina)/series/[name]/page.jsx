@@ -5,7 +5,7 @@ import { getObrasBySerie } from '@/services/obras'
 import { getProporciones } from '@/services/proporciones'
 
 export default async function Obras ({ params }) {
-  const { name } = params
+  const { name } = await params
   const obras = await getObrasBySerie(name)
   if (!obras) notFound()
 

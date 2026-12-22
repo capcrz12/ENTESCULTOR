@@ -22,9 +22,9 @@ const sesionValida = async (token) => {
 }
 
 export default async function GestionPage () {
-  // middleware.js ya redirige si no hay cookie; aquí se comprueba que sea válida
+  // proxy.js ya redirige si no hay cookie; aquí se comprueba que sea válida
   // antes de cargar ningún dato (#32)
-  const token = cookies().get('sesion')?.value
+  const token = (await cookies()).get('sesion')?.value
   if (!token || !(await sesionValida(token))) {
     redirect(token ? '/gestion/login?caducada=1' : '/gestion/login')
   }

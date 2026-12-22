@@ -7,9 +7,7 @@ import Image from 'next/image'
 import fondo from '@/public/fondos/fondo.jpg'
 
 // viewport-fit=cover hace que env(safe-area-inset-*) funcione con el notch y la barra de gestos
-export const metadata = {
-  viewport: { width: 'device-width', initialScale: 1, viewportFit: 'cover' }
-}
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' }
 
 export default function RootLayout ({ children }) {
   return (
