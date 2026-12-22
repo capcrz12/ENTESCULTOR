@@ -1,7 +1,7 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 
-export default function LoginForm ({ handleLogin, handleEmail, nombreUsuario, setNombreUsuario, password, setPassword, email, setEmail, error, mensaje }) {
+export default function LoginForm ({ handleLogin, handleEmail, nombreUsuario, setNombreUsuario, password, setPassword, email, setEmail, error, mensaje, enviando = false }) {
   const [showRecovery, setShowRecovery] = useState(false)
 
   return (
@@ -42,6 +42,7 @@ export default function LoginForm ({ handleLogin, handleEmail, nombreUsuario, se
               type='email'
               name='email'
               value={email}
+              required
               className={styles.input}
               onChange={(event) => setEmail(event.target.value)} // Para poner en el estado el correo electrónico
             />
@@ -52,7 +53,7 @@ export default function LoginForm ({ handleLogin, handleEmail, nombreUsuario, se
           <div className={styles.mensaje}>
             {mensaje || ''}
           </div>
-          <button type='submit'>Enviar correo de recuperación</button>
+          <button type='submit' disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar correo de recuperación'}</button>
           <button type='button' onClick={() => setShowRecovery(false)}>Volver</button>
         </form>
       )}

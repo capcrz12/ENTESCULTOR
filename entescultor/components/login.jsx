@@ -13,6 +13,7 @@ export default function Login ({ caducada = false }) {
   const [email, setEmail] = useState('')
   const [error, setError] = useState(caducada ? 'Tu sesión ha caducado. Vuelve a iniciar sesión' : '')
   const [mensaje, setMensaje] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
   const handleLogin = async (event) => {
     // Previene por defecto para no hacer un post al action del formulario (no tenemos action),
@@ -41,25 +42,21 @@ export default function Login ({ caducada = false }) {
     event.preventDefault()
 
     setError('')
+    setMensaje('')
+    setEnviando(true)
 
+    // El backend responde lo mismo esté o no registrado el email (#108): el aviso también es el mismo
     try {
-      const verifyEmail = await emailRecovery({
-        email
-      })
-
-      if (verifyEmail != '') {
-        setMensaje('Correo enviado con éxito')
-        setTimeout(() => {
-          setMensaje('')
-        }, 4000)
-      }
-
-    }
-    catch (error) {
+      await emailRecovery({ email })
+      setMensaje('Si el correo está registrado, recibirás un enlace en unos minutos. Revisa también la carpeta de spam')
+    } catch (error) {
       console.error(error)
-      setError(error.response && error.response.status === 429
-        ? error.response.data.error
-        : 'Este correo electrónico no está registrado o ha ocurrido un error')
+      const { status, data } = error.response || {}
+      setError((status === 429 || status === 400) && data?.error
+        ? data.error
+        : 'No se ha podido enviar la petición. Inténtalo de nuevo')
+    } finally {
+      setEnviando(false)
     }
   }
 
@@ -79,6 +76,7 @@ export default function Login ({ caducada = false }) {
           setEmail={setEmail}
           error={error}
           mensaje={mensaje}
+          enviando={enviando}
         />
       </div>
     </div>

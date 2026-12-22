@@ -9,7 +9,7 @@ const limiteIntentos = require('../middlewares/limiteIntentos')
 const { DURACION_SEGUNDOS, ponerCookieSesion, borrarCookieSesion } = require('../sesion')
 
 // Máximo de intentos seguidos (#32): 5 logins fallidos cada 15 minutos por IP y usuario,
-// y 5 correos de recuperación por hora por IP y correo
+// y 5 correos de recuperación por hora por IP y correo, con un máximo de 20 por IP (#108)
 const limiteLogin = limiteIntentos({
   prefijo: 'login',
   maximo: 5,
@@ -42,6 +42,20 @@ const limiteEmail = limiteIntentos({
   ventanaMs: 60 * 60 * 1000,
   extraerClave: (request) => request.body?.email,
 })
+// Sin este, cambiando de email se podría probar una lista entera desde la misma IP (#108)
+const limiteEmailPorIp = limiteIntentos({
+  prefijo: 'email-ip',
+  maximo: 20,
+  ventanaMs: 60 * 60 * 1000,
+  propiedad: 'limiteIp',
+})
+
+// La recuperación responde lo mismo y tarda lo mismo esté o no registrado el email, para que no
+// sirva para averiguar qué emails tienen cuenta en el panel (#108). Con un email registrado se
+// espera al envío del correo: el mínimo debe superar lo que tarda Gmail, o el tiempo lo delataría.
+const RESPUESTA_RECUPERACION = 'Si el correo está registrado, recibirás un enlace para restablecer la contraseña'
+const TIEMPO_MINIMO_RECUPERACION_MS = 3000
+const esperarHasta = (momento) => new Promise((resolve) => setTimeout(resolve, Math.max(0, momento - Date.now())))
 
 //Configuración de nodemailer
 const transporter = nodemailer.createTransport({
@@ -122,49 +136,45 @@ loginRouter.post('/logout', (request, response) => {
   response.status(204).end()
 })
 
-loginRouter.post('/email', limiteEmail, async (request, response, next) => {
+// Si el envío falla solo se registra: responder otra cosa delataría que el email está registrado.
+// Ni el correo ni su contenido van al log: el enlace lleva el token (#99)
+const enviarCorreoRecuperacion = async (usuario, email) => {
+  // tipo 'reset': solo sirve para cambiar la contraseña, no como sesión (#99)
+  const token = jwt.sign(
+    { id: usuario._id, tipo: 'reset', huella: huellaPassword(usuario) },
+    process.env.SECRET,
+    { expiresIn: '1h' }
+  )
+
+  try {
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: 'Recuperación de contraseña gestion entescultor',
+      text: `Haz clic en el siguiente enlace para recuperar tu contraseña: ${process.env.FRONTEND_URL}reset?token=${token}`
+    })
+    console.log('Correo de recuperación enviado')
+  } catch (error) {
+    console.error('Error enviando el correo de recuperación:', error.code || error.name, error.responseCode || '')
+  }
+}
+
+loginRouter.post('/email', limiteEmailPorIp, limiteEmail, async (request, response, next) => {
+  const inicio = Date.now()
   try {
     const { email } = request.body
     // Sin email, findOne({ email: undefined }) encontraría a un usuario sin email (#97)
     if (typeof email !== 'string' || !email.trim()) {
       return response.status(400).json({ error: 'Indica el correo electrónico' })
     }
-    await request.limite.contar()
+    await Promise.all([request.limite.contar(), request.limiteIp.contar()])
 
     const usuario = await Usuario.findOne({ email })
+    if (usuario) await enviarCorreoRecuperacion(usuario, email)
 
-    if (!usuario) {
-      return response.status(401).json({
-        error: 'Este correo electrónico no está registrado'
-      })
-    }
-
-    // tipo 'reset': solo sirve para cambiar la contraseña, no como sesión (#99)
-    const token = jwt.sign(
-      { id: usuario._id, tipo: 'reset', huella: huellaPassword(usuario) },
-      process.env.SECRET,
-      { expiresIn: '1h' }
-    )
-
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: 'Recuperación de contraseña gestion entescultor',
-      text: `Haz clic en el siguiente enlace para recuperar tu contraseña: ${process.env.FRONTEND_URL}reset?token=${token}`
-    }
-
-    // Sin registrar el correo ni su contenido: el enlace lleva el token (#99)
-    try {
-      await transporter.sendMail(mailOptions)
-      console.log('Correo de recuperación enviado')
-      response.status(200).send('Correo de recuperación enviado')
-    } catch (error) {
-      console.error('Error enviando el correo de recuperación:', error)
-      response.status(500).send('Error enviando el correo de recuperación')
-    }
-
+    await esperarHasta(inicio + TIEMPO_MINIMO_RECUPERACION_MS)
+    response.status(200).json({ mensaje: RESPUESTA_RECUPERACION })
   } catch (err) {
-    console.error('Error en la ruta de recuperación de contraseña:', err)
     next(err)
   }
 })
