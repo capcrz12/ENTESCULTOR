@@ -7,12 +7,6 @@
   overflow-x: hidden;
 }
 
-/* Los elementos del panel se colocan en absoluto: toman como referencia lo que hay bajo el menú */
-.contenido {
-  position: relative;
-  height: 100vh;
-}
-
 .pagina {
   width: 100%;
   height: 100%;
@@ -50,135 +44,191 @@
   color: red;
 }
 
-.exito {
-  color: rgb(45, 98, 49);
-  position: absolute;
-  font-size: larger;
-  text-transform: uppercase;
-  top: 40vh;
-  right: 30vw;
-}
-
-.mensajeError {
-  color: rgb(170, 34, 34);
-  position: absolute;
-  font-size: larger;
-  top: 40vh;
-  right: 30vw;
-  max-width: 40vw;
-}
-
-.opciones {
-  width: 50vw;
-  height: 100vh;
-
-  position: absolute;
-  top: 8%;
-  left: 0;
-
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-
-  align-items: center;
-}
-
-.opciones > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-}
-
+/* --- Formularios del panel (#34). Las variables de color vienen de panel.module.css -------- */
 .formulario {
-  width: 30vw;
-  height: 50vh;
   display: flex;
   flex-direction: column;
-  padding: 5%;
   gap: 20px;
-  overflow-y: auto;
-  overflow-x: auto;
-
-  font-size: 100%;
-
-  position: absolute;
-  top: 10%;
-  right: 5%;
-
-  background: rgb(170, 170, 170);
-  border-radius: 28px;
-  box-shadow: 0px 4px 30px 0px rgba(0, 0, 0, 0.2);
-
-  align-items: center;
+  max-width: 880px;
+  padding: 20px 16px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--superficie);
 }
 
-.formulario > form {
+.formulario h2 {
+  font-size: 1.15rem;
+}
+
+.formulario h3 {
+  font-size: 1rem;
+}
+
+.formulario p {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+/* Los de modificar llevan otros dentro, uno por campo */
+.formulario form,
+.formulario > div:has(form) {
   display: flex;
   flex-direction: column;
-
-  width: 100%;
-
-  align-items: center;
-  font-size: larger;
-}
-
-.formulario > div > p {
-  font-size: 15px;
-}
-
-.title {
-  margin-left: 300px;
-}
-
-.listaSeries {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-items: flex-start;
   align-items: flex-start;
+  gap: 12px;
 }
 
-.selector {
-  display: flex;
-  flex-direction: row;
-  gap: 30px;
-  padding-right: 2rem;
+.formulario > div > form,
+.formulario > .mini {
+  box-sizing: border-box;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
 }
 
-.serie {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.formulario form > div,
+.formulario form > label {
+  width: 100%;
+}
+
+.formulario input:not([type='radio'], [type='file']),
+.formulario select,
+.formulario textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid #aab4be;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.formulario textarea {
+  max-width: none;
+  max-height: 60vh;
+  resize: vertical;
+}
+
+.formulario input[type='file'] {
+  display: block;
+  max-width: 100%;
+  margin-top: 6px;
+  font: inherit;
+}
+
+.formulario button {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--enlace);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
+.formulario button.error {
+  background: #b3261e;
+  color: #fff;
+}
+
+.formulario input:focus-visible,
+.formulario select:focus-visible,
+.formulario textarea:focus-visible {
+  outline: 2px solid var(--datos);
+  outline-offset: 1px;
+}
+
+/* Elegir una obra, una serie o una foto */
+.selector {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 16px;
+  max-height: 60vh;
+  margin-top: 12px;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.selector > label {
+  position: relative;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.selector input[type='radio'] {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.selector > label:has(input:checked) .image {
+  outline: 3px solid var(--datos);
+}
+
 .image {
-  max-height: 20vh;
+  display: block;
+  max-width: 100%;
+  max-height: 40vh;
+  border-radius: 8px;
 }
 
-.texto {
-  font-size: 20px;
+.selector .image {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--linea);
+  object-fit: cover;
 }
 
-.mini {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 80px;
+.formulario .texto {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
 }
 
-/* En pantallas pequeñas, encima de los botones y no tapándolos */
-@media (min-width: 1024px) {
-  .obrasSinSerie {
-    position: absolute;
-    top: 20vh;
-    left: 35vw;
-    width: 20vw;
+/* --- Aviso tras guardar ------------------------------------------------------------------- */
+.aviso {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 20;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 20px;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: #1d5c2b;
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.avisoError {
+  background: #b3261e;
+}
+
+.aviso:empty {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .formulario {
+    padding: 24px;
   }
 }
 
+/* --- Login --------------------------------------------------------------------------------- */
 .fotgot {
   color: red;
   cursor: pointer;
@@ -198,22 +248,4 @@
   padding: 10px;
   border-radius: 10px;
   border: 1px solid black;
-}
-
-.botones {
-  display: flex;
-  width: 15vw;
-  height: 5vh;
-  flex-direction: row;
-  gap: 20px;
-
-  position: absolute;
-  top: 5%;
-  right: 10%;
-}
-
-.cerrar {
-  cursor: pointer;
-  width: 6vw;
-  height: 3vh;
 }

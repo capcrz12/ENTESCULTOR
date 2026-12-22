@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react'
 import { putTitleSerie, putImageSerie } from '@/services/series'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function ModificarSerieForm ({ handleModificarSerie, setExito, series }) {
+export default function ModificarSerieForm ({ setExito, series }) {
   const [idSerie, setIdSerie] = useState('')
   const [nombreSerie, setNombreSerie] = useState('')
   const [obraUrl, setObraUrl] = useState('')
@@ -67,8 +67,7 @@ export default function ModificarSerieForm ({ handleModificarSerie, setExito, se
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleModificarSerie}>Cerrar</button>
-      <h1>MODIFICAR SERIE</h1>
+      <h2>Modificar serie</h2>
       <form>
         <div>
           <label className={styles.title}>Seleccione la serie a modificar:</label>
@@ -77,7 +76,7 @@ export default function ModificarSerieForm ({ handleModificarSerie, setExito, se
               <label className={styles.serie} key={serie.id}>
                 <article>
                   <div className={styles.serie} >
-                    <img alt='No disponible' src={`${serie.image}`} className={styles.image} />
+                    <img alt='No disponible' src={serie.image || undefined} className={styles.image} />
                     <h2 className={styles.texto}>{serie.name}</h2>
                   </div>
                 </article>
@@ -118,7 +117,7 @@ export default function ModificarSerieForm ({ handleModificarSerie, setExito, se
                     <label className={styles.serie} key={image}>
                       <article>
                         <div className={styles.obra} >
-                          <img alt='No disponible' src={`${image}`} className={styles.image} />
+                          <img alt='No disponible' src={image || undefined} className={styles.image} />
                         </div>
                       </article>
                       <input

@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react'
 import { deleteSerie } from '@/services/series'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function EliminarSerieForm ({ handleEliminarSerie, setExito, series }) {
+export default function EliminarSerieForm ({ alTerminar, setExito, series }) {
   const [idSerie, setIdSerie] = useState('')
   const [nombreSerie, setNombreSerie] = useState('')
 
@@ -30,7 +30,7 @@ export default function EliminarSerieForm ({ handleEliminarSerie, setExito, seri
       setTimeout(() => {
         setExito('')
       }, 4000)  
-      handleEliminarSerie()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -42,8 +42,7 @@ export default function EliminarSerieForm ({ handleEliminarSerie, setExito, seri
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleEliminarSerie}>Cerrar</button>
-      <h1>ELIMINAR SERIE</h1>
+      <h2>Eliminar serie</h2>
       <form>
         <div className={styles.listaSeries}>
           <label className={styles.title}>Seleccione la serie a eliminar:</label>
@@ -52,7 +51,7 @@ export default function EliminarSerieForm ({ handleEliminarSerie, setExito, seri
               <label className={styles.serie} key={serie.id}>
                 <article>
                   <div className={styles.serie} >
-                    <img alt='No disponible' src={`${serie.image}`} className={styles.image} />
+                    <img alt='No disponible' src={serie.image || undefined} className={styles.image} />
                     <h2 className={styles.texto}>{serie.name}</h2>
                   </div>
                 </article>
@@ -77,7 +76,7 @@ export default function EliminarSerieForm ({ handleEliminarSerie, setExito, seri
               <label>{nombreSerie}</label>
             </div>
             <div>
-              <label><img alt='No disponible' src={`${series.find((series) => series.id === idSerie).image}`} className={styles.image} /></label>
+              <label><img alt='No disponible' src={series.find((series) => series.id === idSerie)?.image} className={styles.image} /></label>
             </div>
             <button type='submit' className={styles.error}>ELIMINAR DEFINITIVAMENTE</button>
           </form>

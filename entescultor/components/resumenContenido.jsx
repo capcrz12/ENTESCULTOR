@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import styles from '@/styles/panel.module.css'
 import Bloque from './estadisticas/bloque'
+import { rutaEntidad } from '@/lib/entidades'
 import { fechaCompleta } from '@/lib/fechas'
 
 const MAX_TITULOS = 3
@@ -24,7 +25,9 @@ export default function ResumenContenido ({ contadores, avisos, proximoEvento, a
       <div className={styles.rejillaBloques}>
         <Bloque titulo='En la web'>
           <dl className={styles.contadores}>
-            {contadores.map(({ nombre, total }) => <div key={nombre}><dt>{nombre}</dt><dd>{total}</dd></div>)}
+            {contadores.map(({ nombre, total, href }) => (
+              <div key={nombre}><dt><Link href={href}>{nombre}</Link></dt><dd>{total}</dd></div>
+            ))}
           </dl>
         </Bloque>
 
@@ -37,7 +40,7 @@ export default function ResumenContenido ({ contadores, avisos, proximoEvento, a
                   <div>
                     <strong>{aviso.texto}</strong>
                     <small>{enumerar(aviso.titulos)}</small>
-                    <Link href={`/gestion/contenido?accion=${aviso.accion}`}>{aviso.enlace} →</Link>
+                    <Link href={aviso.href}>{aviso.enlace} →</Link>
                   </div>
                 </li>
               ))}
@@ -52,7 +55,7 @@ export default function ResumenContenido ({ contadores, avisos, proximoEvento, a
               <p>{cuantoFalta(proximoEvento.dias)} · {fechaCompleta(proximoEvento.fecha)}</p>
             </>
           ) : (
-            <p>No hay eventos próximos. <Link href='/gestion/contenido?accion=crear-evento'>Añadir uno →</Link></p>
+            <p>No hay eventos próximos. <Link href={rutaEntidad('eventos', 'crear')}>Añadir uno →</Link></p>
           )}
         </Bloque>
 

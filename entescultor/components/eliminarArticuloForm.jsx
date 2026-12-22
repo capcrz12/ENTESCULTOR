@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react'
 import { deleteArticulo } from '@/services/articulos'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function EliminarArticuloForm ({ handleEliminarArticulo, setExito, articulos }) {
+export default function EliminarArticuloForm ({ alTerminar, setExito, articulos }) {
   const [idArticulo, setIdArticulo] = useState('')
   const [title, setTitle] = useState('')
   const [fecha, setFecha] = useState('')
@@ -36,7 +36,7 @@ export default function EliminarArticuloForm ({ handleEliminarArticulo, setExito
       setTimeout(() => {
         setExito('')
       }, 4000)  
-      handleEliminarArticulo()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -48,8 +48,7 @@ export default function EliminarArticuloForm ({ handleEliminarArticulo, setExito
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleEliminarArticulo}>Cerrar</button>
-      <h1>ELIMINAR ARTÍCULO</h1>
+      <h2>Eliminar artículo</h2>
       <form>
         <div>
           <label>Seleccione el artículo a eliminar:</label>

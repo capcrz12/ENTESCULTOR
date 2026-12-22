@@ -6,17 +6,18 @@ import { putTitleEvento, putFechaEvento, putNotaEvento, putEnlaceEvento, putUrlE
 import { mensajeError } from '@/services/mensajeError'
 
 
-export default function ModificarEventoForm ({ handleModificarEventos, setExito, eventos }) {
+export default function ModificarEventoForm ({ setExito, eventos }) {
   const [idEvento, setIdEvento] = useState('')
   const [title, setTitle] = useState('')
   const [fecha, setFecha] = useState('')
   const [nota, setNota] = useState('')
   const [enlace, setEnlace] = useState('')
   const [url, setUrl] = useState('')
-  const [imageOriginal, setImageOriginal] = useState([])
   const [nombreImage, setNombreImage] = useState('')
   const [nuevaImage, setNuevaImage] = useState([])
 
+  // De los datos y no de una copia: así se ven al momento las fotos añadidas o quitadas
+  const imageOriginal = eventos.find((x) => x.id === idEvento)?.images || []
 
   useEffect (() => {
     const aux = eventos.find((eventos) => eventos.id === idEvento)
@@ -27,7 +28,6 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
       setNota(aux.nota)
       setEnlace(aux.enlace)
       setUrl(aux.url)
-      setImageOriginal(aux.images)
     }
   }, [idEvento])
 
@@ -201,8 +201,7 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleModificarEventos}>Cerrar</button>
-      <h1>MODIFICAR EVENTO</h1>
+      <h2>Modificar evento</h2>
       <form>
         <div>
           <label>Seleccione el evento a modificar:</label>
@@ -316,7 +315,7 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
                 { imageOriginal.map(image => (
                   <label className={styles.serie} key={image}>
                     <article>
-                      <img alt='No disponible' src={`${image}`} className={styles.image} />
+                      <img alt='No disponible' src={image || undefined} className={styles.image} />
                     </article>
                     <input
                       type='radio'
@@ -329,7 +328,7 @@ export default function ModificarEventoForm ({ handleModificarEventos, setExito,
                 ))}
               </label>
             </form>
-            { nombreImage !== '' ?
+            { imageOriginal.includes(nombreImage) ?
               <form className={styles.mini} onSubmit={handleSubmitDeleteImage} encType="multipart/form-data">
                 <label className={styles.error}>Para eliminar la imagen seleccionada, pulse eliminar:</label>
                 <button type='submit' className={styles.error}>ELIMINAR</button>  

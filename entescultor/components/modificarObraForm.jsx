@@ -5,19 +5,20 @@ import React, { useEffect, useState } from 'react'
 import { putTitleObra, putAltoObra, putAnchoObra, putLargoObra, putMaterialObra, putSerieObra, deleteImageObra, uploadImageObra } from '@/services/obras'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function ModificarObraForm ({ handleModificarObra, setExito, obras, series }) {
+export default function ModificarObraForm ({ setExito, obras, series }) {
   const [idObra, setIdObra] = useState('')
   const [idSerie, setIdSerie] = useState('')
-  const [obrasFiltro, setObrasFiltro] = useState([])
+  const obrasFiltro = obras.filter((obra) => idSerie && obra.serieId?.id === idSerie)
   const [nombreObra, setNombreObra] = useState('')
   const [alto, setAlto] = useState(0)
   const [ancho, setAncho] = useState(0)
   const [largo, setLargo] = useState(0)
   const [material, setMaterial] = useState('')
   const [serieId, setSerieId] = useState('')
-  const [imageOriginal, setImageOriginal] = useState([])
   const [nombreImage, setNombreImage] = useState('')
   const [nuevaImage, setNuevaImage] = useState([])
+  // De los datos y no de una copia: así se ven al momento las fotos añadidas o quitadas
+  const imageOriginal = obras.find((x) => x.id === idObra)?.images || []
 
   useEffect(() => {
     const obra = obras.find(obras => obras.id === idObra)
@@ -28,7 +29,6 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
       setAncho(obra.ancho)
       setLargo(obra.largo)
       setMaterial(obra.material)
-      setImageOriginal(obra.images)
     }
   }, [idObra])
 
@@ -226,8 +226,7 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleModificarObra}>Cerrar</button>
-      <h1>MODIFICAR OBRA</h1>
+      <h2>Modificar obra</h2>
       <form>
         <div>
           <label>Filtrar por series: (Si una serie no contiene obras, se seguirán mostrando todas)</label>
@@ -235,21 +234,8 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
             name='serie'
             value={idSerie}
             required
-            onChange={(event) => { setIdSerie(event.target.value)
-              setObrasFiltro (obras.filter((obras) => {
-                if (obras.serieId !== null) {
-                  return obras.serieId.id === event.target.value
-                }
-              })
-              )
-            }}>
-            <option value='' onChange={(event) => setObrasFiltro (obras.filter((obras) => {
-              if (obras.serieId !== null) {
-                return obras.serieId.id === event.target.value
-              }
-            })
-            )
-            }>Mostrar todas las obras</option>
+            onChange={(event) => setIdSerie(event.target.value)}>
+            <option value=''>Mostrar todas las obras</option>
             {series.map(serie => (
               <option key={serie.id} value={serie.id}>
                 {serie.name}
@@ -266,7 +252,7 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
                 <label className={styles.serie} key={obra.id}>
                   <article>
                     <div className={styles.obra} >
-                      <img alt='No disponible' src={`${obra.images[0]}`} className={styles.image} />
+                      <img alt='No disponible' src={obra.images[0] || undefined} className={styles.image} />
                       <h2 className={styles.texto}>{obra.title}</h2>
                       <div>
                         <div>Alto: {obra.alto}</div>
@@ -295,7 +281,7 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
                 <label className={styles.serie} key={obra.id}>
                   <article>
                     <div className={styles.obra} >
-                      <img alt='No disponible' src={`${obra.images[0]}`} className={styles.image} />
+                      <img alt='No disponible' src={obra.images[0] || undefined} className={styles.image} />
                       <h2 className={styles.texto}>{obra.title}</h2>
                       <div>
                         <div>Alto: {obra.alto}</div>
@@ -412,7 +398,7 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
                 { imageOriginal.map(image => (
                   <label className={styles.serie} key={image}>
                     <article>
-                      <img alt='No disponible' src={`${image}`} className={styles.image} />
+                      <img alt='No disponible' src={image || undefined} className={styles.image} />
                     </article>
                     <input
                       type='radio'
@@ -425,7 +411,7 @@ export default function ModificarObraForm ({ handleModificarObra, setExito, obra
                 ))}
               </label>
             </form>
-            { nombreImage !== '' ?
+            { imageOriginal.includes(nombreImage) ?
               <form className={styles.mini} onSubmit={handleSubmitDeleteImage} encType="multipart/form-data">
                 <label className={styles.error}>Para eliminar la foto seleccionada, pulse eliminar:</label>
                 <button type='submit' className={styles.error}>ELIMINAR</button>  

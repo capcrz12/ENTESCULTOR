@@ -6,15 +6,16 @@ import { putTitleArticulo, putFechaArticulo, putTextoArticulo, putUrlArticulo, p
 import { mensajeError } from '@/services/mensajeError'
 
 
-export default function ModificarArticuloForm ({ handleModificarArticulo, setExito, articulos }) {
+export default function ModificarArticuloForm ({ setExito, articulos }) {
   const [idArticulo, setIdArticulo] = useState('')
   const [title, setTitle] = useState('')
   const [fecha, setFecha] = useState('')
   const [texto, setTexto] = useState('')
   const [url, setUrl] = useState('')
   const [image, setImage] = useState([])
-  const [imageOriginal, setImageOriginal] = useState([])
 
+  // De los datos y no de una copia: así se ven al momento las fotos añadidas o quitadas
+  const imageOriginal = articulos.find((x) => x.id === idArticulo)?.image
 
   useEffect (() => {
     const aux = articulos.find((articulos) => articulos.id === idArticulo)
@@ -24,7 +25,6 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
       setFecha(aux.fecha)
       setTexto(aux.texto)
       setUrl(aux.url)
-      setImageOriginal(aux.image)
 
     }
   }, [idArticulo])
@@ -151,8 +151,7 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleModificarArticulo}>Cerrar</button>
-      <h1>MODIFICAR ARTÍCULO</h1>
+      <h2>Modificar artículo</h2>
       <form>
         <div>
           <label>Seleccione el artículo a modificar:</label>
@@ -245,7 +244,7 @@ export default function ModificarArticuloForm ({ handleModificarArticulo, setExi
             <form className={styles.mini} onSubmit={handleSubmitImage} encType="multipart/form-data">
               <label>Imagen actual:</label>
               <div>
-                <img alt='No tiene o no está disponible' src={`${imageOriginal}`} className={styles.image} />
+                <img alt='No tiene o no está disponible' src={imageOriginal || undefined} className={styles.image} />
               </div>
               <label className={styles.title}>Para cambiar la foto de la serie, seleccione una nueva (se borrará la antigua):</label>
               <input

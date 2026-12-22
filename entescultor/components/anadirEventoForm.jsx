@@ -5,7 +5,7 @@ import React, { useState } from 'react'
 import { createEvento } from '@/services/eventos'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function AnadirEventoForm ({ handleAnadirEvento, setExito }) {
+export default function AnadirEventoForm ({ alTerminar, setExito }) {
   const [title, setTitle] = useState('')
   const [fecha, setFecha] = useState('')
   const [nota, setNota] = useState('')
@@ -33,7 +33,7 @@ export default function AnadirEventoForm ({ handleAnadirEvento, setExito }) {
         setExito('')
       }, 4000)
 
-      handleAnadirEvento()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -45,8 +45,7 @@ export default function AnadirEventoForm ({ handleAnadirEvento, setExito }) {
 
   return (
     <form className={styles.formulario} onSubmit={handleSubmit} encType="multipart/form-data">
-      <button className={styles.cerrar} onClick={handleAnadirEvento}>Cerrar</button>
-      <h1>AÑADIR EVENTO</h1>
+      <h2>Añadir evento</h2>
       <p>* : Campos requeridos</p>
       <div>
         <label>Título del Evento *:</label>

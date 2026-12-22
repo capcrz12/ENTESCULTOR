@@ -5,7 +5,7 @@ import React, { useState } from 'react'
 import { createCritica } from '@/services/criticas'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function AnadirCriticaForm ({ handleAnadirCritica, setExito }) {
+export default function AnadirCriticaForm ({ alTerminar, setExito }) {
   const [autor, setAutor] = useState('')
   const [fecha, setFecha] = useState('')
   const [texto, setTexto] = useState('')
@@ -28,7 +28,7 @@ export default function AnadirCriticaForm ({ handleAnadirCritica, setExito }) {
         setExito('')
       }, 4000)
 
-      handleAnadirCritica()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -40,8 +40,7 @@ export default function AnadirCriticaForm ({ handleAnadirCritica, setExito }) {
 
   return (
     <form className={styles.formulario} onSubmit={handleSubmit} encType="multipart/form-data">
-      <button className={styles.cerrar} onClick={handleAnadirCritica}>Cerrar</button>
-      <h1>AÑADIR CRÍTICA</h1>
+      <h2>Añadir crítica</h2>
       <div>
         <label>Autor de la crítica:</label>
         <input

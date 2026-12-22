@@ -6,7 +6,7 @@ import { putAutor, putImageAutor } from '@/services/autor'
 import { mensajeError } from '@/services/mensajeError'
 
 
-export default function ModificarAutorForm ({ handleModificarAutor, setExito, autor }) {
+export default function ModificarAutorForm ({ alTerminar, setExito, autor }) {
   const [texto, setTexto] = useState('')
   const [image, setImage] = useState([])
 
@@ -36,7 +36,7 @@ export default function ModificarAutorForm ({ handleModificarAutor, setExito, au
         setExito('')
       }, 4000)
 
-      handleModificarAutor()
+      alTerminar()
  
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
@@ -72,8 +72,7 @@ export default function ModificarAutorForm ({ handleModificarAutor, setExito, au
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleModificarAutor}>Cerrar</button>
-      <h1>MODIFICAR AUTOR</h1>
+      <h2>Modificar autor</h2>
       <form className={styles.mini} onSubmit={handleSubmitTexto}>
         <div>
           <label>Aquí tiene el texto de Autor, puede modificarlo: </label>
@@ -94,7 +93,7 @@ export default function ModificarAutorForm ({ handleModificarAutor, setExito, au
       <form className={styles.mini} onSubmit={handleSubmitImage} encType="multipart/form-data">
         <label>Imagen del autor actual:</label>
         <div>
-          <img alt='No disponible' src={`${imageOriginal}`} className={styles.image} />
+          <img alt='No disponible' src={imageOriginal || undefined} className={styles.image} />
         </div>
         <label>Cambiar imagen de autor actual:</label>
         <input

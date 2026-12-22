@@ -5,11 +5,11 @@ import React, { useState, useEffect } from 'react'
 import { deleteObra } from '@/services/obras'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function EliminarObraForm ({ handleEliminarObra, setExito, obras, series }) {
+export default function EliminarObraForm ({ alTerminar, setExito, obras, series }) {
   const [idObra, setIdObra] = useState('')
   const [idSerie, setIdSerie] = useState('')
   const [nombreObra, setNombreObra] = useState('')
-  const [obrasFiltro, setObrasFiltro] = useState([])
+  const obrasFiltro = obras.filter((obra) => idSerie && obra.serieId?.id === idSerie)
   const [obraImages, setObraImages] = useState([])
 
   useEffect (() => {
@@ -34,7 +34,7 @@ export default function EliminarObraForm ({ handleEliminarObra, setExito, obras,
       setTimeout(() => {
         setExito('')
       }, 4000)  
-      handleEliminarObra()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -46,8 +46,7 @@ export default function EliminarObraForm ({ handleEliminarObra, setExito, obras,
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleEliminarObra}>Cerrar</button>
-      <h1>ELIMINAR OBRA</h1>
+      <h2>Eliminar obra</h2>
       <form>
         <div>
           <label>Filtrar por series: (Si una serie no contiene obras, se seguirán mostrando todas)</label>
@@ -55,21 +54,8 @@ export default function EliminarObraForm ({ handleEliminarObra, setExito, obras,
             name='serie'
             value={idSerie}
             required
-            onChange={(event) => { setIdSerie(event.target.value)
-              setObrasFiltro (obras.filter((obras) => {
-                if (obras.serieId !== null) {
-                  return obras.serieId.id === event.target.value
-                }
-              })
-              )
-            }}>
-            <option value='' onChange={(event) => setObrasFiltro (obras.filter((obras) => {
-              if (obras.serieId !== null) {
-                return obras.serieId.id === event.target.value
-              }
-            })
-            )
-            }>Mostrar todas las obras</option>
+            onChange={(event) => setIdSerie(event.target.value)}>
+            <option value=''>Mostrar todas las obras</option>
             {series.map(serie => (
               <option key={serie.id} value={serie.id}>
                 {serie.name}
@@ -86,7 +72,7 @@ export default function EliminarObraForm ({ handleEliminarObra, setExito, obras,
                 <label className={styles.obra} key={obra.id}>
                   <article>
                     <div className={styles.obra} >
-                      <img alt='No disponible' src={`${obra.images[0]}`} className={styles.image} />
+                      <img alt='No disponible' src={obra.images[0] || undefined} className={styles.image} />
                       <h2 className={styles.texto}>{obra.title}</h2>
                     </div>
                   </article>
@@ -109,7 +95,7 @@ export default function EliminarObraForm ({ handleEliminarObra, setExito, obras,
                 <label className={styles.serie} key={obra.id}>
                   <article>
                     <div className={styles.obra} >
-                      <img alt='No disponible' src={`${obra.images[0]}`} className={styles.image} />
+                      <img alt='No disponible' src={obra.images[0] || undefined} className={styles.image} />
                       <h2 className={styles.texto}>{obra.title}</h2>
                       <div>
                         <div>Largo: {obra.largo}</div>
@@ -143,7 +129,7 @@ export default function EliminarObraForm ({ handleEliminarObra, setExito, obras,
             <div>
               { obraImages.map(image =>  (
                 <label key={image}>
-                  <img alt='No disponible' src={`${image}`} className={styles.image} />
+                  <img alt='No disponible' src={image || undefined} className={styles.image} />
                 </label>
               ))
               }

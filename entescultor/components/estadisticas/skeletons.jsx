@@ -113,3 +113,17 @@ export function CargaContenido () {
     </Carga>
   )
 }
+
+// Una sección del panel: su formulario, que empieza por elegir entre las fotos de lo que hay
+export function CargaEntidad () {
+  return (
+    <Carga etiqueta='Cargando el contenido'>
+      <div className={styles.bloque}>
+        <Hueco ancho='12rem' alto='1.2rem' />
+        <div className={styles.huecoFotos}>
+          {Array.from({ length: 6 }, (_, i) => <Hueco key={i} alto='100%' />)}
+        </div>
+      </div>
+    </Carga>
+  )
+}

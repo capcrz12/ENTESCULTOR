@@ -5,7 +5,7 @@ import React, { useState } from 'react'
 import { putSerieObra } from '@/services/obras'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function ObrasSinSerieForm ({ handleObrasSinSerie, setExito, obrasSinSerie, series }) {
+export default function ObrasSinSerieForm ({ setExito, obrasSinSerie, series }) {
   const [idObra, setIdObra] = useState('')
   const [serieId, setSerieId] = useState('')
 
@@ -35,8 +35,7 @@ export default function ObrasSinSerieForm ({ handleObrasSinSerie, setExito, obra
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleObrasSinSerie}>Cerrar</button>
-      <h1 className={styles.error}>OBRAS SIN SERIE</h1>
+      <h2 className={styles.error}>Obras sin serie</h2>
       <form>
         {
           obrasSinSerie.length !== 0 ?
@@ -66,7 +65,7 @@ export default function ObrasSinSerieForm ({ handleObrasSinSerie, setExito, obra
         }
       </form>      
       {
-        idObra !== '' ?
+        obrasSinSerie.some((obra) => obra.id === idObra) ?
           <div>
             <form onSubmit={handleSubmitSerie}>
               <label>Asignarle una serie a la obra seleccionada:</label>

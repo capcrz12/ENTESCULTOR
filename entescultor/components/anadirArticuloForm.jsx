@@ -5,7 +5,7 @@ import React, { useState } from 'react'
 import { createArticulo } from '@/services/articulos'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function AnadirArticuloForm ({ handleAnadirArticulo, setExito }) {
+export default function AnadirArticuloForm ({ alTerminar, setExito }) {
   const [titulo, setTitulo] = useState('')
   const [fecha, setFecha] = useState('')
   const [texto, setTexto] = useState('')
@@ -30,7 +30,7 @@ export default function AnadirArticuloForm ({ handleAnadirArticulo, setExito }) 
         setExito('')
       }, 4000)
 
-      handleAnadirArticulo()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -42,8 +42,7 @@ export default function AnadirArticuloForm ({ handleAnadirArticulo, setExito }) 
 
   return (
     <form className={styles.formulario} onSubmit={handleSubmit} encType="multipart/form-data">
-      <button className={styles.cerrar} onClick={handleAnadirArticulo}>Cerrar</button>
-      <h1>AÑADIR ARTÍCULO</h1>
+      <h2>Añadir artículo</h2>
       <div>
         <label>Título del Artículo:</label>
         <input

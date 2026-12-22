@@ -5,7 +5,7 @@ import React, { useState } from 'react'
 import { createObra } from '@/services/obras'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function AnadirObraForm({ handleCrearObra, setExito, series }) {
+export default function AnadirObraForm({ alTerminar, setExito, series }) {
   const [nombreObra, setNombreObra] = useState('')
   const [material, setMaterial] = useState('')
   const [largo, setLargo] = useState('')
@@ -34,7 +34,7 @@ export default function AnadirObraForm({ handleCrearObra, setExito, series }) {
         setExito('')
       }, 4000)
 
-      handleCrearObra()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -50,10 +50,7 @@ export default function AnadirObraForm({ handleCrearObra, setExito, series }) {
       onSubmit={handleSubmit}
       encType="multipart/form-data"
     >
-      <button className={styles.cerrar} onClick={handleCrearObra}>
-        Cerrar
-      </button>
-      <h1>AÑADIR OBRA</h1>
+      <h2>Añadir obra</h2>
       <div>
         <label>Nombre de la obra:</label>
         <input

@@ -6,14 +6,15 @@ import { putAutorCritica, putFechaCritica, putTextoCritica, deleteImageCritica, 
 import { mensajeError } from '@/services/mensajeError'
 
 
-export default function ModificarCriticaForm ({ handleModificarCritica, setExito, criticas }) {
+export default function ModificarCriticaForm ({ setExito, criticas }) {
   const [idCritica, setIdCritica] = useState('')
   const [autor, setAutor] = useState('')
   const [fecha, setFecha] = useState('')
   const [texto, setTexto] = useState('')
-  const [imageOriginal, setImageOriginal] = useState([])
   const [nombreImage, setNombreImage] = useState('')
   const [nuevaImage, setNuevaImage] = useState([])
+  // De los datos y no de una copia: así se ven al momento las fotos añadidas o quitadas
+  const imageOriginal = criticas.find((x) => x.id === idCritica)?.images || []
 
   useEffect (() => {
     const aux = criticas.find((criticas) => criticas.id === idCritica)
@@ -22,7 +23,6 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
       setAutor(aux.autor)
       setFecha(aux.fecha)
       setTexto(aux.texto)
-      setImageOriginal(aux.images)
     }
   }, [idCritica])
 
@@ -148,8 +148,7 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleModificarCritica}>Cerrar</button>
-      <h1>MODIFICAR CRÍTICA</h1>
+      <h2>Modificar crítica</h2>
       <form>
         <div>
           <label>Seleccione la crítica a modificar:</label>
@@ -229,7 +228,7 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
                 { imageOriginal.map(image => (
                   <label className={styles.serie} key={image}>
                     <article>
-                      <img alt='No disponible' src={`${image}`} className={styles.image} />
+                      <img alt='No disponible' src={image || undefined} className={styles.image} />
                     </article>
                     <input
                       type='radio'
@@ -242,7 +241,7 @@ export default function ModificarCriticaForm ({ handleModificarCritica, setExito
                 ))}
               </label>
             </form>
-            { nombreImage !== '' ?
+            { imageOriginal.includes(nombreImage) ?
               <form className={styles.mini} onSubmit={handleSubmitDeleteImage} encType="multipart/form-data">
                 <label className={styles.error}>Para eliminar la imagen seleccionada, pulse eliminar:</label>
                 <button type='submit' className={styles.error}>ELIMINAR</button>  

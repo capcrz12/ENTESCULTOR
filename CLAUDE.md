@@ -10,8 +10,10 @@ Monorepo con workspaces de npm (`package.json` raíz):
 - `entescultor/`: frontend en **Next.js 16 (App Router)** y React 19.
   - `app/(pagina)/…`: web pública (inicio, autor, series, eventos, críticas, artículos).
   - `app/(gestion)/gestion/(panel)/`: panel interno (web de gestión), con el menú de `components/menuPanel.jsx`.
-    `/gestion` es el dashboard (#64: `components/dashboard.jsx`, gráficas en `components/estadisticas/`), `/gestion/contenido`
-    los formularios de siempre (`components/gestion.jsx`; `?accion=crear-obra` abre uno) y `/gestion/estadisticas/obras/[id]` el detalle de una obra.
+    `/gestion` es el dashboard (#64: `components/dashboard.jsx`, gráficas en `components/estadisticas/`) y `/gestion/estadisticas/obras/[id]` el detalle de una obra.
+    Cada tipo de contenido tiene su ruta (#34): `/gestion/obras`, `/series`, `/articulos`, `/eventos`, `/criticas` y `/autor`, con la acción en la URL
+    (`?accion=crear|eliminar`; sin ella, modificar). Se definen en `lib/entidades.js`; `components/paginaEntidad.jsx` carga los datos y `gestorEntidad.jsx` elige el formulario.
+    Los avisos salen con `useAviso()` (`components/avisoPanel.jsx`) y, al guardar, los datos se vuelven a pedir solos.
   - `components/`: componentes y formularios del panel. `services/*.js`: llamadas axios al backend. `styles/*.module.css`: CSS Modules.
 - `backend/`: API **Express + Mongoose** (MongoDB Atlas). Entrada: `backend/api/index.js`.
   - `controllers/`, `models/`, `middlewares/userExtractor.js` (JWT), `cloudinaryConfig.js`.

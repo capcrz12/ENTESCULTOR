@@ -13,6 +13,7 @@ import { ErrorDatos } from './estadisticas/aviso'
 import { CargaEstadisticas } from './estadisticas/skeletons'
 import { useDatos } from './estadisticas/useDatos'
 import { getRankingObras, getRankingSeries, getResumen } from '@/services/estadisticas'
+import { rutaEntidad } from '@/lib/entidades'
 import { fechaEnMadrid } from '@/lib/fechas'
 import {
   DIAS, agrupar, aLista, buscarPicos, calcularPeriodo, contar, describirPico, desdePrimerDia, diaPlural,
@@ -20,9 +21,9 @@ import {
 } from '@/lib/formatoEstadisticas'
 
 const ACCESOS = [
-  { accion: 'crear-obra', texto: '+ Obra' },
-  { accion: 'crear-evento', texto: '+ Evento' },
-  { accion: 'crear-articulo', texto: '+ Artículo' },
+  { entidad: 'obras', texto: '+ Obra' },
+  { entidad: 'eventos', texto: '+ Evento' },
+  { entidad: 'articulos', texto: '+ Artículo' },
 ]
 
 const cargarTodo = async (dias) => {
@@ -43,8 +44,8 @@ export default function Dashboard ({ children }) {
       <div className={styles.cabecera}>
         <h1>Hola, Indalecio</h1>
         <nav className={styles.accesos} aria-label='Accesos rápidos'>
-          {ACCESOS.map(({ accion, texto }) => (
-            <Link key={accion} href={`/gestion/contenido?accion=${accion}`} className={styles.boton}>{texto}</Link>
+          {ACCESOS.map(({ entidad, texto }) => (
+            <Link key={entidad} href={rutaEntidad(entidad, 'crear')} className={styles.boton}>{texto}</Link>
           ))}
         </nav>
       </div>

@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react'
 import { deleteCritica } from '@/services/criticas'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function EliminarCriticaForm ({ handleEliminarCritica, setExito, criticas }) {
+export default function EliminarCriticaForm ({ alTerminar, setExito, criticas }) {
   const [idCritica, setIdCritica] = useState('')
   const [autor, setAutor] = useState('')
   const [fecha, setFecha] = useState('')
@@ -36,7 +36,7 @@ export default function EliminarCriticaForm ({ handleEliminarCritica, setExito, 
       setTimeout(() => {
         setExito('')
       }, 4000)  
-      handleEliminarCritica()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -48,8 +48,7 @@ export default function EliminarCriticaForm ({ handleEliminarCritica, setExito, 
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleEliminarCritica}>Cerrar</button>
-      <h1>ELIMINAR CRÍTICA</h1>
+      <h2>Eliminar crítica</h2>
       <form>
         <div>
           <label>Seleccione la crítica a eliminar:</label>
@@ -79,7 +78,7 @@ export default function EliminarCriticaForm ({ handleEliminarCritica, setExito, 
               { images.map(image => (
                 <label className={styles.serie} key={image}>
                   <article>
-                    <img alt='No disponible' src={`${image}`} className={styles.image} />
+                    <img alt='No disponible' src={image || undefined} className={styles.image} />
                   </article>
                 </label>
               ))}

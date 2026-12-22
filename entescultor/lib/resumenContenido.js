@@ -1,3 +1,4 @@
+import { rutaEntidad } from './entidades'
 import { diasEntre, fechaEnMadrid, leerFechaEvento } from './fechas'
 
 const MAX_ACTIVIDAD = 6
@@ -18,21 +19,21 @@ export const resumirContenido = ({ series, obras, articulos, eventos, criticas }
       id: 'sin-serie',
       titulos: obras.filter((obra) => !obra.serieId).map((obra) => obra.title),
       texto: (n) => n === 1 ? 'obra sin serie: no se ve en la web' : 'obras sin serie: no se ven en la web',
-      accion: 'obras-sin-serie',
+      href: rutaEntidad('obras', 'sin-serie'),
       enlace: 'Asignar serie',
     },
     {
       id: 'sin-imagenes',
       titulos: obras.filter((obra) => !obra.images?.length).map((obra) => obra.title),
       texto: (n) => n === 1 ? 'obra sin imágenes' : 'obras sin imágenes',
-      accion: 'modificar-obra',
+      href: rutaEntidad('obras'),
       enlace: 'Añadir imágenes',
     },
     {
       id: 'series-vacias',
       titulos: series.filter((serie) => !seriesConObras.has(serie.id)).map((serie) => serie.name),
       texto: (n) => n === 1 ? 'serie sin obras' : 'series sin obras',
-      accion: 'crear-obra',
+      href: rutaEntidad('obras', 'crear'),
       enlace: 'Crear obra',
     },
   ]
@@ -62,11 +63,11 @@ export const resumirContenido = ({ series, obras, articulos, eventos, criticas }
 
   return {
     contadores: [
-      { nombre: 'Obras', total: obras.length },
-      { nombre: 'Series', total: series.length },
-      { nombre: 'Artículos', total: articulos.length },
-      { nombre: 'Eventos', total: eventos.length },
-      { nombre: 'Críticas', total: criticas.length },
+      { nombre: 'Obras', total: obras.length, href: rutaEntidad('obras') },
+      { nombre: 'Series', total: series.length, href: rutaEntidad('series') },
+      { nombre: 'Artículos', total: articulos.length, href: rutaEntidad('articulos') },
+      { nombre: 'Eventos', total: eventos.length, href: rutaEntidad('eventos') },
+      { nombre: 'Críticas', total: criticas.length, href: rutaEntidad('criticas') },
     ],
     avisos,
     proximoEvento: proximo ? { ...proximo, dias: diasEntre(hoy, proximo.fecha) } : null,

@@ -5,7 +5,7 @@ import React, { useState } from 'react'
 import { createSerie } from '@/services/series'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function AnadirSerieForm ({ handleCrearSerie, setExito }) {
+export default function AnadirSerieForm ({ alTerminar, setExito }) {
   const [nombreSerie, setNombreSerie] = useState('')
   const [image, setImage] = useState([])
 
@@ -29,7 +29,7 @@ export default function AnadirSerieForm ({ handleCrearSerie, setExito }) {
         setExito('Error: la imagen debe estar en formato .jpg')
       }
 
-      handleCrearSerie()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -41,8 +41,7 @@ export default function AnadirSerieForm ({ handleCrearSerie, setExito }) {
 
   return (
     <form className={styles.formulario} onSubmit={handleSubmit} encType="multipart/form-data">
-      <button className={styles.cerrar} onClick={handleCrearSerie}>Cerrar</button>
-      <h1>AÑADIR SERIE</h1>
+      <h2>Añadir serie</h2>
       <div>
         <label>Nombre de la serie:</label>
         <input

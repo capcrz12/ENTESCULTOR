@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react'
 import { deleteEvento } from '@/services/eventos'
 import { mensajeError } from '@/services/mensajeError'
 
-export default function EliminarEventoForm ({ handleEliminarEvento, setExito, eventos }) {
+export default function EliminarEventoForm ({ alTerminar, setExito, eventos }) {
   const [idEvento, setIdEvento] = useState('')
   const [title, setTitle] = useState('')
   const [fecha, setFecha] = useState('')
@@ -38,7 +38,7 @@ export default function EliminarEventoForm ({ handleEliminarEvento, setExito, ev
       setTimeout(() => {
         setExito('')
       }, 4000)  
-      handleEliminarEvento()
+      alTerminar()
     } catch (error) {
       setExito(`Error: ${mensajeError(error)}`)
       setTimeout(() => {
@@ -50,8 +50,7 @@ export default function EliminarEventoForm ({ handleEliminarEvento, setExito, ev
 
   return (
     <div className={styles.formulario}>
-      <button className={styles.cerrar} onClick={handleEliminarEvento}>Cerrar</button>
-      <h1>ELIMINAR EVENTO</h1>
+      <h2>Eliminar evento</h2>
       <form>
         <div>
           <label>Seleccione el evento a eliminar:</label>
