@@ -1,23 +1,28 @@
 import React, { useState } from 'react'
 import styles from '@/styles/panel.module.css'
 import { miniaturaCloudinary, urlCloudinary } from '@/lib/cloudinary'
+import { FORMATOS, esFotoValida } from '@/lib/prepararFoto'
 
 // Fotos de una ficha (#37): la elegida en grande y, debajo, todas para ordenarlas. La primera es
 // la portada. Las nuevas se ven al momento, pero no se suben hasta guardar.
 // - fotos: [{ url, archivo }] y cambiar(fotos)
+// - subida: la que se está subiendo, { url, parte }, para enseñar cuánto lleva
 // - unica: solo cabe una (artículos y autor)
-export default function FotosFicha ({ fotos, cambiar, unica = false, puedeQuitar = true }) {
+export default function FotosFicha ({ fotos, subida, cambiar, unica = false, puedeQuitar = true }) {
   const [elegida, setElegida] = useState(0)
   const [arrastrada, setArrastrada] = useState(null)
   const [encima, setEncima] = useState(null)
   const [aviso, setAviso] = useState('')
 
+  // Las que el navegador no sabe enseñar (HEIC fuera de Safari): se verán cuando estén subidas
+  const [sinVista, setSinVista] = useState([])
+
   const actual = Math.min(elegida, fotos.length - 1)
   const foto = fotos[actual]
 
   const anadir = (archivos) => {
-    const imagenes = [...archivos].filter(({ type }) => type.startsWith('image/'))
-    setAviso(imagenes.length < archivos.length ? 'Solo se pueden añadir imágenes.' : '')
+    const imagenes = [...archivos].filter(esFotoValida)
+    setAviso(imagenes.length < archivos.length ? 'Solo se pueden añadir fotos JPG, PNG, WebP o HEIC.' : '')
     if (!imagenes.length) return
     const nuevas = imagenes.map((archivo) => ({ url: URL.createObjectURL(archivo), archivo }))
     if (!unica) setElegida(fotos.length)
@@ -46,10 +51,23 @@ export default function FotosFicha ({ fotos, cambiar, unica = false, puedeQuitar
     setEncima(arrastrada !== null && destino ? Number(destino.dataset.puesto) : null)
   }
 
+  const verFoto = (url, pequena, alt) => sinVista.includes(url)
+    ? <span>{pequena ? 'Sin vista previa' : 'El navegador no puede enseñar esta foto. Se verá al guardar.'}</span>
+    : (
+      <img
+        src={pequena ? miniaturaCloudinary(url, 76) : urlCloudinary(url, 1080)}
+        alt={alt}
+        draggable={false}
+        onError={() => url.startsWith('blob:') && setSinVista((previas) => [...previas, url])}
+      />
+    )
+  const avance = (url) => subida?.url === url &&
+    <span className={styles.avanceFoto} aria-hidden='true' style={{ transform: `scaleX(${subida.parte})` }} />
+
   const selector = (
     <input
       type='file'
-      accept='image/*'
+      accept={FORMATOS}
       multiple={!unica}
       className={styles.oculto}
       onChange={(event) => {
@@ -63,7 +81,7 @@ export default function FotosFicha ({ fotos, cambiar, unica = false, puedeQuitar
     <div onDragOver={sobre} onDrop={soltar}>
       {foto ? (
         <>
-          <div className={styles.muro}><img src={urlCloudinary(foto.url, 1080)} alt={unica ? 'Foto' : `Foto ${actual + 1}`} /></div>
+          <div className={styles.muro}>{verFoto(foto.url, false, unica ? 'Foto' : `Foto ${actual + 1}`)}{avance(foto.url)}</div>
           <div className={styles.accionesFoto}>
             {unica ? <span /> : (
               <span>
@@ -108,7 +126,7 @@ export default function FotosFicha ({ fotos, cambiar, unica = false, puedeQuitar
                     setEncima(null)
                   }}
                 >
-                  <img src={miniaturaCloudinary(url, 76)} alt='' draggable={false} />
+                  {verFoto(url, true, '')}{avance(url)}
                 </button>
               ))}
               <label>Añadir fotos{selector}</label>
