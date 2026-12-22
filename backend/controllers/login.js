@@ -125,6 +125,10 @@ loginRouter.post('/logout', (request, response) => {
 loginRouter.post('/email', limiteEmail, async (request, response, next) => {
   try {
     const { email } = request.body
+    // Sin email, findOne({ email: undefined }) encontraría a un usuario sin email (#97)
+    if (typeof email !== 'string' || !email.trim()) {
+      return response.status(400).json({ error: 'Indica el correo electrónico' })
+    }
     await request.limite.contar()
 
     const usuario = await Usuario.findOne({ email })

@@ -11,7 +11,11 @@ const usuariosSchema = new Schema({
   passwordHash: String,
   email: {
     type: String,
-    unique: true
+    // sparse: el índice único ignora a los usuarios sin email, así puede haber varios (#97).
+    // En una base con el índice antiguo hay que migrarlo: scripts/migrarIndiceEmail.js
+    unique: true,
+    sparse: true,
+    match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'El email no tiene un formato válido']
   },
   admin: Boolean
 })

@@ -16,6 +16,9 @@ usuariosRouter.post('/', userExtractor, async (request, response, next) => {
   try {
     const {body} = request
     const {nombreUsuario, nombre, password} = body
+    // El email es opcional, pero si llega se guarda: lo usa la recuperación de contraseña (#97).
+    // Vacío cuenta como sin email, para que no ocupe un valor en el índice único.
+    const email = typeof body.email === 'string' && body.email.trim() ? body.email.trim() : undefined
 
     // Complejidad algoritmica con la que se hashea la contraseña
     const saltRounds = 10
@@ -24,8 +27,9 @@ usuariosRouter.post('/', userExtractor, async (request, response, next) => {
     const usuario = new Usuario({
       nombreUsuario,
       nombre,
-      passwordHash
-    }) 
+      passwordHash,
+      email
+    })
 
     const savedUsuario = await usuario.save()
 
