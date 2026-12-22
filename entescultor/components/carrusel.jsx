@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from 'react'
 import VisorImagenes from './visorImagenes'
 import styles from '@/styles/carrusel.module.css'
+import { registrarEvento } from '@/lib/estadisticas'
 
 // Portada: el botón «play» abre el visor con todas las fotos de todas las obras en pase automático
 export default function Carrusel ({ obras = [] }) {
@@ -19,7 +20,7 @@ export default function Carrusel ({ obras = [] }) {
         className={styles.boton}
         aria-label='Iniciar el recorrido por las obras'
         disabled={imagenes.length === 0}
-        onClick={() => setVisor(0)}
+        onClick={() => { setVisor(0); registrarEvento('recorrido_iniciado') }}
       >
         <svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' className={styles.play} aria-hidden='true'>
           <circle cx='24' cy='24' r='23' stroke='white' strokeWidth='2' />
