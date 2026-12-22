@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import Descripcion from './descripcion'
 import ImagenCarga from './skeleton/imagenCarga'
 import { imagenCloudinary } from '@/lib/cloudinary'
 import { mayuscula } from '@/lib/entidades'
@@ -17,14 +18,25 @@ const comportamiento = () =>
 /*
  * Obras de una serie: una por pantalla, con el scroll nativo del documento y snap vertical.
  * De cada una solo se ve la portada, el título y el año, y todo es un enlace a su página (#42).
+ * Si la serie tiene descripción (#125), en el móvil hay una pantalla de entrada antes de la primera
+ * obra; en dos columnas, el texto se queda fijo bajo el nombre de la serie.
  * Teclado: ↑/↓ y AvPág/RePág cambian de obra; Inicio y Fin van a los extremos.
  */
-export default function ListaObras ({ serie, obras = [] }) {
+export default function ListaObras ({ serie, descripcion, obras = [] }) {
   const [activa, setActiva] = useState(0)
+  const [enEntrada, setEnEntrada] = useState(Boolean(descripcion && obras.length))
   const obrasRef = useRef([])
+  const entradaRef = useRef(null)
   const total = obras.length
 
+  // En dos columnas la entrada no es una pantalla: no ocupa alto
+  const hayPantallaEntrada = () => entradaRef.current?.offsetHeight > 0
+
   const irA = (indice, suave = true) => {
+    if (indice < 0 && hayPantallaEntrada()) {
+      window.scrollTo({ top: 0, behavior: suave ? comportamiento() : 'auto' })
+      return
+    }
     const destino = obrasRef.current[Math.max(0, Math.min(total - 1, indice))]
     destino?.scrollIntoView({ behavior: suave ? comportamiento() : 'auto', block: 'start' })
   }
@@ -35,7 +47,7 @@ export default function ListaObras ({ serie, obras = [] }) {
     sessionStorage.removeItem(CLAVE_ULTIMA_OBRA)
     const indice = obras.findIndex(({ id }) => id === ultima)
     // tras el scroll a la parte de arriba que hace Next al cambiar de página
-    if (indice > 0) requestAnimationFrame(() => irA(indice, false))
+    if (indice >= 0) requestAnimationFrame(() => irA(indice, false))
   }, [obras])
 
   // Obra en pantalla y cuánto se ve de cada una (--visible, de 0 a 1): el CSS oculta
@@ -46,10 +58,14 @@ export default function ListaObras ({ serie, obras = [] }) {
     const observador = new IntersectionObserver((entradas) => {
       entradas.forEach((entrada) => {
         entrada.target.style.setProperty('--visible', entrada.intersectionRatio.toFixed(2))
-        if (entrada.intersectionRatio >= 0.6) setActiva(Number(entrada.target.dataset.indice))
+        if (entrada.intersectionRatio < 0.6) return
+        const esEntrada = entrada.target === entradaRef.current
+        if (esEntrada && !hayPantallaEntrada()) return
+        setEnEntrada(esEntrada)
+        setActiva(esEntrada ? 0 : Number(entrada.target.dataset.indice))
       })
     }, { threshold: umbrales })
-    obrasRef.current.forEach((obra) => obra && observador.observe(obra))
+    ;[entradaRef.current, ...obrasRef.current].forEach((pantalla) => pantalla && observador.observe(pantalla))
     return () => observador.disconnect()
   }, [obras])
 
@@ -63,7 +79,7 @@ export default function ListaObras ({ serie, obras = [] }) {
       const paso = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]
       if (paso) {
         e.preventDefault()
-        irA(activa + paso)
+        irA((enEntrada && hayPantallaEntrada() ? -1 : activa) + paso)
       } else if (e.key === 'Home') {
         e.preventDefault()
         window.scrollTo({ top: 0 })
@@ -78,7 +94,7 @@ export default function ListaObras ({ serie, obras = [] }) {
 
   return (
     <div className={styles.recorrido}>
-      <div className={styles.barra}>
+      <div className={`${styles.barra} ${enEntrada ? styles.oculta : ''}`}>
         <div className={styles.cabecera}>
           <h1 className={styles.nombreSerie}>{mayuscula(serie)}</h1>
           {total > 0 && (
@@ -88,6 +104,20 @@ export default function ListaObras ({ serie, obras = [] }) {
           )}
         </div>
       </div>
+
+      {descripcion && total > 0 && (
+        <section ref={entradaRef} className={styles.entrada} aria-label={`Sobre la serie ${mayuscula(serie)}`}>
+          {/* el nombre ya está en el h1 de la barra */}
+          <p className={styles.nombreEntrada} aria-hidden='true'>{mayuscula(serie)}</p>
+          <Descripcion titulo={mayuscula(serie)} texto={descripcion} />
+          <button type='button' className={styles.desliza} onClick={() => irA(0)}>
+            Desliza para descubrir
+            <svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.4' aria-hidden='true'>
+              <path d='M12 4v16M6 14l6 6 6-6' />
+            </svg>
+          </button>
+        </section>
+      )}
 
       {total === 0
         ? <p className={styles.vacio}>Esta serie todavía no tiene obras publicadas.</p>

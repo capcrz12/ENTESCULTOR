@@ -12,8 +12,10 @@ export default async function Obras ({ params }) {
   // Proporción de cada portada: con ella se reserva su sitio antes de que llegue (#89)
   const conProporcion = await Promise.all(obras.map(async (obra) => ({
     ...obra,
+    serieId: undefined, // el cliente no la usa
     proporcion: await getProporcion(obra.images[0]),
   })))
 
-  return <ListaObras serie={decodeURIComponent(name)} obras={conProporcion} />
+  // La descripción de la serie viene en cada obra (#125)
+  return <ListaObras serie={decodeURIComponent(name)} descripcion={obras[0]?.serieId?.descripcion} obras={conProporcion} />
 }

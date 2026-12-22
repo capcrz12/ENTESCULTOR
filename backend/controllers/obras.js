@@ -36,6 +36,7 @@ obrasRouter.get('/serie/:name', async (request, response, next) => {
       // Populate == JOIN en SQL
       name: 1, //(muestra la informacion del array obras)
       image: 1, // Con : 1 decimos que queremos que se muestre
+      descripcion: 1, // la de la serie, para su página (#125)
     })
 
     response.json(obras)

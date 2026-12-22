@@ -7,26 +7,35 @@ import styles from '@/styles/descripcion.module.css'
 const ARRASTRE = 90
 const VELOCIDAD = 0.5
 
+// Líneas que se ven como mucho antes de «Leer más», aunque quepan más
+const LINEAS = 12
+
 /*
- * Texto del autor sobre una obra (#82). En la ficha se ve el principio y, si no cabe entero,
- * «Leer más» lo abre en un panel: desde abajo en el móvil y a la izquierda en dos columnas, con
- * la escultura a la vista. Se cierra con Esc, con el botón, tocando fuera o arrastrándolo hacia abajo.
+ * Texto del autor sobre una serie (#125). Ocupa el alto que le dé la página: si no cabe entero, se
+ * corta donde haga falta y «Leer más» lo abre en un panel, desde abajo en el móvil y a la izquierda
+ * en dos columnas. Se cierra con Esc, con el botón, tocando fuera o arrastrándolo hacia abajo.
  */
-export default function DescripcionObra ({ titulo, periodo, texto }) {
-  const [cortado, setCortado] = useState(true)
-  const resumen = useRef(null)
+export default function Descripcion ({ titulo, texto }) {
+  // Líneas que caben con el botón debajo, o null si el texto cabe entero
+  const [lineas, setLineas] = useState(null)
+  const caja = useRef(null)
+  const medida = useRef(null)
   const dialogo = useRef(null)
   const lectura = useRef(null)
   const gesto = useRef(null)
   const id = useId()
 
-  // En pantallas bajas el principio no se enseña (mide 0) y solo queda el botón
   useEffect(() => {
-    const { current } = resumen
-    const observador = new ResizeObserver(() => {
-      setCortado(current.clientHeight === 0 || current.scrollHeight > current.clientHeight + 1)
-    })
-    observador.observe(current)
+    const medir = () => {
+      const altoLinea = parseFloat(getComputedStyle(medida.current).lineHeight)
+      const caben = Math.floor(caja.current.clientHeight / altoLinea)
+      const tiene = Math.round(medida.current.offsetHeight / altoLinea)
+      // el botón ocupa lo que dos líneas
+      setLineas(tiene <= Math.min(caben, LINEAS) ? null : Math.max(1, Math.min(caben - 2, LINEAS)))
+    }
+    const observador = new ResizeObserver(medir)
+    observador.observe(caja.current)
+    observador.observe(medida.current) // cambia al llegar la fuente
     return () => observador.disconnect()
   }, [texto])
 
@@ -60,10 +69,14 @@ export default function DescripcionObra ({ titulo, periodo, texto }) {
   }
 
   return (
-    <div className={styles.descripcion}>
-      {/* Sin líneas en blanco entre párrafos, que aquí gastarían el poco sitio que hay */}
-      <p ref={resumen} className={styles.resumen}>{texto.replace(/\s*\n\s*/g, '\n')}</p>
-      {cortado && (
+    <div ref={caja} className={styles.descripcion}>
+      {/* el texto entero, invisible, para saber cuántas líneas ocupa */}
+      <p ref={medida} className={`${styles.resumen} ${styles.medida}`} aria-hidden='true'>{texto}</p>
+      {/* cortado va sin líneas en blanco entre párrafos: «…» podría caer sola en una */}
+      <p className={`${styles.resumen} ${lineas ? styles.cortado : ''}`} style={lineas ? { WebkitLineClamp: lineas } : undefined}>
+        {lineas ? texto.replace(/\s*\n\s*/g, '\n') : texto}
+      </p>
+      {lineas && (
         <button type='button' className={styles.leer} aria-haspopup='dialog' aria-label={`Leer más sobre ${titulo}`} onClick={abrir}>
           Leer más
         </button>
@@ -88,7 +101,7 @@ export default function DescripcionObra ({ titulo, periodo, texto }) {
             onPointerUp={alSoltar}
             onPointerCancel={alSoltar}
           >
-            <h2 id={id}>{titulo}{periodo && <span>, {periodo}</span>}</h2>
+            <h2 id={id}>{titulo}</h2>
             <button type='button' className={styles.cerrar} onClick={() => dialogo.current.close()}>Cerrar</button>
           </header>
           <div ref={lectura} className={styles.lectura} role='region' aria-labelledby={id} tabIndex={0}>

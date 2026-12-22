@@ -73,6 +73,79 @@
   list-style: none;
 }
 
+/*
+ * Entrada de la serie (#125), solo si tiene descripción: una pantalla antes de la primera obra, con
+ * el nombre, el texto y la señal para deslizar. Mientras se ve, la barra no hace falta.
+ */
+.oculta {
+  opacity: 0;
+}
+
+.barra {
+  transition: opacity 0.2s;
+}
+
+.entrada {
+  box-sizing: border-box;
+  height: var(--alto-contenido);
+  margin-top: calc(-1 * var(--barra-h));
+  padding: var(--esp-4) var(--esp-4) max(var(--esp-3), env(safe-area-inset-bottom));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+
+  text-align: left;
+
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+
+  /* como las obras: se desvanece al salir */
+  opacity: clamp(0, (var(--visible, 1) - 0.3) * 2.5, 1);
+}
+
+.nombreEntrada {
+  margin: 0;
+
+  font-size: var(--fs-titulo);
+  font-weight: 100;
+  line-height: 1.08;
+  overflow-wrap: break-word;
+}
+
+.desliza {
+  position: relative;
+  z-index: 6; /* sobre la barra, que está oculta */
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0 var(--esp-3);
+
+  border: 0;
+  border-radius: var(--radio-md);
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.desliza:focus-visible {
+  outline: 2px solid var(--color-texto);
+}
+
+.desliza svg {
+  display: block;
+  margin: var(--esp-2) auto 0;
+
+  animation: baja 1.8s ease-in-out infinite;
+}
+
+@keyframes baja {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
 /* Cada obra ocupa el alto visible bajo la barra */
 .obra {
   box-sizing: border-box;
@@ -225,6 +298,42 @@
     line-height: 1.2;
   }
 
+  .oculta {
+    opacity: 1;
+  }
+
+  /* La descripción, fija bajo el nombre y el contador, hasta el pie */
+  .entrada {
+    --bajo-nombre: calc(var(--esp-3) + var(--fs-titulo) * 1.2 + var(--esp-2) + var(--fs-sm) * 1.5 + var(--esp-4));
+
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    width: 40%;
+    height: 0;
+    margin: 0;
+    padding: 0 0 0 var(--margen-lateral);
+    display: block;
+
+    opacity: 1;
+    scroll-snap-align: none;
+  }
+
+  .entrada > div {
+    position: relative;
+    top: var(--bajo-nombre);
+    height: calc(var(--alto-contenido) - var(--bajo-nombre) - var(--esp-3));
+  }
+
+  .nombreEntrada,
+  .desliza {
+    display: none;
+  }
+
+  .contador {
+    line-height: 1.5;
+  }
+
   .obra {
     padding: var(--esp-3) var(--esp-6) var(--esp-2) calc(40% + var(--esp-5));
 
@@ -272,6 +381,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .desliza svg {
+    animation: none;
+  }
+
+  .barra,
   .imagen,
   .rotulo svg {
     transition: none;

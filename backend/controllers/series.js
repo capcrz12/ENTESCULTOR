@@ -45,6 +45,7 @@ seriesRouter.post('/', userExtractor, async (request, response, next) => {
     const newSerie = new Serie({
       name: serie.name,
       image: serie.image || '',
+      descripcion: serie.descripcion,
     })
 
     const savedSerie = await newSerie.save()
@@ -100,7 +101,7 @@ seriesRouter.put(
 
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
 // `image` es la miniatura: una foto de sus obras. La anterior no se borra de Cloudinary.
-const CAMPOS_SERIE = ['name', 'image']
+const CAMPOS_SERIE = ['name', 'image', 'descripcion']
 
 seriesRouter.put('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
