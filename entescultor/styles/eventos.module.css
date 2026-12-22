@@ -63,20 +63,83 @@
   border-radius: 20px;
 }
 
+/* Vídeo (#119): portada con el play y, al pulsarlo, el reproductor en el mismo hueco de 16:9 */
 .divVideo {
-  align-self: center;
-  justify-self: center;
-
-  width: 50vw;
-  height: 60vh;
+  margin: var(--esp-3) 2vw;
 }
 
 .video {
-  align-self: center;
-  justify-self: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radio-md);
+  background: var(--color-overlay);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+}
 
-  width: 50vw;
+.video iframe,
+.video button,
+.video img {
+  display: block;
+  width: 100%;
   height: 100%;
+  border: 0;
+}
+
+.video button {
+  position: relative;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--fs-base);
+  cursor: pointer;
+}
+
+/* La foto va detrás y oscurecida, para que el play y el texto se lean sobre cualquiera */
+.video img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  filter: brightness(0.45);
+}
+
+.video svg,
+.video button > span {
+  position: relative;
+}
+
+.video svg {
+  transition: transform var(--transicion);
+}
+
+.video button:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: -6px;
+  border-radius: var(--radio-md);
+}
+
+.avisoVideo {
+  margin: 0 0 var(--esp-2);
+  font-size: var(--fs-sm);
+}
+
+@media (hover: hover) {
+  .video button:hover svg {
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video svg {
+    transition: none;
+  }
 }
 
 .imagenes {
@@ -135,18 +198,6 @@
     font-size: 2vh;
   }
 
-  .divVideo {
-    width: 90%;
-    height: auto;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .video {
-    width: 100%;
-    height: 100%;
-  }
-
   .carrusel {
     width: 80%;
     height: auto;
@@ -181,18 +232,6 @@
 
   .completo {
     height: auto;
-  }
-
-  .divVideo {
-    width: 90%;
-    height: auto;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .video {
-    width: 100%;
-    height: 100%;
   }
 
   .carrusel {
