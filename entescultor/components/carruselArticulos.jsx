@@ -6,6 +6,7 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import React, { useState } from 'react'
 import Slider from 'react-slick'
+import { useElementoEnlazado } from './useElementoEnlazado'
 import VisorImagenes from './visorImagenes'
 import visor from '@/styles/visor.module.css'
 import { imagenCloudinary } from '@/lib/cloudinary'
@@ -14,6 +15,7 @@ export default function CarruselArticulos({ articulos }) {
   // Imagen abierta en el visor: [{ src, alt }] o null
   const [ampliada, setAmpliada] = useState(null)
 
+  const carrusel = useElementoEnlazado(articulos)
   const settings = {
     dots: true,
     infinite: true,
@@ -24,7 +26,7 @@ export default function CarruselArticulos({ articulos }) {
 
   return (
     <>
-      <Slider {...settings} className={styles.seccion}>
+      <Slider ref={carrusel} {...settings} className={styles.seccion}>
         {articulos.map((articulo) => (
           <article key={articulo.id} className={styles.completo}>
             <h3 className={styles.title}>{articulo.title}</h3>
@@ -48,9 +50,11 @@ export default function CarruselArticulos({ articulos }) {
                 ''
               )}
             </div>
-            <Link className={styles.enlace} href={articulo.url} target="_blank">
-            - Enlace al artículo -
-            </Link>
+            {articulo.url && (
+              <Link className={styles.enlace} href={articulo.url} target="_blank">
+                - Enlace al artículo -
+              </Link>
+            )}
           </article>
         ))}
       </Slider>

@@ -5,6 +5,7 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import Slider from 'react-slick'
 import VideoEvento from './videoEvento'
+import { useElementoEnlazado } from './useElementoEnlazado'
 import VisorImagenes from './visorImagenes'
 import visor from '@/styles/visor.module.css'
 import styles from '@/styles/eventos.module.css'
@@ -12,6 +13,7 @@ import Link from 'next/link'
 import { imagenCloudinary } from '@/lib/cloudinary'
 
 export default function PlayerEventos({ eventos }) {
+  const carrusel = useElementoEnlazado(eventos)
   const settings = {
     dots: false,
     infinite: true,
@@ -32,7 +34,7 @@ export default function PlayerEventos({ eventos }) {
 
   return (
     <>
-      <Slider {...settings} className={styles.seccion} beforeChange={() => setPaso((n) => n + 1)}>
+      <Slider ref={carrusel} {...settings} className={styles.seccion} beforeChange={() => setPaso((n) => n + 1)}>
         {eventos.map((evento) => (
           <article key={evento.id} className={styles.completo}>
             <h3 className={styles.title}>{evento.title}</h3>
