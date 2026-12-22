@@ -4,6 +4,9 @@ import { Seccion } from '@/components/seccion'
 import styles from '@/styles/series.module.css'
 import { getAllSeries } from '@/services/series'
 
+// Siempre dinámica: si no, Next intenta prerenderizarla y getAllSeries registra el aviso como error
+export const dynamic = 'force-dynamic'
+
 // Las series se cargan en el servidor: la página llega ya con su contenido
 export default async function Series () {
   const series = await getAllSeries()
