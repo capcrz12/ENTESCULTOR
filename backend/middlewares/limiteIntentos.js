@@ -8,7 +8,8 @@ const ipCliente = (request) =>
 // dentro de una ventana de tiempo. Pasado el límite responde 429 con Retry-After.
 // El middleware solo comprueba: cada ruta decide qué cuenta como intento (request.limite.contar())
 // y cuándo se olvidan los anteriores (request.limite.reiniciar(), por ejemplo tras un login correcto).
-const limiteIntentos = ({ prefijo, maximo, ventanaMs, extraerClave = () => '' }) => async (request, response, next) => {
+// Con dos límites en la misma ruta, `propiedad` da a cada uno su nombre en request (#108).
+const limiteIntentos = ({ prefijo, maximo, ventanaMs, extraerClave = () => '', propiedad = 'limite' }) => async (request, response, next) => {
   const clave = `${prefijo}:${ipCliente(request)}:${String(extraerClave(request) || '').toLowerCase().slice(0, 100)}`
 
   try {
@@ -21,7 +22,7 @@ const limiteIntentos = ({ prefijo, maximo, ventanaMs, extraerClave = () => '' })
       })
     }
 
-    request.limite = {
+    request[propiedad] = {
       contar: async () => {
         const ahora = new Date()
         const sumado = await IntentoLogin.findOneAndUpdate(
