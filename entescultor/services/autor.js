@@ -30,12 +30,12 @@ export const putImageAutor = async ({ image }) => {
     })
 }
 
-export const putAutor = ({ texto, id }) => {
-
+// Edición unificada (#33): cambia solo los campos que vengan en `cambios`
+export const updateAutor = (id, cambios) => {
   return axios
-    .put(`${API_URL}/api/autor/${id}`, { texto })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
+    .put(`${API_URL}/api/autor/${id}`, cambios)
+    .then((response) => response.data)
 }
+
+// Compatibilidad con el formulario actual del panel (se quitará con el nuevo panel)
+export const putAutor = ({ texto, id }) => updateAutor(id, { texto })

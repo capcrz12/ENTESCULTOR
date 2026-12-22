@@ -1,11 +1,11 @@
 const {model, Schema} = require('mongoose')
 
 const eventosSchema = new Schema({
-  title: String,
-  fecha: String,
-  nota: String,
-  url: String,
-  enlace: String,
+  title: { type: String, required: [true, 'El título es obligatorio'], trim: true, maxlength: [300, 'Es demasiado largo (máximo 300 caracteres)'] },
+  fecha: { type: String, trim: true, maxlength: [100, 'Es demasiado largo (máximo 100 caracteres)'] },
+  nota: { type: String, trim: true, maxlength: [20000, 'Es demasiado largo (máximo 20000 caracteres)'] },
+  url: { type: String, trim: true, maxlength: [2000, 'Es demasiado largo (máximo 2000 caracteres)'] },
+  enlace: { type: String, trim: true, maxlength: [2000, 'Es demasiado largo (máximo 2000 caracteres)'] },
   images: [String]
 })
 

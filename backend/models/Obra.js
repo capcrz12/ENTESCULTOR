@@ -1,12 +1,13 @@
 const {model, Schema} = require('mongoose')
 
 const obrasSchema = new Schema({
-  title: String,
+  // Validación del PUT /:id unificado (#33) y de la creación
+  title: { type: String, required: [true, 'El título es obligatorio'], trim: true, maxlength: [200, 'Es demasiado largo (máximo 200 caracteres)'] },
   images: [String],
-  material: String,
-  largo: Number,
-  ancho: Number,
-  alto: Number,
+  material: { type: String, trim: true, maxlength: [200, 'Es demasiado largo (máximo 200 caracteres)'] },
+  largo: { type: Number, min: [0, 'Las medidas no pueden ser negativas'] },
+  ancho: { type: Number, min: [0, 'Las medidas no pueden ser negativas'] },
+  alto: { type: Number, min: [0, 'Las medidas no pueden ser negativas'] },
   serieId: {
     type: Schema.Types.ObjectId,
     ref: 'Serie'

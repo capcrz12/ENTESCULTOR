@@ -21,56 +21,6 @@ export const createEvento = async ({ title, fecha, nota, url, images, enlace }) 
     })
 }
 
-export const putTitleEvento = ({ title, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/eventos/title/${id}`, { title })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putFechaEvento = ({ fecha, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/eventos/fecha/${id}`, { fecha })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putNotaEvento = ({ nota, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/eventos/nota/${id}`, { nota })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putUrlEvento = ({ url, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/eventos/url/${id}`, { url })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putEnlaceEvento = ({ enlace, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/eventos/enlace/${id}`, { enlace })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
 export const deleteImageEvento = ({ image, id }) => {
 
   return axios
@@ -102,3 +52,17 @@ export const deleteEvento = ({ id }) => {
       return data
     })
 }
+
+// Edición unificada (#33): cambia solo los campos que vengan en `cambios`
+export const updateEvento = (id, cambios) => {
+  return axios
+    .put(`${API_URL}/api/eventos/${id}`, cambios)
+    .then((response) => response.data)
+}
+
+// Compatibilidad con los formularios actuales del panel (se quitarán con el nuevo panel)
+export const putTitleEvento = ({ title, id }) => updateEvento(id, { title })
+export const putFechaEvento = ({ fecha, id }) => updateEvento(id, { fecha })
+export const putNotaEvento = ({ nota, id }) => updateEvento(id, { nota })
+export const putUrlEvento = ({ url, id }) => updateEvento(id, { url })
+export const putEnlaceEvento = ({ enlace, id }) => updateEvento(id, { enlace })

@@ -21,36 +21,6 @@ export const createCritica = async ({ autor, fecha, texto, images }) => {
     })
 }
 
-export const putAutorCritica = ({ autor, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/criticas/autor/${id}`, { autor })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putFechaCritica = ({ fecha, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/criticas/fecha/${id}`, { fecha })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putTextoCritica = ({ texto, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/criticas/texto/${id}`, { texto })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
 export const deleteImageCritica = ({ image, id }) => {
 
   return axios
@@ -82,3 +52,15 @@ export const deleteCritica = ({ id }) => {
       return data
     })
 }
+
+// Edición unificada (#33): cambia solo los campos que vengan en `cambios`
+export const updateCritica = (id, cambios) => {
+  return axios
+    .put(`${API_URL}/api/criticas/${id}`, cambios)
+    .then((response) => response.data)
+}
+
+// Compatibilidad con los formularios actuales del panel (se quitarán con el nuevo panel)
+export const putAutorCritica = ({ autor, id }) => updateCritica(id, { autor })
+export const putFechaCritica = ({ fecha, id }) => updateCritica(id, { fecha })
+export const putTextoCritica = ({ texto, id }) => updateCritica(id, { texto })

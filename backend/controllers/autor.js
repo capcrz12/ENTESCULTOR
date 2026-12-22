@@ -1,6 +1,7 @@
 const autorRouter = require('express').Router()
 const Autor = require('../models/Autor')
 const userExtractor = require('../middlewares/userExtractor')
+const { actualizarConCampos } = require('../camposPermitidos')
 const deleteImage = require('./deleteImage')
 const { esImagenPropia } = require('../cloudinaryConfig')
 
@@ -31,19 +32,8 @@ autorRouter.put('/image', userExtractor, async (request, response, next) => {
   } catch (err) { next(err)}
 })
 
-autorRouter.put('/:id', userExtractor, async (request, response, next) => {
-  const { id } = request.params
-  const autor = request.body
-
-  const newAutorInfo = {
-    texto: autor.texto
-  }
-
-  try {
-    const result = await Autor.findByIdAndUpdate(id, newAutorInfo, { returnDocument: 'after' })
-    response.json(result)
-  } catch(err) { next(err)}
-})
+// Edición unificada (#33). La imagen se cambia con PUT /image.
+autorRouter.put('/:id', userExtractor, actualizarConCampos(Autor, ['texto']))
 
 autorRouter.post('/', userExtractor, async (request, response, next) => {
   try {

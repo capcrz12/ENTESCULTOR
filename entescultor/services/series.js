@@ -16,17 +16,6 @@ export const createSerie = async ({ name, image }) => {
     })
 }
 
-export const putTitleSerie = ({ name, id }) => {
-  return axios
-    .put(
-      `${API_URL}/api/series/title/${id}`,
-      { name })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
 export const putImageSerie = ({ image, id }) => {
   return axios
     .put(
@@ -65,3 +54,13 @@ export const deleteSerie = ({ id }) => {
       return data
     })
 }
+
+// Edición unificada (#33): cambia solo los campos que vengan en `cambios`
+export const updateSerie = (id, cambios) => {
+  return axios
+    .put(`${API_URL}/api/series/${id}`, cambios)
+    .then((response) => response.data)
+}
+
+// Compatibilidad con los formularios actuales del panel (se quitarán con el nuevo panel)
+export const putTitleSerie = ({ name, id }) => updateSerie(id, { name })

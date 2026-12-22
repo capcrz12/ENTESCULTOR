@@ -53,72 +53,6 @@ export const createObra = async ({
     .then((response) => response.data)
 }
 
-export const putTitleObra = ({ title, id }) => {
-  return axios
-    .put(
-      `${API_URL}/api/obras/title/${id}`,
-      { title })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putAltoObra = ({ alto, id }) => {
-  return axios
-    .put(
-      `${API_URL}/api/obras/alto/${id}`,
-      { alto })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putAnchoObra = ({ ancho, id }) => {
-  return axios
-    .put(
-      `${API_URL}/api/obras/ancho/${id}`,
-      { ancho })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putLargoObra = ({ largo, id }) => {
-  return axios
-    .put(
-      `${API_URL}/api/obras/largo/${id}`,
-      { largo })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putMaterialObra = ({ material, id }) => {
-  return axios
-    .put(
-      `${API_URL}/api/obras/material/${id}`,
-      { material })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putSerieObra = ({ serieId, id }) => {
-  return axios
-    .put(
-      `${API_URL}/api/obras/serieId/${id}`,
-      { serieId })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
 export const deleteImageObra = ({ image, id }) => {
   return axios
     .put(
@@ -151,3 +85,18 @@ export const deleteObra = ({ id }) => {
       return data
     })
 }
+
+// Edición unificada (#33): cambia solo los campos que vengan en `cambios`
+export const updateObra = (id, cambios) => {
+  return axios
+    .put(`${API_URL}/api/obras/${id}`, cambios)
+    .then((response) => response.data)
+}
+
+// Compatibilidad con los formularios actuales del panel (se quitarán con el nuevo panel)
+export const putTitleObra = ({ title, id }) => updateObra(id, { title })
+export const putAltoObra = ({ alto, id }) => updateObra(id, { alto })
+export const putAnchoObra = ({ ancho, id }) => updateObra(id, { ancho })
+export const putLargoObra = ({ largo, id }) => updateObra(id, { largo })
+export const putMaterialObra = ({ material, id }) => updateObra(id, { material })
+export const putSerieObra = ({ serieId, id }) => updateObra(id, { serieId })
