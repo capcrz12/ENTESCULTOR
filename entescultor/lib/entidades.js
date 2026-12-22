@@ -66,11 +66,12 @@ export const esEntidad = (entidad) => Object.hasOwn(ENTIDADES, entidad)
 export const NUEVO = 'nuevo'
 export const rutaEntidad = (entidad, id) => `/gestion/${entidad}${id ? `/${id}` : ''}`
 
-// Dónde se ve cada elemento en la web pública. Una obra se ve dentro de su serie.
+// Dónde se ve cada elemento en la web pública. Una obra se ve dentro de su serie, hasta que tenga
+// su página (#42). Eventos, artículos y críticas abren el carrusel en el elemento (#41).
 export const rutaWeb = (entidad, elemento, serie) => {
   if (entidad === 'obras') return serie ? `/series/${encodeURIComponent(serie)}` : null
   if (entidad === 'series') return `/series/${encodeURIComponent(elemento.name)}`
-  return `/${entidad}`
+  return entidad === 'autor' ? '/autor' : `/${entidad}#${elemento.id}`
 }
 
 // Muchos nombres están guardados en minúsculas

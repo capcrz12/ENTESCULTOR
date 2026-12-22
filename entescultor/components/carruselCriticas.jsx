@@ -5,11 +5,13 @@ import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import React, { useState } from 'react'
 import Slider from 'react-slick'
+import { useElementoEnlazado } from './useElementoEnlazado'
 import VisorImagenes from './visorImagenes'
 import visor from '@/styles/visor.module.css'
 import { imagenCloudinary } from '@/lib/cloudinary'
 
 export default function CarruselCriticas({ criticas }) {
+  const carrusel = useElementoEnlazado(criticas)
   const settings = {
     dots: true,
     infinite: true,
@@ -27,7 +29,7 @@ export default function CarruselCriticas({ criticas }) {
 
   return (
     <>
-      <Slider {...settings} className={styles.seccion}>
+      <Slider ref={carrusel} {...settings} className={styles.seccion}>
         {criticas.map((critica) => (
           <article key={critica.id} className={styles.completo}>
             <h3 className={styles.title}>{critica.autor}</h3>
