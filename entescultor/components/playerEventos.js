@@ -1,10 +1,10 @@
 'use client'
 
 import React, { useState } from 'react'
-import ReactPlayer from 'react-player'
 import 'slick-carousel/slick/slick.css'
 import 'slick-carousel/slick/slick-theme.css'
 import Slider from 'react-slick'
+import VideoEvento from './videoEvento'
 import VisorImagenes from './visorImagenes'
 import visor from '@/styles/visor.module.css'
 import styles from '@/styles/eventos.module.css'
@@ -20,6 +20,9 @@ export default function PlayerEventos({ eventos }) {
     slidesToScroll: 1,
   }
 
+  // Al pasar a otro evento cambia la clave de los vídeos: el que estuviera sonando se para
+  const [paso, setPaso] = useState(0)
+
   // Imágenes de la entrada abierta en el visor y con cuál se abre
   const [ampliada, setAmpliada] = useState(null)
   const ampliar = (evento, indice) => setAmpliada({
@@ -29,7 +32,7 @@ export default function PlayerEventos({ eventos }) {
 
   return (
     <>
-      <Slider {...settings} className={styles.seccion}>
+      <Slider {...settings} className={styles.seccion} beforeChange={() => setPaso((n) => n + 1)}>
         {eventos.map((evento) => (
           <article key={evento.id} className={styles.completo}>
             <h3 className={styles.title}>{evento.title}</h3>
@@ -45,15 +48,13 @@ export default function PlayerEventos({ eventos }) {
                   {evento.enlace}
                 </Link>
               )}
-              {evento.url !== '' && (
-                <div className={styles.divVideo}>
-                  <ReactPlayer
-                    url={evento.url}
-                    className={styles.video}
-                    width="1280"
-                    height="1720"
-                  />
-                </div>
+              {evento.url && (
+                <VideoEvento
+                  key={paso}
+                  url={evento.url}
+                  titulo={evento.title}
+                  portada={evento.images[0]}
+                />
               )}
 
               {evento.images.length !== 0 && (
