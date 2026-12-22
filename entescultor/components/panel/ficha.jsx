@@ -53,6 +53,8 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
   const [fallo, setFallo] = useState('')
   // Lo que se está haciendo al guardar («Subiendo foto 2 de 5…»), o ''
   const [progreso, setProgreso] = useState('')
+  // La foto que se está subiendo: { url, parte, total }, con lo que lleva esa y lo que llevan todas
+  const [subida, setSubida] = useState(null)
   const [eliminando, setEliminando] = useState(false)
 
   const cambiados = camposCambiados(entidad, datos, inicial)
@@ -94,11 +96,15 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
       let subidas = 0
       for (const [i, { archivo }] of fotos.entries()) {
         if (!archivo) continue
-        subidas++
+        const { url } = fotos[i]
+        const anteriores = subidas++
+        const avanzar = (parte) => setSubida({ url, parte, total: (anteriores + parte) / porSubir })
+        avanzar(0)
         setProgreso(porSubir > 1 ? `Subiendo foto ${subidas} de ${porSubir}…` : 'Subiendo la foto…')
-        fotos[i] = { url: await uploadToCloudinary(archivo, entidad) }
+        fotos[i] = { url: await uploadToCloudinary(archivo, entidad, avanzar) }
         setDatos((previos) => ({ ...previos, fotos: [...fotos] }))
       }
+      setSubida(null)
       setProgreso('Guardando…')
 
       const cuerpo = aPeticion(entidad, { ...datos, fotos }, cambiados)
@@ -125,6 +131,7 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
       }
     } catch (error) {
       console.error(error)
+      setSubida(null)
       setProgreso('')
       setFallo(`No se ha podido guardar. ${error.response?.data?.error || (error.response ? '' : error.message)}`.trim())
     }
@@ -182,6 +189,7 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
           ) : (
             <FotosFicha
               fotos={datos.fotos}
+              subida={subida}
               cambiar={(fotos) => cambiar('fotos', { fotos })}
               unica={ENTIDADES[entidad].fotos === 'image'}
               puedeQuitar={entidad !== 'autor'}
@@ -231,6 +239,7 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
 
       {(esNuevo || sucio) && (
         <div className={styles.guardar}>
+          {subida && <progress className={styles.avance} aria-label='Subida de las fotos' value={subida.total} />}
           <p role={fallo ? 'alert' : 'status'}>
             {fallo || progreso || (esNuevo ? `No se publica hasta que ${la === 'el' ? 'lo' : 'la'} guardes` : `Has cambiado: ${enumerar(cambiados.map(nombreCampo))}`)}
           </p>
