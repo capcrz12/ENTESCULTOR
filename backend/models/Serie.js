@@ -1,7 +1,7 @@
 const {model, Schema} = require('mongoose')
 
 const seriesSchema = new Schema({
-  name: String,
+  name: { type: String, required: [true, 'El nombre es obligatorio'], trim: true, maxlength: [100, 'Es demasiado largo (máximo 100 caracteres)'] },
   image: String,
   obras: [{
     type: Schema.Types.ObjectId,

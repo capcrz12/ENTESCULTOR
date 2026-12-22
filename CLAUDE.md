@@ -51,6 +51,6 @@ Variables de entorno, en `.env` y nunca en el repo:
 
 - No leas, edites ni subas `.env` ni secretos.
 - CSS **mobile-first**: estilos base para móvil y `@media (min-width: …)` para pantallas grandes (#59). Menú móvil: overlay a pantalla completa (#60).
-- Los endpoints `PUT` del backend se están unificando (#33): no añadas nuevos endpoints `PUT /campo/:id` por campo.
+- Para editar una entidad usa su `PUT /:id` unificado (#33): acepta un objeto parcial, solo cambia los campos de su lista blanca y valida con el esquema del modelo (`runValidators`). En el frontend, `updateObra(id, cambios)`, `updateSerie`, etc. No añadas endpoints `PUT /campo/:id`; los antiguos siguen solo hasta el nuevo panel. Las imágenes tienen sus propios endpoints.
 - Las funciones de `services/` deben devolver la promesa (`return axios…`) y el panel no debe mostrar éxito si la petición falla (#24).
 - No subas dependencias de versión mayor sin un issue que lo pida (#29).

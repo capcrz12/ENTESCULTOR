@@ -1,6 +1,7 @@
 const seriesRouter = require('express').Router()
 const Serie = require('../models/Serie')
 const userExtractor = require('../middlewares/userExtractor')
+const { actualizarConCampos } = require('../camposPermitidos')
 const { esImagenPropia } = require('../cloudinaryConfig')
 
 
@@ -93,6 +94,10 @@ seriesRouter.put(
     }
   }
 )
+
+// Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
+// Las imágenes se cambian con sus propios endpoints.
+seriesRouter.put('/:id', userExtractor, actualizarConCampos(Serie, ['name']))
 
 seriesRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params

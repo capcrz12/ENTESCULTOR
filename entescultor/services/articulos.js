@@ -21,46 +21,6 @@ export const createArticulo = async ({ titulo, fecha, texto, image, url }) => {
     })
 }
 
-export const putTitleArticulo = ({ title, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/articulos/title/${id}`, { title })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putFechaArticulo = ({ fecha, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/articulos/fecha/${id}`, { fecha })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putTextoArticulo = ({ texto, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/articulos/texto/${id}`, { texto })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const putUrlArticulo = ({ url, id }) => {
-
-  return axios
-    .put(`${API_URL}/api/articulos/url/${id}`, { url })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
 export const putImageArticulo = async ({ image, id }) => {
 
   const urlImagen = await subirImagen(image, 'articulos')
@@ -82,3 +42,16 @@ export const deleteArticulo = ({ id }) => {
       return data
     })
 }
+
+// Edición unificada (#33): cambia solo los campos que vengan en `cambios`
+export const updateArticulo = (id, cambios) => {
+  return axios
+    .put(`${API_URL}/api/articulos/${id}`, cambios)
+    .then((response) => response.data)
+}
+
+// Compatibilidad con los formularios actuales del panel (se quitarán con el nuevo panel)
+export const putTitleArticulo = ({ title, id }) => updateArticulo(id, { title })
+export const putFechaArticulo = ({ fecha, id }) => updateArticulo(id, { fecha })
+export const putTextoArticulo = ({ texto, id }) => updateArticulo(id, { texto })
+export const putUrlArticulo = ({ url, id }) => updateArticulo(id, { url })

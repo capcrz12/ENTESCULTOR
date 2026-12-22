@@ -1,6 +1,7 @@
 const eventosRouter = require('express').Router()
 const Evento = require('../models/Evento')
 const userExtractor = require('../middlewares/userExtractor')
+const { actualizarConCampos } = require('../camposPermitidos')
 const deleteImage = require('./deleteImage')
 const { esImagenPropia } = require('../cloudinaryConfig')
 
@@ -125,6 +126,10 @@ eventosRouter.put('/uploadImage/:id', userExtractor, async (request, response, n
     response.json(result)
   } catch(err) { next(err)}
 })
+
+// Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
+// Las imágenes se cambian con sus propios endpoints.
+eventosRouter.put('/:id', userExtractor, actualizarConCampos(Evento, ['title', 'fecha', 'nota', 'url', 'enlace']))
 
 eventosRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params

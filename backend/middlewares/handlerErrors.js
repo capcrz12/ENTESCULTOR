@@ -1,9 +1,18 @@
 const ERROR_HANDLERS = {
-  CastError: res =>
-    res.status(400).send({ error: 'El identificador no tiene un formato válido' }),
+  CastError: (res, error) =>
+    res.status(400).send({
+      error: error.kind === 'ObjectId'
+        ? 'El identificador no tiene un formato válido'
+        : `El campo ${error.path} no tiene un formato válido`
+    }),
 
-  ValidationError: (res, { message }) =>
-    res.status(409).send({ error: message }),
+  // Validación del esquema (#33): se devuelven los mensajes de cada campo, ya en español
+  ValidationError: (res, error) =>
+    res.status(400).send({
+      error: Object.values(error.errors || {}).map((e) => e.kind === 'ObjectId' || e.name === 'CastError'
+        ? `El campo ${e.path} no tiene un formato válido`
+        : e.message).join('. ') || error.message
+    }),
 
   JsonWebTokenError: res =>
     res.status(401).json({ error: 'El token de sesión no es válido. Vuelve a iniciar sesión' }),

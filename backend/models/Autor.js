@@ -1,7 +1,7 @@
 const {model, Schema} = require('mongoose')
 
 const autorSchema = new Schema({
-  texto: String,
+  texto: { type: String, trim: true, maxlength: [50000, 'Es demasiado largo (máximo 50000 caracteres)'] },
   image: String
 })
 
