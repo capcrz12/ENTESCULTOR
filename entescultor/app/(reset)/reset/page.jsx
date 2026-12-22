@@ -1,11 +1,12 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { use, useEffect, useState } from 'react'
 import ResetPasswordForm from '@/components/resetPasswordForm'
 import { checkToken } from '@/services/login'
 
 const ResetPasswordPage = ({ searchParams }) => {
-  const { token } = searchParams
+  // Desde Next 15 searchParams llega como promesa (#85)
+  const { token } = use(searchParams)
   const [isValid, setIsValid] = useState(false)
   const [loading, setLoading] = useState(true)
 

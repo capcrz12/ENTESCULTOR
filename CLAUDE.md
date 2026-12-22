@@ -13,7 +13,7 @@ Monorepo con workspaces de npm (`package.json` raíz):
   - `components/`: componentes y formularios del panel. `services/*.js`: llamadas axios al backend. `styles/*.module.css`: CSS Modules.
 - `backend/`: API **Express + Mongoose** (MongoDB Atlas). Entrada: `backend/api/index.js`.
   - `controllers/`, `models/`, `middlewares/userExtractor.js` (JWT), `cloudinaryConfig.js`.
-- **Sesión del panel (#32):** el backend la pone en una cookie httpOnly `sesion` (`backend/sesion.js`). El navegador llama a la API en el propio dominio de la web (`/api/*`), y el `rewrite` de `next.config.js` la reenvía al backend, así la cookie es de primera parte. En los servicios, usa `API_URL` de `services/api.js` (relativa en el navegador, absoluta en el servidor) y no añadas cabeceras `Authorization`. `middleware.js` y `app/(gestion)/gestion/page.jsx` protegen `/gestion`; el login está en `/gestion/login`.
+- **Sesión del panel (#32):** el backend la pone en una cookie httpOnly `sesion` (`backend/sesion.js`). El navegador llama a la API en el propio dominio de la web (`/api/*`), y el `rewrite` de `next.config.js` la reenvía al backend, así la cookie es de primera parte. En los servicios, usa `API_URL` de `services/api.js` (relativa en el navegador, absoluta en el servidor) y no añadas cabeceras `Authorization`. `proxy.js` (el antiguo `middleware.js`, #85) y `app/(gestion)/gestion/page.jsx` protegen `/gestion`; el login está en `/gestion/login`.
 - Las imágenes viven en **Cloudinary**: el panel las sube desde el navegador con una firma del backend (`POST /api/uploads/signature`, #30) y luego manda las URLs a la API (JSON, sin multer). Al quitar una imagen, `controllers/deleteImage.js` la borra de Cloudinary si nada más la usa.
 
 ## Despliegue (importante)
@@ -27,7 +27,7 @@ Monorepo con workspaces de npm (`package.json` raíz):
 ```bash
 npm install                     # en la raíz (instala ambos workspaces)
 npm run dev   -w entescultor    # frontend en http://localhost:3000
-npm run build -w entescultor    # build de producción (incluye ESLint; necesita NEXT_PUBLIC_API_URL,
+npm run build -w entescultor    # build de producción (desde Next 16 no pasa ESLint; necesita NEXT_PUBLIC_API_URL,
                                 # sin backend real basta una API simulada que devuelva [])
 npm run dev   -w backend        # backend local con nodemon (npm run start -w backend, sin recarga)
 npm run lint                    # ESLint en todo el repo (.eslintrc.js: 2 espacios, comillas simples, sin punto y coma)
