@@ -8,7 +8,8 @@ const userExtractor = require('../middlewares/userExtractor')
 const limiteIntentos = require('../middlewares/limiteIntentos')
 const { DURACION_SEGUNDOS, ponerCookieSesion, borrarCookieSesion } = require('../sesion')
 
-// Máximo de intentos seguidos (#32): 5 logins fallidos cada 15 minutos por IP y usuario,
+// Máximo de intentos seguidos (#32): 5 logins cada 15 minutos por IP y usuario (uno correcto
+// borra el contador, así que en la práctica son 5 fallos seguidos),
 // y 5 correos de recuperación por hora por IP y correo, con un máximo de 20 por IP (#108)
 const limiteLogin = limiteIntentos({
   prefijo: 'login',
@@ -82,8 +83,8 @@ loginRouter.post('/', limiteLogin, async (request, response, next) => {
       ? false
       : await bcrypt.compare(password, usuario.passwordHash)
 
+    // El intento ya se ha contado al llegar (#115); un login correcto borra el contador
     if (!(usuario && passwordCorrecto)) {
-      await request.limite.contar()
       return response.status(401).json({
         error: 'Usuario o contraseña inválido'
       })
@@ -167,8 +168,6 @@ loginRouter.post('/email', limiteEmailPorIp, limiteEmail, async (request, respon
     if (typeof email !== 'string' || !email.trim()) {
       return response.status(400).json({ error: 'Indica el correo electrónico' })
     }
-    await Promise.all([request.limite.contar(), request.limiteIp.contar()])
-
     const usuario = await Usuario.findOne({ email })
     if (usuario) await enviarCorreoRecuperacion(usuario, email)
 
