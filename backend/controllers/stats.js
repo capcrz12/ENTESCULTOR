@@ -25,7 +25,8 @@ const statsRouter = express.Router()
 // sendBeacon manda el cuerpo como text/plain: así no hace falta preflight
 statsRouter.use(express.text({ type: 'text/plain', limit: '4kb' }))
 
-// Una persona navegando genera unas decenas de avisos por hora: esto solo frena el abuso
+// Una persona navegando genera unas decenas de avisos por hora: esto solo frena el abuso.
+// Cuenta cada aviso al llegar, también los que luego se ignoran (bots, rutas no válidas) (#115)
 const limiteStats = limiteIntentos({ prefijo: 'stats', maximo: 600, ventanaMs: 60 * 60 * 1000 })
 
 // --- Utilidades ---------------------------------------------------------------------------
@@ -207,7 +208,6 @@ statsRouter.post('/hit', limiteStats, async (request, response, next) => {
     const datos = leerCuerpo(request)
     const pagina = contable(request) ? await leerPagina(datos.ruta) : null
     if (!pagina) return response.status(204).end()
-    await request.limite.contar()
 
     const { fecha, hora } = enMadrid()
     const sal = await salDelDia(fecha)
@@ -267,14 +267,12 @@ statsRouter.post('/evento', limiteStats, async (request, response, next) => {
     if (nombre === 'tiempo') {
       const segundos = Math.round(Number(datos.ms) / 1000)
       if (!Number.isFinite(segundos) || segundos < 1) return response.status(204).end()
-      await request.limite.contar()
       // Un tramo más de la misma visita (se volvió a la pestaña) suma tiempo, pero no otra muestra
       const inc = { tiempoTotal: Math.min(segundos, TIEMPO_MAXIMO_S), tiempoMuestras: datos.continua === true ? 0 : 1 }
       await Promise.all([sumar({ fecha, ruta: '*' }, inc, { tipo: 'total' }), sumar({ fecha, ruta: pagina.ruta }, inc, alCrear)])
       return response.status(204).end()
     }
 
-    await request.limite.contar()
     const inc = { [`eventos.${nombre}`]: 1 }
     const sumas = [sumar({ fecha, ruta: '*' }, inc, { tipo: 'total' }), sumar({ fecha, ruta: pagina.ruta }, inc, alCrear)]
     // Las fotos ampliadas también se cuentan por obra (ranking del dashboard)
