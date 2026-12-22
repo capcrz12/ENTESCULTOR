@@ -1,9 +1,16 @@
 .layout {
   height: 100vh;
-  width: 100vw;
+  width: 100%;
+  margin: 0;
   background-color: aliceblue;
   color: black;
   overflow-x: hidden;
+}
+
+/* Los elementos del panel se colocan en absoluto: toman como referencia lo que hay bajo el menú */
+.contenido {
+  position: relative;
+  height: 100vh;
 }
 
 .pagina {
@@ -162,11 +169,14 @@
   margin-top: 80px;
 }
 
-.obrasSinSerie {
-  position: absolute;
-  top: 20vh;
-  left: 35vw;
-  width: 20vw;
+/* En pantallas pequeñas, encima de los botones y no tapándolos */
+@media (min-width: 1024px) {
+  .obrasSinSerie {
+    position: absolute;
+    top: 20vh;
+    left: 35vw;
+    width: 20vw;
+  }
 }
 
 .fotgot {

@@ -7,14 +7,16 @@ Los textos de la web, los mensajes de commit, los issues y los PR se escriben **
 
 Monorepo con workspaces de npm (`package.json` raíz):
 
-- `entescultor/`: frontend en **Next.js 13 (App Router)** y React 18.
+- `entescultor/`: frontend en **Next.js 16 (App Router)** y React 19.
   - `app/(pagina)/…`: web pública (inicio, autor, series, eventos, críticas, artículos).
-  - `app/(gestion)/gestion/page.jsx` + `components/gestion.jsx`: panel interno (web de gestión).
+  - `app/(gestion)/gestion/(panel)/`: panel interno (web de gestión), con el menú de `components/menuPanel.jsx`.
+    `/gestion` es el dashboard (#64: `components/dashboard.jsx`, gráficas en `components/estadisticas/`), `/gestion/contenido`
+    los formularios de siempre (`components/gestion.jsx`; `?accion=crear-obra` abre uno) y `/gestion/estadisticas/obras/[id]` el detalle de una obra.
   - `components/`: componentes y formularios del panel. `services/*.js`: llamadas axios al backend. `styles/*.module.css`: CSS Modules.
 - `backend/`: API **Express + Mongoose** (MongoDB Atlas). Entrada: `backend/api/index.js`.
   - `controllers/`, `models/`, `middlewares/userExtractor.js` (JWT), `cloudinaryConfig.js`.
-- **Sesión del panel (#32):** el backend la pone en una cookie httpOnly `sesion` (`backend/sesion.js`). El navegador llama a la API en el propio dominio de la web (`/api/*`), y el `rewrite` de `next.config.js` la reenvía al backend, así la cookie es de primera parte. En los servicios, usa `API_URL` de `services/api.js` (relativa en el navegador, absoluta en el servidor) y no añadas cabeceras `Authorization`. `proxy.js` (el antiguo `middleware.js`, #85) y `app/(gestion)/gestion/page.jsx` protegen `/gestion`; el login está en `/gestion/login`.
-- **Analítica de visitas (#63):** `components/seguimientoVisitas.jsx` (en el layout público) y `lib/estadisticas.js` mandan cada vista y algunos eventos con `sendBeacon` a `/api/stats/hit` y `/api/stats/evento`. `controllers/stats.js` los suma por día y página (`StatsDia`), sin IP ni cookies, y sin contar bots ni visitas con sesión del panel. La lectura (`GET /api/stats/resumen`, `/series`, `/obras`) pide sesión. Para un evento nuevo, añádelo a `EVENTOS` en el controlador.
+- **Sesión del panel (#32):** el backend la pone en una cookie httpOnly `sesion` (`backend/sesion.js`). El navegador llama a la API en el propio dominio de la web (`/api/*`), y el `rewrite` de `next.config.js` la reenvía al backend, así la cookie es de primera parte. En los servicios, usa `API_URL` de `services/api.js` (relativa en el navegador, absoluta en el servidor) y no añadas cabeceras `Authorization`. `proxy.js` (el antiguo `middleware.js`, #85) protege todo `/gestion` y cada página nueva del panel debe empezar con `await exigirSesion()` (`lib/sesionServidor.js`); el login está en `/gestion/login`.
+- **Analítica de visitas (#63):** `components/seguimientoVisitas.jsx` (en el layout público) y `lib/estadisticas.js` mandan cada vista y algunos eventos con `sendBeacon` a `/api/stats/hit` y `/api/stats/evento`. `controllers/stats.js` los suma por día y página (`StatsDia`), sin IP ni cookies, y sin contar bots ni visitas con sesión del panel. La lectura (`GET /api/stats/resumen`, `/series`, `/obras`, `/obras/:id`) pide sesión. Para un evento nuevo, añádelo a `EVENTOS` en el controlador.
 - Las imágenes viven en **Cloudinary**: el panel las sube desde el navegador con una firma del backend (`POST /api/uploads/signature`, #30) y luego manda las URLs a la API (JSON, sin multer). Al quitar una imagen, `controllers/deleteImage.js` la borra de Cloudinary si nada más la usa.
 
 ## Despliegue (importante)

@@ -1,0 +1,639 @@
+/* Panel interno: menú y dashboard (#64). Mobile-first. */
+
+/* --- Menú ------------------------------------------------------------------------------- */
+.menu,
+.panel {
+  --superficie: #fff;
+  --tinta: #191919;
+  --tinta-suave: #5c5c5c;
+  --linea: #e2e6ea;
+  --datos: #257de0;
+  --datos-suave: #c6d3e2;
+  --enlace: #1b64be;
+
+  box-sizing: border-box;
+  color: var(--tinta);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 0 8px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linea);
+}
+
+.marca {
+  display: none;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.enlaces {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.enlace,
+.salir {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.enlace[aria-current] {
+  background: aliceblue;
+  color: var(--enlace);
+  font-weight: 600;
+}
+
+/* --- Página ----------------------------------------------------------------------------- */
+.panel {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+  line-height: 1.45;
+}
+
+.panel *,
+.panel *::before {
+  box-sizing: border-box;
+}
+
+.panel h1,
+.panel h2,
+.panel h3,
+.panel p,
+.panel ul,
+.panel ol,
+.panel dl,
+.panel dd {
+  margin: 0;
+  padding: 0;
+}
+
+.panel ul,
+.panel ol {
+  list-style: none;
+}
+
+.panel h1 {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.panel a {
+  color: var(--enlace);
+}
+
+.panel a:focus-visible,
+.panel button:focus-visible,
+.panel summary:focus-visible,
+.menu a:focus-visible,
+.menu button:focus-visible,
+.grafica:focus-visible {
+  outline: 2px solid var(--datos);
+  outline-offset: 2px;
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.accesos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.panel .boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.filtros {
+  margin: 16px 0;
+}
+
+.selector {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  background: var(--superficie);
+}
+
+.selector button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  cursor: pointer;
+}
+
+.selector button[aria-pressed='true'] {
+  background: #deebfa;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+/* Mientras llegan los datos del nuevo periodo se siguen viendo los anteriores */
+.atenuado {
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+.nota {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+/* --- Tarjetas de cifras ----------------------------------------------------------------- */
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.tarjeta,
+.bloque {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Si queda una suelta al final, ocupa toda la fila */
+.tarjeta:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.tarjetaNombre {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.cifra {
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.cambio {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sube {
+  color: #006c10;
+}
+
+.baja {
+  color: #b3261e;
+}
+
+.igual {
+  color: var(--tinta-suave);
+}
+
+/* --- Bloques ---------------------------------------------------------------------------- */
+.rejillaBloques {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bloque h2 {
+  font-size: 1.05rem;
+}
+
+.bloque h2 + .nota {
+  margin-top: -10px;
+}
+
+.bloque h3 {
+  margin-top: 8px;
+  font-size: 0.95rem;
+}
+
+.bloque > .boton {
+  align-self: flex-start;
+}
+
+.vacio {
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.panel .seccion {
+  margin-top: 32px;
+  font-size: 1.25rem;
+}
+
+/* --- Gráfica de evolución --------------------------------------------------------------- */
+.grafica {
+  position: relative;
+  border-radius: 4px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.grafica svg {
+  position: absolute;
+  inset: 0;
+}
+
+.rejilla {
+  stroke: #e7e7e7;
+}
+
+.eje {
+  stroke: #c2c2c2;
+}
+
+.guia {
+  stroke: #8a8a8a;
+}
+
+.textoEje {
+  fill: var(--tinta-suave);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.textoMaximo {
+  fill: var(--tinta);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.linea {
+  fill: none;
+  stroke: var(--datos);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.area {
+  fill: var(--datos);
+  opacity: 0.1;
+}
+
+.punto {
+  fill: var(--datos);
+  stroke: var(--superficie);
+  stroke-width: 2;
+}
+
+.recuadro {
+  position: absolute;
+  top: 8px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  background: var(--superficie);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  color: var(--tinta-suave);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.recuadro strong {
+  color: var(--tinta);
+  font-size: 1rem;
+}
+
+.picos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.picos li {
+  padding-left: 12px;
+  border-left: 3px solid var(--datos);
+}
+
+.tabla summary {
+  display: inline-block;
+  padding: 10px 0;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.tabla > div {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabla th,
+.tabla td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+}
+
+.tabla th::first-letter,
+.tabla td::first-letter {
+  text-transform: uppercase;
+}
+
+.tabla th:last-child,
+.tabla td:last-child {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* --- Columnas (día de la semana y hora) ------------------------------------------------- */
+.lectura {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 0.875rem;
+}
+
+.lectura > span:first-child {
+  color: var(--tinta-suave);
+}
+
+.panel .columnas {
+  display: flex;
+  padding-top: 8px;
+}
+
+.columnas li {
+  flex: 1;
+  min-width: 0;
+}
+
+.carril {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 72px;
+  padding: 0 1px;
+  border-bottom: 1px solid #c2c2c2;
+}
+
+.columna {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--datos-suave);
+}
+
+.destacada {
+  background: var(--datos);
+}
+
+.columnas li:hover .columna {
+  filter: brightness(0.88);
+}
+
+.etiqueta {
+  display: block;
+  height: 1.4em;
+  color: var(--tinta-suave);
+  font-size: 0.75rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* --- Rankings --------------------------------------------------------------------------- */
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lista li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.miniatura {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--linea);
+  object-fit: cover;
+}
+
+.fila {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.nombre {
+  overflow-wrap: anywhere;
+}
+
+.nombre small {
+  margin-left: 8px;
+  color: var(--tinta-suave);
+}
+
+.valor {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.valor small {
+  margin-right: 10px;
+  color: var(--tinta-suave);
+}
+
+.pista {
+  grid-column: 1 / -1;
+  height: 6px;
+}
+
+.pista > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--datos);
+}
+
+.verTodo {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--enlace);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* --- Contenido -------------------------------------------------------------------------- */
+.contadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 12px;
+}
+
+.contadores > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.contadores dt {
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.contadores dd {
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+
+.avisos,
+.actividad {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.avisos li {
+  display: flex;
+  gap: 10px;
+}
+
+.avisos div {
+  display: flex;
+  flex-direction: column;
+}
+
+.avisos small,
+.actividad small {
+  color: var(--tinta-suave);
+}
+
+.actividad li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.actividad small {
+  flex: none;
+}
+
+/* --- Detalle de una obra ---------------------------------------------------------------- */
+.volver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.tituloObra {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tituloObra img {
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+@media (min-width: 640px) {
+  .menu {
+    gap: 24px;
+    padding: 0 24px;
+  }
+
+  .marca {
+    display: block;
+  }
+
+  .panel {
+    padding: 24px 24px 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tarjetas {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .tarjeta:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .rejillaBloques {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .ancho {
+    grid-column: 1 / -1;
+  }
+}
