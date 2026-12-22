@@ -47,7 +47,7 @@ export default function ObrasSinSerieForm ({ handleObrasSinSerie, setExito, obra
                   <label className={styles.serie} key={obra.id}>
                     <article>
                       <div className={styles.obra} >
-                        <img alt='No disponible' src={`${obra.url}`} className={styles.image} />
+                        <img alt='No disponible' src={obra.images?.[0]} className={styles.image} />
                         <h2 className={styles.texto}>{obra.title}</h2>
                       </div>
                     </article>

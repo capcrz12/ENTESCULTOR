@@ -1,0 +1,36 @@
+// Fechas del panel (#64), como texto 'AAAA-MM-DD' en hora de Madrid, igual que las guarda la analítica
+const formatoMadrid = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
+})
+export const fechaEnMadrid = (momento = new Date()) => formatoMadrid.format(momento)
+
+// A mediodía UTC, para que sumar días no dependa de los cambios de hora
+const aDate = (fecha) => new Date(`${fecha}T12:00:00Z`)
+
+export const sumarDias = (fecha, dias) => {
+  const d = aDate(fecha)
+  d.setUTCDate(d.getUTCDate() + dias)
+  return d.toISOString().slice(0, 10)
+}
+export const diasEntre = (desde, hasta) => Math.round((aDate(hasta) - aDate(desde)) / (24 * 60 * 60 * 1000))
+
+// Lunes = 0 … domingo = 6
+export const diaSemana = (fecha) => (aDate(fecha).getUTCDay() + 6) % 7
+
+const formatos = {
+  corta: new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+  larga: new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }),
+  completa: new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+}
+export const fechaCorta = (fecha) => formatos.corta.format(aDate(fecha))
+export const fechaLarga = (fecha) => formatos.larga.format(aDate(fecha))
+export const fechaCompleta = (fecha) => formatos.completa.format(aDate(fecha))
+
+// Los eventos guardan la fecha como 'DD/MM/AAAA'. Devuelve 'AAAA-MM-DD' o null si no se entiende
+export const leerFechaEvento = (texto) => {
+  const partes = String(texto || '').match(/^\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})/)
+  if (!partes) return null
+  const fecha = `${partes[3]}-${partes[2].padStart(2, '0')}-${partes[1].padStart(2, '0')}`
+  const d = aDate(fecha)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === fecha ? fecha : null
+}

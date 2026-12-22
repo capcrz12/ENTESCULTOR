@@ -27,8 +27,17 @@ import { getAllArticulos } from '@/services/articulos'
 import { getAllEventos } from '@/services/eventos'
 import { getAllCriticas } from '@/services/criticas'
 
+// Formularios que se pueden abrir desde la URL (/gestion/contenido?accion=…)
+const ACCIONES = {
+  'crear-obra': 2,
+  'crear-articulo': 4,
+  'crear-evento': 5,
+  'modificar-obra': 8,
+  'obras-sin-serie': 18,
+}
+
 export default function Gestion({
-  handleLogout,
+  accionInicial,
   initialSeries,
   initialObras,
   initialAutor,
@@ -36,15 +45,16 @@ export default function Gestion({
   initialEventos,
   initialCriticas,
 }) {
-  const [opcion, setOpcion] = useState(0)
+  const [opcion, setOpcion] = useState(ACCIONES[accionInicial] || 0)
   const [exito, setExito] = useState('')
-  const [obrasSinSerie, setObrasSinSerie] = useState([])
   const [series, setSeries] = useState(initialSeries)
   const [obras, setObras] = useState(initialObras)
   const [autor, setAutor] = useState(initialAutor)
   const [articulos, setArticulos] = useState(initialArticulos)
   const [eventos, setEventos] = useState(initialEventos)
   const [criticas, setCriticas] = useState(initialCriticas)
+  // Obras "huérfanas": sin serie no se ven en la web
+  const obrasSinSerie = obras.filter((obra) => !obra.serieId)
 
   const handleCrearSerie = () => {
     setOpcion(opcion != 1 ? 1 : 0)
@@ -86,13 +96,6 @@ export default function Gestion({
 
   const handleEliminarSerie = () => {
     setOpcion(opcion != 13 ? 13 : 0)
-
-    // Una vez borrada una serie, se comprueba si las obras que le pertenecían se quedan "huérfanas de serie"
-    setObrasSinSerie(
-      obras.filter((obra) => {
-        return obra.serieId === null
-      })
-    )
   }
   const handleEliminarObra = () => {
     setOpcion(opcion != 14 ? 14 : 0)
@@ -129,11 +132,6 @@ export default function Gestion({
         getAllCriticas(),
       ])
 
-      setObrasSinSerie(
-        obras.filter((obra) => {
-          return obra.serieId === null
-        })
-      )
       setSeries(newSeries)
       setObras(newObras)
       setAutor(newAutor)
@@ -153,9 +151,6 @@ export default function Gestion({
       <div className={styles.botones}>
         <button className={styles.cerrar} onClick={handleRecargarDatos}>
           Actualizar datos
-        </button>
-        <button className={styles.cerrar} onClick={handleLogout}>
-          Cerrar Sesión
         </button>
       </div>
       <div className={styles.opciones}>

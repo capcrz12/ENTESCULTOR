@@ -5,7 +5,7 @@
 // No se guarda la IP ni nada que identifique a nadie: los visitantes únicos se cuentan con una
 // huella que lleva una sal diaria aleatoria, y la sal y las huellas se borran al día siguiente.
 // No cuentan los bots ni las visitas con sesión del panel abierta (el propio autor).
-// Los datos se leen solo con sesión (GET /resumen, /obras, /series) para el dashboard (#64).
+// Los datos se leen solo con sesión (GET /resumen, /obras, /obras/:id, /series) para el dashboard (#64).
 const crypto = require('crypto')
 const express = require('express')
 const jwt = require('jsonwebtoken')
@@ -326,6 +326,16 @@ const sumarMapa = (destino, mapa, conDesclave = false) => {
   return destino
 }
 const ordenar = (mapa) => Object.fromEntries(Object.entries(mapa).sort((a, b) => b[1] - a[1]))
+// La clave con más visitas de un mapa: { nombre, visitas } o null si está vacío
+const principal = (mapa) => {
+  const [mayor] = [...(mapa || [])].sort((a, b) => b[1] - a[1])
+  return mayor ? { nombre: mayor[0], visitas: mayor[1] } : null
+}
+const diasDelPeriodo = ({ desde, hasta }) => {
+  const dias = []
+  for (let f = desde; f <= hasta; f = diaSiguiente(f)) dias.push(f)
+  return dias
+}
 const media = (total, muestras) => (muestras ? Math.round(total / muestras) : 0)
 
 // Lo que aparece a la vez en el resumen, en las series y en las obras
@@ -341,11 +351,20 @@ const acumular = (acumulado, doc) => {
 const vacio = () => ({ vistas: 0, visitantes: 0, entradas: 0, tiempoTotal: 0, tiempoMuestras: 0, eventos: {} })
 const publico = ({ tiempoTotal, tiempoMuestras, ...resto }) => ({ ...resto, tiempoMedio: media(tiempoTotal, tiempoMuestras) })
 
+// Primer día con datos: antes de él no hay visitas que comparar ni que dibujar
+const primerDiaConDatos = async () => {
+  const primero = await StatsDia.findOne({ tipo: 'total' }, { fecha: 1 }).sort({ fecha: 1 })
+  return primero?.fecha || null
+}
+
 statsRouter.get('/resumen', userExtractor, async (request, response, next) => {
   try {
     const periodo = leerPeriodo(request, response)
     if (!periodo) return
-    const docs = await StatsDia.find({ fecha: { $gte: periodo.desde, $lte: periodo.hasta }, tipo: { $ne: 'obra' } })
+    const [docs, primerDia] = await Promise.all([
+      StatsDia.find({ fecha: { $gte: periodo.desde, $lte: periodo.hasta }, tipo: { $ne: 'obra' } }),
+      primerDiaConDatos(),
+    ])
 
     const total = vacio()
     const mapas = { porFuente: {}, porReferrer: {}, porPais: {}, porDispositivo: {}, porIdioma: {} }
@@ -357,7 +376,13 @@ statsRouter.get('/resumen', userExtractor, async (request, response, next) => {
         acumular(total, doc)
         for (const nombre of Object.keys(mapas)) sumarMapa(mapas[nombre], doc[nombre], nombre === 'porReferrer')
         for (const [hora, n] of doc.porHora) porHora[Number(hora)] += n
-        porDia.set(doc.fecha, { fecha: doc.fecha, vistas: doc.vistas, visitantes: doc.visitantesUnicos })
+        porDia.set(doc.fecha, {
+          fecha: doc.fecha,
+          vistas: doc.vistas,
+          visitantes: doc.visitantesUnicos,
+          entradas: doc.entradas,
+          fuentePrincipal: principal(doc.porFuente), // de dónde vino cada pico
+        })
       } else {
         const pagina = paginas.get(doc.ruta) || { ruta: doc.ruta, tipo: doc.tipo, refId: doc.refId, ...vacio() }
         paginas.set(doc.ruta, acumular(pagina, doc))
@@ -365,16 +390,19 @@ statsRouter.get('/resumen', userExtractor, async (request, response, next) => {
     }
 
     // Todos los días del periodo, también los que no tuvieron visitas (para la gráfica)
-    const dias = []
-    for (let f = periodo.desde; f <= periodo.hasta; f = diaSiguiente(f)) dias.push(porDia.get(f) || { fecha: f, vistas: 0, visitantes: 0 })
+    const dias = diasDelPeriodo(periodo).map((fecha) =>
+      porDia.get(fecha) || { fecha, vistas: 0, visitantes: 0, entradas: 0, fuentePrincipal: null })
     // Lunes = 0 … domingo = 6
     const porDiaSemana = Array(7).fill(0)
     for (const d of dias) porDiaSemana[(new Date(`${d.fecha}T12:00:00Z`).getUTCDay() + 6) % 7] += d.vistas
 
     response.json({
       ...periodo,
+      primerDia,
       // visitantes: suma de los únicos de cada día (quien vuelve otro día cuenta otra vez)
       ...publico(total),
+      // tiempoMedio es por página; este, por visita completa (segundos)
+      tiempoPorVisita: media(total.tiempoTotal, total.entradas),
       paginasPorVisita: total.entradas ? Math.round((total.vistas / total.entradas) * 10) / 10 : 0,
       porDia: dias,
       porDiaSemana,
@@ -426,6 +454,49 @@ statsRouter.get('/obras', userExtractor, async (request, response, next) => {
       if (obra) obra.imagenesAmpliadas += doc.eventos?.get('imagen_ampliada') || 0
     }
     response.json({ ...periodo, obras: [...porObra.values()].sort((a, b) => b.imagenesAmpliadas - a.imagenesAmpliadas) })
+  } catch (error) {
+    next(error)
+  }
+})
+
+// Detalle de una obra: sus fotos ampliadas día a día y, como la obra se ve dentro de la página de su
+// serie (hasta que tenga la suya, #42), las visitas de la serie y de dónde llegan
+statsRouter.get('/obras/:id', userExtractor, async (request, response, next) => {
+  try {
+    const { id } = request.params
+    if (!isValidObjectId(id)) return response.status(400).json({ error: 'El id de la obra no es válido' })
+    const periodo = leerPeriodo(request, response)
+    if (!periodo) return
+    const obra = await Obra.findById(id, { title: 1, images: { $slice: 1 }, serieId: 1 }).populate('serieId', { name: 1 })
+    if (!obra) return response.status(404).json({ error: 'La obra no existe' })
+
+    const fecha = { $gte: periodo.desde, $lte: periodo.hasta }
+    const serieId = obra.serieId?._id.toString()
+    const [docsObra, docsSerie, primerDia] = await Promise.all([
+      StatsDia.find({ fecha, tipo: 'obra', refId: obra._id.toString() }),
+      serieId ? StatsDia.find({ fecha, tipo: 'serie', refId: serieId }) : [],
+      primerDiaConDatos(),
+    ])
+
+    const ampliadas = new Map(docsObra.map((doc) => [doc.fecha, doc.eventos?.get('imagen_ampliada') || 0]))
+    const porDia = diasDelPeriodo(periodo).map((dia) => ({ fecha: dia, imagenesAmpliadas: ampliadas.get(dia) || 0 }))
+    const totalSerie = vacio()
+    const porFuente = {}
+    for (const doc of docsSerie) {
+      acumular(totalSerie, doc)
+      sumarMapa(porFuente, doc.porFuente)
+    }
+
+    response.json({
+      ...periodo,
+      primerDia,
+      obra: { id: obra._id.toString(), title: obra.title, image: obra.images?.[0] || null },
+      imagenesAmpliadas: porDia.reduce((suma, d) => suma + d.imagenesAmpliadas, 0),
+      porDia,
+      serie: serieId
+        ? { id: serieId, name: obra.serieId.name, ...publico(totalSerie), porFuente: ordenar(porFuente) }
+        : null,
+    })
   } catch (error) {
     next(error)
   }
