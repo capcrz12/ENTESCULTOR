@@ -1,9 +1,8 @@
 /*
- * Obras de una serie: una obra por pantalla con el scroll nativo del documento.
- * Mobile-first: barra fija con el nombre de la serie y «Obra 03 / 10»; debajo, cada
- * obra con su galería de fotos (scroll horizontal con snap) y la ficha en flujo normal.
- * En dos columnas, el nombre de la serie y la ficha quedan a la izquierda y la galería,
- * a todo el alto, a la derecha.
+ * Obras de una serie: una obra por pantalla con el scroll nativo del documento. De cada una,
+ * solo la portada, el título y el año: todo es un enlace a su página (#42, obra.module.css).
+ * Mobile-first: barra fija con el nombre de la serie y «Obra 03 / 10», y debajo la obra.
+ * En dos columnas, el nombre de la serie queda fijo a la izquierda y las obras pasan a la derecha.
  */
 
 /* Snap vertical en el documento, solo mientras esta página está montada */
@@ -12,6 +11,11 @@
 
   scroll-snap-type: y mandatory;
   scroll-padding-top: calc(var(--header-h) + var(--barra-h));
+}
+
+/* El dibujo de fondo, más tenue: aquí manda la foto */
+:global(html):has(.recorrido) :global(.imagen_fondo) {
+  opacity: 0.55;
 }
 
 /* Barra con el nombre de la serie y la obra actual */
@@ -46,9 +50,7 @@
 
   font-size: var(--fs-lg);
   font-weight: 200;
-  letter-spacing: 3px;
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -57,10 +59,8 @@
   margin: 0;
 
   color: var(--color-texto-suave);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 2px;
-  text-transform: uppercase;
 }
 
 .numero {
@@ -77,11 +77,7 @@
 .obra {
   box-sizing: border-box;
   height: calc(var(--alto-contenido) - var(--barra-h));
-  padding: var(--esp-2) 0 var(--esp-3);
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
+  padding: var(--esp-2) var(--esp-4) max(var(--esp-3), env(safe-area-inset-bottom));
 
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -95,92 +91,30 @@
   transition: opacity 0.15s linear;
 }
 
-.galeria {
-  flex: 1;
-  min-height: 0;
+.enlace {
+  height: 100%;
 
   display: flex;
   flex-direction: column;
-  gap: var(--esp-2);
-}
-
-/*
- * Galería horizontal: cada foto mide el 88 % del ancho para que asome la siguiente.
- * overscroll-behavior evita que el final de la galería pase el gesto al navegador
- * (atrás/adelante); el gesto vertical sigue llegando al documento.
- */
-.pista {
-  /*
-   * El scroll horizontal obliga a recortar también en vertical. Para que no se corten la
-   * sombra de la foto ni el zoom del hover (#92), la pista se extiende por arriba y por
-   * abajo con un margen negativo y gana ese mismo espacio de relleno: ocupa el mismo
-   * sitio que antes y la foto mide lo mismo.
-   */
-  --holgura-sombra: 1.75rem;
-
-  flex: 1;
-  min-height: 0;
-  position: relative;
-  box-sizing: border-box;
-  margin-block: calc(-1 * var(--holgura-sombra));
-  padding: calc(var(--esp-2) + var(--holgura-sombra)) 6%;
-
-  display: flex;
   gap: var(--esp-3);
 
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.pista::-webkit-scrollbar {
-  display: none;
-}
-
-.foto {
-  flex: 0 0 88%;
-  min-width: 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  container-type: size;
-  scroll-snap-align: center;
-}
-
-.unica {
-  padding-inline: var(--esp-3);
-}
-
-.unica .foto {
-  flex-basis: 100%;
-}
-
-.abrir {
-  display: block;
-  padding: 0;
-
-  border: 0;
   border-radius: var(--radio-md);
-  background: none;
-  cursor: zoom-in;
 }
 
-/*
- * El anillo de foco va en la foto y no en el botón, para que crezca con ella en el zoom
- * del hover (#92). Tras cerrar con el ratón un visor abierto con el ratón no se muestra
- * (data-sin-anillo, galeriaObra.jsx).
- */
-.abrir:focus-visible {
-  outline: none;
-}
-
-.abrir:focus-visible:not([data-sin-anillo]) .imagen {
+.enlace:focus-visible {
   outline: 2px solid var(--color-texto);
   outline-offset: 4px;
+}
+
+/* La foto, tan grande como quepa y sin recortar */
+.marco {
+  flex: 1;
+  min-height: 0;
+
+  display: grid;
+  place-items: center;
+
+  container-type: size;
 }
 
 .imagen {
@@ -191,150 +125,50 @@
   border-radius: var(--radio-md);
   box-shadow: var(--sombra-imagen);
   user-select: none;
-  -webkit-touch-callout: none;
 }
 
 /*
  * Con la proporción de la foto (#89), la imagen y su hueco con brillo miden desde el
- * principio lo mismo que medirá la foto: el tamaño más grande que cabe en la caja.
- * Así nada se mueve al llegar la foto.
+ * principio lo mismo que medirá la foto: así nada se mueve al llegar.
  */
-.conProporcion {
+.marco:has(.conProporcion) {
   --hueco-ancho: min(100cqw, calc(100cqh * var(--proporcion)));
   --hueco-alto: min(100cqh, calc(100cqw / var(--proporcion)));
 }
 
-.conProporcion .imagen {
+.conProporcion {
   width: min(100cqw, calc(100cqh * var(--proporcion)));
   aspect-ratio: var(--proporcion);
 }
 
-/* Puntos (móvil) o miniaturas (escritorio) y contador de fotos */
-.controles {
-  /* por delante de la pista, que se extiende por debajo de ellos (#92) */
-  position: relative;
-  z-index: 1;
-  min-height: 1.5rem;
-
+/* Título y año, cuántas fotos hay dentro y la flecha */
+.rotulo {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: var(--esp-3);
-}
 
-.miniaturas {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.miniatura {
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
-
-  display: grid;
-  place-items: center;
-
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.miniatura::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-
-  border: 1px solid var(--color-texto);
-  border-radius: 50%;
-  transition: background-color 0.2s, transform 0.2s;
-}
-
-.miniatura[aria-current]::before {
-  background: var(--color-texto);
-  transform: scale(1.25);
-}
-
-.miniatura:focus-visible {
-  outline: 2px solid var(--color-texto);
-  outline-offset: -2px;
-  border-radius: 50%;
-}
-
-.miniatura img {
-  display: none;
-}
-
-.cuenta {
   color: var(--color-texto-suave);
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-/* Ficha de la obra, en flujo normal bajo la galería */
-.datos {
-  /* referencia de «Leer más» en pantallas bajas (descripcion.module.css) */
-  position: relative;
-  padding-inline: var(--esp-4);
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-2);
-
+  font-size: var(--fs-lg);
+  font-weight: 200;
+  line-height: 1.25;
   text-align: left;
 }
 
 .titulo {
-  margin: 0;
-
-  font-size: var(--fs-lg);
-  font-weight: 200;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  text-shadow: var(--sombra-texto);
+  color: var(--color-texto);
 }
 
-/* Año de la obra, tras el título como en una cartela (#82) */
-.periodo {
-  color: var(--color-texto-suave);
-  font-size: 0.75em;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
-/* Deja sitio a «Leer más», que en pantallas bajas va en la línea del título */
-@media (max-height: 779px) {
-  .datos:has(dialog) .titulo {
-    padding-right: 5.5rem;
-  }
-}
-
-.ficha {
-  margin: 0;
-
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-2) var(--esp-5);
+.fotos {
+  flex-shrink: 0;
+  margin-left: auto;
 
   font-size: var(--fs-sm);
-  font-weight: 200;
 }
 
-.ficha dt {
-  margin-bottom: 0.125rem;
-
-  color: var(--color-texto-suave);
-  font-size: var(--fs-xs);
-  font-weight: 300;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-.ficha dd {
-  margin: 0;
+.rotulo svg {
+  flex-shrink: 0;
+  color: var(--color-texto);
 }
 
 .vacio {
@@ -347,13 +181,21 @@
     transition: transform var(--transicion), opacity 0.45s ease-out;
   }
 
-  .abrir:hover .imagen {
+  .rotulo svg {
+    transition: transform 0.25s ease-out;
+  }
+
+  .enlace:hover .imagen {
     transform: scale(1.02);
+  }
+
+  .enlace:hover .rotulo svg {
+    transform: translateX(5px);
   }
 }
 
 @media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
-  /* La barra no ocupa sitio: su contenido queda fijo sobre la columna izquierda */
+  /* La barra no ocupa sitio: su contenido queda fijo a la izquierda */
   :global(html):has(.recorrido) {
     --barra-h: 0px;
   }
@@ -372,7 +214,7 @@
 
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--esp-1);
+    gap: var(--esp-2);
   }
 
   .nombreSerie {
@@ -380,108 +222,58 @@
 
     font-size: var(--fs-titulo);
     font-weight: 100;
-    letter-spacing: normal;
     line-height: 1.2;
-    text-transform: none;
   }
 
-  /* Ficha a la izquierda, bajo el nombre de la serie; galería a la derecha */
   .obra {
-    padding: var(--esp-3) var(--esp-5) var(--esp-3) var(--margen-lateral);
+    padding: var(--esp-3) var(--esp-6) var(--esp-2) calc(40% + var(--esp-5));
 
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-rows: minmax(0, 1fr);
-    column-gap: var(--esp-5);
+    place-items: center;
   }
 
-  .galeria {
-    grid-column: 2;
-    grid-row: 1;
+  /* El enlace mide lo que la foto, para que el título quede alineado con ella */
+  .enlace {
+    --alto-foto: calc(var(--alto-contenido) - 5.5rem);
+
+    width: fit-content;
+    max-width: 100%;
+    min-width: min(100%, 16rem);
+    height: auto;
   }
 
-  .datos {
-    grid-column: 1;
-    grid-row: 1;
-    /* deja sitio al nombre de la serie (line-height 1.2) y al contador */
-    padding: calc(var(--fs-titulo) * 1.2 + var(--esp-6)) 0 0;
+  .marco {
+    flex: none;
+    height: var(--alto-foto);
+    width: 46vw;
+    max-width: 100%;
   }
 
-  .datos:has(dialog) .titulo {
-    padding-right: 0;
+  .marco:has(.conProporcion) {
+    --hueco-ancho: 100%;
+    --hueco-alto: 100%;
+
+    width: auto;
+    height: auto;
+    container-type: normal;
   }
 
-  .ficha {
-    flex-direction: column;
-    gap: var(--esp-3);
+  .conProporcion {
+    width: min(46vw, calc(var(--alto-foto) * var(--proporcion)));
+    max-width: 100%;
+    max-height: none;
   }
 
-  /* En pantalla grande se ve una foto entera, sin asomo */
-  .pista {
-    padding-inline: var(--esp-3);
-    gap: var(--esp-5);
-  }
-
-  /*
-   * Aquí una foto apaisada puede ocupar todo el ancho: la caja deja a los lados la misma
-   * holgura que arriba y abajo, para que la sombra y el zoom no se corten (#92)
-   */
-  .foto {
-    box-sizing: border-box;
-    flex-basis: 100%;
-    padding-inline: var(--holgura-sombra);
-  }
-}
-
-@media (min-width: 1024px) {
-  .miniaturas {
-    gap: var(--esp-2);
-  }
-
-  .miniatura {
-    display: block;
-    width: 3.5rem;
-    height: 3.5rem;
-
-    border-radius: 10px;
-    opacity: 0.45;
-    overflow: hidden;
-    transition: opacity 0.2s;
-  }
-
-  .miniatura::before {
-    display: none;
-  }
-
-  .miniatura img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .miniatura:hover,
-  .miniatura[aria-current] {
-    opacity: 1;
-  }
-
-  .miniatura:focus-visible {
-    border-radius: 10px;
-  }
-
-  .titulo {
-    font-size: var(--fs-xl);
-  }
-
-  .ficha {
-    font-size: var(--fs-base);
+  /* No ensancha el enlace: ocupa lo que mida la foto */
+  .rotulo {
+    width: 0;
+    min-width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .imagen,
-  .miniatura,
-  .miniatura::before {
+  .rotulo svg {
     transition: none;
   }
 }

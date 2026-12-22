@@ -24,9 +24,12 @@ function esActiva (route, pathname) {
   return route === '/' ? pathname === '/' : pathname.startsWith(route)
 }
 
-// Destino del botón «Atrás»: de una serie se vuelve a las series; del resto, a inicio
+// Destino del botón «Atrás»: de una obra se vuelve a su serie (#42); de una serie, a las series;
+// del resto, a inicio
 function rutaAtras (pathname) {
   if (pathname === '/') return null
+  const obra = pathname.match(/^(\/series\/[^/]+)\/[^/]+$/)
+  if (obra) return obra[1]
   return pathname.startsWith('/series/') ? '/series' : '/'
 }
 

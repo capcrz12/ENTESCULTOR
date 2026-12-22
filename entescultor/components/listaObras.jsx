@@ -1,9 +1,11 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import DescripcionObra from './descripcionObra'
-import GaleriaObra from './galeriaObra'
-import { visorAbierto } from './visorImagenes'
+import Link from 'next/link'
+import ImagenCarga from './skeleton/imagenCarga'
+import { imagenCloudinary } from '@/lib/cloudinary'
+import { mayuscula } from '@/lib/entidades'
+import { CLAVE_ULTIMA_OBRA, rutaObra } from '@/lib/obra'
 import { textoPeriodo } from '@/lib/periodo'
 import styles from '@/styles/obras.module.css'
 
@@ -12,27 +14,29 @@ const dosCifras = (n) => String(n).padStart(2, '0')
 const comportamiento = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
-// «130 × 35 × 50 cm» (alto × ancho × largo), sin las medidas que falten
-const dimensiones = ({ alto, ancho, largo }) => {
-  const medidas = [alto, ancho, largo].filter((m) => m !== null && m !== undefined && m !== '' && Number(m) !== 0)
-  return medidas.length ? `${medidas.join(' × ')} cm` : null
-}
-
 /*
- * Obras de una serie: una obra por pantalla con el scroll nativo del documento y snap
- * vertical. Una barra fija con el nombre de la serie indica la obra actual («Obra 03 / 10»).
- * Teclado: ↑/↓ y AvPág/RePág cambian de obra, ←/→ cambian de foto, Inicio y Fin.
+ * Obras de una serie: una por pantalla, con el scroll nativo del documento y snap vertical.
+ * De cada una solo se ve la portada, el título y el año, y todo es un enlace a su página (#42).
+ * Teclado: ↑/↓ y AvPág/RePág cambian de obra; Inicio y Fin van a los extremos.
  */
 export default function ListaObras ({ serie, obras = [] }) {
   const [activa, setActiva] = useState(0)
   const obrasRef = useRef([])
-  const galeriasRef = useRef([])
   const total = obras.length
 
   const irA = (indice, suave = true) => {
     const destino = obrasRef.current[Math.max(0, Math.min(total - 1, indice))]
     destino?.scrollIntoView({ behavior: suave ? comportamiento() : 'auto', block: 'start' })
   }
+
+  // Al volver de una obra, se coloca en ella
+  useEffect(() => {
+    const ultima = sessionStorage.getItem(CLAVE_ULTIMA_OBRA)
+    sessionStorage.removeItem(CLAVE_ULTIMA_OBRA)
+    const indice = obras.findIndex(({ id }) => id === ultima)
+    // tras el scroll a la parte de arriba que hace Next al cambiar de página
+    if (indice > 0) requestAnimationFrame(() => irA(indice, false))
+  }, [obras])
 
   // Obra en pantalla y cuánto se ve de cada una (--visible, de 0 a 1): el CSS oculta
   // el trozo de la obra vecina que asoma, por ejemplo cuando la barra del navegador
@@ -53,18 +57,13 @@ export default function ListaObras ({ serie, obras = [] }) {
     const alPulsar = (e) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
       if (e.target.closest?.('input, textarea, select, [contenteditable]')) return
-      // Con el menú o el visor abiertos, la página no se mueve
+      // Con el menú abierto, la página no se mueve
       if (document.documentElement.style.overflow === 'hidden') return
-      if (visorAbierto()) return
 
-      const obra = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]
-      const foto = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
-      if (obra) {
+      const paso = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]
+      if (paso) {
         e.preventDefault()
-        irA(activa + obra)
-      } else if (foto) {
-        e.preventDefault()
-        galeriasRef.current[activa]?.mover(foto)
+        irA(activa + paso)
       } else if (e.key === 'Home') {
         e.preventDefault()
         window.scrollTo({ top: 0 })
@@ -81,7 +80,7 @@ export default function ListaObras ({ serie, obras = [] }) {
     <div className={styles.recorrido}>
       <div className={styles.barra}>
         <div className={styles.cabecera}>
-          <h1 className={styles.nombreSerie}>{serie}</h1>
+          <h1 className={styles.nombreSerie}>{mayuscula(serie)}</h1>
           {total > 0 && (
             <p className={styles.contador}>
               Obra <span className={styles.numero}>{dosCifras(activa + 1)}</span> / {dosCifras(total)}
@@ -95,38 +94,43 @@ export default function ListaObras ({ serie, obras = [] }) {
         : (
           <ol className={styles.lista}>
             {obras.map((obra, i) => {
-              const medidas = dimensiones(obra)
+              const { images: [portada] = [], proporcion } = obra
               const periodo = textoPeriodo(obra)
+              const fotos = obra.images?.length ?? 0
               return (
                 <li
-                  key={obra.id ?? obra.title}
+                  key={obra.id}
                   ref={(el) => { obrasRef.current[i] = el }}
                   data-indice={i}
                   className={styles.obra}
                 >
-                  <GaleriaObra
-                    ref={(el) => { galeriasRef.current[i] = el }}
-                    obra={obra}
-                    cargar={i <= activa + 1}
-                  />
-                  <div className={styles.datos}>
-                    <h2 className={styles.titulo}>{obra.title}{periodo && <span className={styles.periodo}>, {periodo}</span>}</h2>
-                    <dl className={styles.ficha}>
-                      {obra.material && (
-                        <div>
-                          <dt>Material</dt>
-                          <dd>{obra.material}</dd>
-                        </div>
+                  <Link href={rutaObra(serie, obra)} className={styles.enlace}>
+                    <span
+                      className={styles.marco}
+                      // hueco con brillo mientras se descarga la foto (globals.css), del tamaño de la foto
+                      data-hueco-imagen=''
+                      style={proporcion ? { '--proporcion': proporcion } : undefined}
+                    >
+                      {portada && (
+                        <ImagenCarga
+                          {...imagenCloudinary(portada, '(min-width: 1024px) 45vw, (min-width: 640px) and (orientation: landscape) 45vw, 90vw')}
+                          alt=''
+                          className={`${styles.imagen} ${proporcion ? styles.conProporcion : ''}`}
+                          loading={i <= activa + 1 ? 'eager' : 'lazy'}
+                          draggable='false'
+                        />
                       )}
-                      {medidas && (
-                        <div>
-                          <dt>Dimensiones</dt>
-                          <dd title='alto × ancho × largo'>{medidas}</dd>
-                        </div>
-                      )}
-                    </dl>
-                    {obra.descripcion && <DescripcionObra titulo={obra.title} periodo={periodo} texto={obra.descripcion} />}
-                  </div>
+                    </span>
+                    <span className={styles.rotulo}>
+                      <span>
+                        <span className={styles.titulo}>{mayuscula(obra.title)}</span>{periodo && `, ${periodo}`}
+                      </span>
+                      {fotos > 1 && <span className={styles.fotos}>{fotos} fotos</span>}
+                      <svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.4' aria-hidden='true'>
+                        <path d='M5 12h14M13 6l6 6-6 6' />
+                      </svg>
+                    </span>
+                  </Link>
                 </li>
               )
             })}

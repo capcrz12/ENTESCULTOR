@@ -25,8 +25,8 @@ const cargar = async (id, dias) => {
   return { ahora, antes }
 }
 
-// Estadísticas de una obra (#64). Las obras se ven dentro de la página de su serie: hasta que
-// tengan la suya (#42), sus visitas y su origen son los de la serie.
+// Estadísticas de una obra (#64): las visitas a su página (#42), sus fotos ampliadas y las visitas
+// de su serie, con su origen.
 export default function DetalleObra ({ id }) {
   const [dias, setDias] = useState(30)
   const { datos, error, cargando, reintentar } = useDatos(`${id}|${dias}`, () => cargar(id, dias))
@@ -66,6 +66,7 @@ function Detalle ({ ahora, antes }) {
   return (
     <>
       <div className={styles.cifras}>
+        <Tarjeta nombre='visitas a su página' valor={numero(ahora.vistas)} cambio={cambio(ahora.vistas, antes.vistas)} />
         <Tarjeta
           nombre='fotos ampliadas'
           valor={numero(ahora.imagenesAmpliadas)}

@@ -12,6 +12,8 @@ const anio = {
 const obrasSchema = new Schema({
   // Validación del PUT /:id unificado (#33) y de la creación
   title: { type: String, required: [true, 'El título es obligatorio'], trim: true, maxlength: [200, 'Es demasiado largo (máximo 200 caracteres)'] },
+  // Dirección en la web (#42). La pone slug.js al crear la obra; las antiguas, scripts/ponerSlugs.js
+  slug: { type: String, unique: true, sparse: true },
   images: [String],
   material: { type: String, trim: true, maxlength: [200, 'Es demasiado largo (máximo 200 caracteres)'] },
   largo: { type: Number, min: [0, 'Las medidas no pueden ser negativas'] },
