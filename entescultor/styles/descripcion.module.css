@@ -1,37 +1,45 @@
-/* Descripción de una obra (#82): el principio en la ficha y el texto entero en un panel */
+/* Descripción de una serie (#125): lo que quepa del texto y, si está cortado, entero en un panel */
 .descripcion {
+  position: relative;
+  flex: 1;
+  min-height: 0;
   max-width: 34rem;
+  overflow: hidden;
 }
 
-/*
- * En pantallas bajas (la mayoría de los móviles, con las barras del navegador a la vista) no
- * cabe el principio del texto sin quitarle sitio a la foto: queda solo «Leer más», en la línea
- * del título. La ficha (.datos, obras.module.css) es su referencia.
- */
 .resumen {
-  display: none;
   margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 
-  font-size: var(--fs-sm);
-  line-height: 1.5;
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.6;
+  overflow-wrap: break-word;
   white-space: pre-line;
 }
 
-.leer {
+.medida {
   position: absolute;
-  top: calc(var(--fs-lg) * 0.6 - 1.375rem);
-  right: var(--esp-4);
+  inset: 0 0 auto;
+
+  visibility: hidden;
+}
+
+.cortado {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.leer {
   min-height: 2.75rem;
+  /* el anillo de foco no se corta */
+  margin-left: 2px;
   padding: 0;
 
   border: 0;
   background: none;
   color: var(--color-texto);
   font: inherit;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-base);
   text-decoration: underline;
   text-decoration-color: var(--color-texto-suave);
   text-underline-offset: 0.3em;
@@ -123,13 +131,6 @@
   text-transform: uppercase;
 }
 
-.cabecera h2 span {
-  color: var(--color-texto-suave);
-  font-size: 0.75em;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-
 .cerrar {
   flex-shrink: 0;
   min-height: 2.75rem;
@@ -165,24 +166,8 @@
   white-space: pre-line;
 }
 
-/* Móvil alto: caben dos líneas y la foto sigue por encima del 60 % del alto */
-@media (min-height: 780px) {
-  .resumen {
-    display: -webkit-box;
-  }
-
-  .resumen + .leer {
-    position: static;
-    margin-block: -0.5rem -0.75rem;
-  }
-}
-
-/* Dos columnas: el panel tapa solo la columna de la ficha */
+/* Dos columnas: el panel tapa solo la columna del texto */
 @media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
-  .resumen + .leer {
-    position: static;
-  }
-
   .panel {
     width: max(40%, 20rem);
     height: 100%;
@@ -219,23 +204,6 @@
 }
 
 @media (min-width: 1024px) and (min-height: 680px) {
-  .descripcion {
-    margin-top: var(--esp-3);
-  }
-
-  .resumen {
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-
-    font-size: var(--fs-base);
-  }
-
-  .resumen + .leer {
-    margin-block: 0;
-
-    font-size: var(--fs-base);
-  }
-
   .cabecera {
     padding: var(--esp-5) var(--esp-5) var(--esp-3);
   }

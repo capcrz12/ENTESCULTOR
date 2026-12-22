@@ -25,6 +25,7 @@ export const ENTIDADES = {
     titulo: 'name', fotos: 'image',
     campos: [
       { campo: 'name', etiqueta: 'Nombre', tipo: 'titulo' },
+      { campo: 'descripcion', etiqueta: 'Descripción', tipo: 'largo', maximo: 3000, ayuda: 'Opcional. De qué trata o qué une a sus obras.' },
     ],
   },
   eventos: {
