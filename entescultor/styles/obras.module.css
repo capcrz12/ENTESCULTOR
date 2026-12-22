@@ -276,6 +276,8 @@
 
 /* Ficha de la obra, en flujo normal bajo la galería */
 .datos {
+  /* referencia de «Leer más» en pantallas bajas (descripcion.module.css) */
+  position: relative;
   padding-inline: var(--esp-4);
 
   display: flex;
@@ -293,6 +295,21 @@
   letter-spacing: 1.5px;
   text-transform: uppercase;
   text-shadow: var(--sombra-texto);
+}
+
+/* Año de la obra, tras el título como en una cartela (#82) */
+.periodo {
+  color: var(--color-texto-suave);
+  font-size: 0.75em;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+/* Deja sitio a «Leer más», que en pantallas bajas va en la línea del título */
+@media (max-height: 779px) {
+  .datos:has(dialog) .titulo {
+    padding-right: 5.5rem;
+  }
 }
 
 .ficha {
@@ -388,6 +405,10 @@
     grid-row: 1;
     /* deja sitio al nombre de la serie (line-height 1.2) y al contador */
     padding: calc(var(--fs-titulo) * 1.2 + var(--esp-6)) 0 0;
+  }
+
+  .datos:has(dialog) .titulo {
+    padding-right: 0;
   }
 
   .ficha {

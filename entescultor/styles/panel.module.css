@@ -632,6 +632,17 @@
   font-size: 14px;
 }
 
+.campo small:has(.cuenta) {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cuenta {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .campo textarea {
   display: block;
   min-height: 130px;
@@ -653,7 +664,7 @@
   resize: none;
 }
 
-.campoGrande textarea {
+.campoTitulo.campoGrande textarea {
   font-size: clamp(30px, 3vw, 40px);
 }
 
