@@ -5,7 +5,8 @@ const userExtractor = require('../middlewares/userExtractor')
 
 
 
-usuariosRouter.get('/', async (request, response, next) => {
+// Con sesión, igual que el POST: la lista lleva los nombres de usuario y emails del panel (#106)
+usuariosRouter.get('/', userExtractor, async (request, response, next) => {
   try {
     const usuarios = await Usuario.find({})
     response.json(usuarios)
