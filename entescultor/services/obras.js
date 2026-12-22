@@ -1,7 +1,5 @@
 import axios from 'axios'
 import { API_URL } from './api'
-import { subirImagen, subirImagenes } from './uploadToCloudinary'
-
 
 export const getAllObras = () => {
   return fetch(`${API_URL}/api/obras`, {
@@ -27,63 +25,11 @@ export const getObrasBySerie = async (name) => {
   return res.json()
 }
 
-export const createObra = async ({
-  title,
-  images,
-  material,
-  largo,
-  ancho,
-  alto,
-  serieId,
-}) => {
-  const urls = await subirImagenes(images, 'obras')
-
-  const body = {
-    title,
-    material,
-    largo,
-    ancho,
-    alto,
-    serieId,
-    images: urls,
-  }
-
+// Las fotos ya están subidas a Cloudinary (uploadToCloudinary.js): aquí van sus URLs (#30)
+export const createObra = (datos) => {
   return axios
-    .post(`${API_URL}/api/obras`, body)
+    .post(`${API_URL}/api/obras`, datos)
     .then((response) => response.data)
-}
-
-export const deleteImageObra = ({ image, id }) => {
-  return axios
-    .put(
-      `${API_URL}/api/obras/deleteImage/${id}`,
-      { image })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const uploadImageObra = async ({ image, id }) => {
-  const urlImagen = await subirImagen(image, 'obras')
-
-  return axios
-    .put(
-      `${API_URL}/api/obras/uploadImage/${id}`,
-      { image: urlImagen })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
-
-export const deleteObra = ({ id }) => {
-  return axios
-    .delete(`${API_URL}/api/obras/${id}`)
-    .then((response) => {
-      const { data } = response
-      return data
-    })
 }
 
 // Edición unificada (#33): cambia solo los campos que vengan en `cambios`
@@ -93,10 +39,8 @@ export const updateObra = (id, cambios) => {
     .then((response) => response.data)
 }
 
-// Compatibilidad con los formularios actuales del panel (se quitarán con el nuevo panel)
-export const putTitleObra = ({ title, id }) => updateObra(id, { title })
-export const putAltoObra = ({ alto, id }) => updateObra(id, { alto })
-export const putAnchoObra = ({ ancho, id }) => updateObra(id, { ancho })
-export const putLargoObra = ({ largo, id }) => updateObra(id, { largo })
-export const putMaterialObra = ({ material, id }) => updateObra(id, { material })
-export const putSerieObra = ({ serieId, id }) => updateObra(id, { serieId })
+export const deleteObra = (id) => {
+  return axios
+    .delete(`${API_URL}/api/obras/${id}`)
+    .then((response) => response.data)
+}

@@ -2,9 +2,9 @@ const obrasRouter = require('express').Router()
 const Obra = require('../models/Obra')
 const Serie = require('../models/Serie')
 const userExtractor = require('../middlewares/userExtractor')
-const { elegirCampos, sinCambios, noEncontrado } = require('../camposPermitidos')
+const { elegirCampos, sinCambios, noEncontrado, fotosNoValidas } = require('../camposPermitidos')
 const { esImagenPropia } = require('../cloudinaryConfig')
-const deleteImage = require('./deleteImage')
+const { borrarSiNoSeUsa, sacarDeSerie, meterEnSerie, retirarFotos, eliminarObra } = require('../relacionObras')
 
 
 obrasRouter.get('/', async (request, response, next) => {
@@ -158,28 +158,10 @@ obrasRouter.put(
   }
 )
 
-// Cambia una obra de serie manteniendo sincronizado Serie.obras (#33): la quita de la serie
-// anterior y la añade a la nueva. Si la miniatura de la serie anterior era una foto de esta obra,
-// pasa a otra obra de esa serie; si la serie nueva no tenía miniatura, toma la de esta obra.
-const moverDeSerie = async (obra, serieAnteriorId, serieNueva) => {
-  if (serieAnteriorId && String(serieAnteriorId) !== String(serieNueva._id)) {
-    await Serie.updateOne({ _id: serieAnteriorId }, { $pull: { obras: obra._id } })
-    const anterior = await Serie.findById(serieAnteriorId)
-    if (anterior && obra.images.includes(anterior.image)) {
-      const otraObra = await Obra.findOne({ serieId: serieAnteriorId, 'images.0': { $exists: true } })
-      anterior.image = otraObra ? otraObra.images[0] : ''
-      await anterior.save()
-    }
-  }
-  await Serie.updateOne({ _id: serieNueva._id }, { $addToSet: { obras: obra._id } })
-  if (!serieNueva.image && obra.images.length > 0) {
-    await Serie.updateOne({ _id: serieNueva._id }, { image: obra.images[0] })
-  }
-}
-
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
-// Las fotos se cambian con /uploadImage/:id y /deleteImage/:id.
-const CAMPOS_OBRA = ['title', 'material', 'largo', 'ancho', 'alto', 'serieId']
+// - serieId: null deja la obra sin serie (no se ve en la web).
+// - images: la lista completa en su orden, con la portada primero. Las que falten se borran.
+const CAMPOS_OBRA = ['title', 'material', 'largo', 'ancho', 'alto', 'serieId', 'images']
 
 const actualizarObra = async (request, response, next) => {
   const { id } = request.params
@@ -190,17 +172,29 @@ const actualizarObra = async (request, response, next) => {
     const actual = await Obra.findById(id)
     if (!actual) return noEncontrado(response)
 
-    let serieNueva = null
     if ('serieId' in cambios) {
-      serieNueva = await Serie.findById(cambios.serieId)
-      if (!serieNueva) return response.status(400).json({ error: 'Serie no encontrada' })
+      cambios.serieId = cambios.serieId || null
+      if (cambios.serieId && !(await Serie.exists({ _id: cambios.serieId }))) {
+        return response.status(400).json({ error: 'Serie no encontrada' })
+      }
+    }
+    if ('images' in cambios && fotosNoValidas(cambios.images, actual.images)) {
+      return response.status(400).json({ error: 'Imágenes no válidas' })
     }
 
     const result = await Obra.findByIdAndUpdate(id, cambios, {
       returnDocument: 'after',
       runValidators: true,
     })
-    if (serieNueva) await moverDeSerie(result, actual.serieId, serieNueva)
+
+    // Serie.obras y las miniaturas se mantienen sincronizadas
+    if ('serieId' in cambios && String(actual.serieId) !== String(result.serieId)) {
+      if (actual.serieId) await sacarDeSerie(actual, actual.serieId)
+      if (result.serieId) await meterEnSerie(result, result.serieId)
+    } else if ('images' in cambios && result.serieId) await meterEnSerie(result, result.serieId)
+    if ('images' in cambios) {
+      await retirarFotos(result, actual.images.filter((imagen) => !result.images.includes(imagen)))
+    }
 
     response.json(result)
   } catch (err) {
@@ -213,12 +207,6 @@ obrasRouter.put('/serieId/:id', userExtractor, (request, response, next) => {
   request.body = { serieId: request.body?.serieId }
   actualizarObra(request, response, next)
 })
-
-// Solo se borra de Cloudinary una imagen que ya no usa ninguna obra ni ninguna serie
-const borrarSiNoSeUsa = async (imagen) => {
-  const enUso = (await Obra.exists({ images: imagen })) || (await Serie.exists({ image: imagen }))
-  if (!enUso) await deleteImage(imagen)
-}
 
 obrasRouter.put(
   '/deleteImage/:id',
@@ -282,24 +270,7 @@ obrasRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
 
   try {
-    const obra = await Obra.findByIdAndDelete(id)
-
-    // La obra deja de estar en Serie.obras (#33)
-    if (obra) await Serie.updateMany({ obras: obra._id }, { $pull: { obras: obra._id } })
-
-    for (const imagen of obra?.images ?? []) {
-      // Si la miniatura de la serie es una imagen de la obra borrada,
-      // se sustituye por la primera de otra obra de esa serie
-      const serie = await Serie.findOne({ image: imagen })
-      if (serie !== null) {
-        const otraObra = await Obra.findOne({ serieId: serie.id, 'images.0': { $exists: true } })
-        serie.image = otraObra ? otraObra.images[0] : ''
-        await serie.save()
-      }
-
-      await borrarSiNoSeUsa(imagen)
-    }
-
+    await eliminarObra(id)
     response.status(204).end()
   } catch (err) {
     next(err)
@@ -310,22 +281,12 @@ obrasRouter.post('/', userExtractor, async (req, res, next) => {
   try {
     const { title, material, largo, ancho, alto, images, serieId } = req.body
 
-    // // Si solo llega una imagen, estará como string; si llegan varias, será array
-    // const images = Array.isArray(req.body["images[]"])
-    //   ? req.body["images[]"]
-    //   : [req.body["images[]"]];
-
-    if (!serieId) {
-      return res.status(400).json({ error: 'serieId es obligatorio' })
-    }
-
     if (!Array.isArray(images) || !images.every(esImagenPropia)) {
       return res.status(400).json({ error: 'Imágenes no válidas' })
     }
 
-    const serie = await Serie.findById(serieId)
-
-    if (!serie) {
+    // La serie es opcional: sin ella, la obra no se ve en la web hasta que se le asigne una
+    if (serieId && !(await Serie.exists({ _id: serieId }))) {
       return res.status(400).json({ error: 'Serie no encontrada' })
     }
 
@@ -336,13 +297,12 @@ obrasRouter.post('/', userExtractor, async (req, res, next) => {
       largo,
       ancho,
       alto,
-      serieId: serie._id,
+      serieId: serieId || null,
     })
 
     const savedObra = await newObra.save()
 
-    serie.obras = serie.obras.concat(savedObra._id)
-    await serie.save()
+    if (savedObra.serieId) await meterEnSerie(savedObra, savedObra.serieId)
 
     res.json(savedObra)
   } catch (err) {

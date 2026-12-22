@@ -13,6 +13,7 @@ import { CargaDetalleObra } from './estadisticas/skeletons'
 import { useDatos } from './estadisticas/useDatos'
 import { getEstadisticasObra } from '@/services/estadisticas'
 import { fechaEnMadrid } from '@/lib/fechas'
+import { mayuscula, rutaEntidad } from '@/lib/entidades'
 import { miniaturaCloudinary } from '@/lib/cloudinary'
 import {
   agrupar, aLista, calcularPeriodo, desdePrimerDia, duracion, nombreFuente, numero, variacion,
@@ -32,13 +33,16 @@ export default function DetalleObra ({ id }) {
   const obra = datos?.ahora.obra
 
   return (
-    <main className={styles.panel}>
-      <Link href='/gestion' className={styles.volver}>← Volver al inicio</Link>
+    <>
+      <div className={styles.miga}>
+        <Link href='/gestion' className={styles.enlace}>Volver al inicio</Link>
+        <div><Link href={rutaEntidad('obras', id)} className={styles.enlace}>Ver la ficha</Link></div>
+      </div>
       <div className={styles.cabecera}>
         <div className={styles.tituloObra}>
           {obra?.image && <img src={miniaturaCloudinary(obra.image, 72)} alt='' width='72' height='72' />}
           <div>
-            <h1>{obra ? obra.title : 'Estadísticas de la obra'}</h1>
+            <h1>{obra ? mayuscula(obra.title) : 'Estadísticas de la obra'}</h1>
             {obra && <p className={styles.nota}>{datos.ahora.serie ? `Serie ${datos.ahora.serie.name}` : 'Sin serie: no se ve en la web'}</p>}
           </div>
         </div>
@@ -49,7 +53,7 @@ export default function DetalleObra ({ id }) {
       <div className={cargando && datos ? styles.atenuado : undefined} aria-busy={cargando}>
         {error ? <ErrorDatos error={error} reintentar={reintentar} /> : !datos ? <CargaDetalleObra /> : <Detalle {...datos} />}
       </div>
-    </main>
+    </>
   )
 }
 
@@ -61,16 +65,16 @@ function Detalle ({ ahora, antes }) {
 
   return (
     <>
-      <div className={styles.tarjetas}>
+      <div className={styles.cifras}>
         <Tarjeta
-          nombre='Fotos ampliadas'
+          nombre='fotos ampliadas'
           valor={numero(ahora.imagenesAmpliadas)}
           cambio={cambio(ahora.imagenesAmpliadas, antes.imagenesAmpliadas)}
         />
         {serie && (
           <>
-            <Tarjeta nombre='Visitas a su serie' valor={numero(serie.vistas)} cambio={cambio(serie.vistas, antes.serie?.vistas)} />
-            <Tarjeta nombre='Tiempo medio en la serie' valor={duracion(serie.tiempoMedio)} cambio={cambio(serie.tiempoMedio, antes.serie?.tiempoMedio)} />
+            <Tarjeta nombre='visitas a su serie' valor={numero(serie.vistas)} cambio={cambio(serie.vistas, antes.serie?.vistas)} />
+            <Tarjeta nombre='de media en la serie' valor={duracion(serie.tiempoMedio)} cambio={cambio(serie.tiempoMedio, antes.serie?.tiempoMedio)} />
           </>
         )}
       </div>
@@ -81,7 +85,7 @@ function Detalle ({ ahora, antes }) {
             : <p>Aún no hay visitas registradas: los datos aparecerán en unos días.</p>}
         </Bloque>
         {serie && (
-          <Bloque titulo='¿De dónde llegan a su serie?' nota='Visitas que empiezan en la página de la serie' ancho>
+          <Bloque titulo='De dónde llegan a su serie' nota='Visitas que empiezan en la página de la serie' ancho>
             {Object.keys(serie.porFuente).length
               ? <ListaBarras elementos={aLista(serie.porFuente, nombreFuente)} porcentaje />
               : <p>Ninguna visita ha empezado en esta serie en este periodo.</p>}

@@ -9,7 +9,8 @@ export const dynamic = 'force-dynamic'
 
 // Las series se cargan en el servidor: la página llega ya con su contenido
 export default async function Series () {
-  const series = await getAllSeries()
+  // Una serie recién creada no tiene portada hasta que se le añade una obra con fotos
+  const series = (await getAllSeries()).filter(({ image }) => image)
 
   return (
     <div className={styles.pagina}>

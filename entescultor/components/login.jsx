@@ -1,9 +1,9 @@
 'use client'
 
-import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 import { login, emailRecovery } from '@/services/login'
 import LoginForm from '@/components/loginForm'
+import PantallaAcceso from '@/components/pantallaAcceso'
 
 // Pantalla de identificación del panel (/gestion/login). Al iniciar sesión, el backend deja la
 // sesión en una cookie httpOnly (#32) y se entra en /gestion, que la comprueba en el servidor.
@@ -21,6 +21,7 @@ export default function Login ({ caducada = false }) {
     event.preventDefault()
 
     setError('')
+    setEnviando(true)
 
     try {
       await login({
@@ -34,7 +35,10 @@ export default function Login ({ caducada = false }) {
       console.error(error)
       setError(error.response && error.response.status === 429
         ? error.response.data.error
-        : 'Credenciales incorrectas')
+        : error.response
+          ? 'El usuario o la contraseña no son correctos'
+          : 'No se ha podido conectar. Comprueba la conexión e inténtalo de nuevo')
+      setEnviando(false)
     }
   }
 
@@ -60,25 +64,27 @@ export default function Login ({ caducada = false }) {
     }
   }
 
+  const limpiar = () => {
+    setError('')
+    setMensaje('')
+  }
+
   return (
-    <div className={styles.pagina}>
-      <h1>GESTIÓN</h1>
-      <div>
-        <h2>IDENTIFICACIÓN</h2>
-        <LoginForm
-          handleLogin={handleLogin}
-          handleEmail={handleEmail}
-          nombreUsuario={nombreUsuario}
-          setNombreUsuario={setNombreUsuario}
-          password={password}
-          setPassword={setPassword}
-          email={email}
-          setEmail={setEmail}
-          error={error}
-          mensaje={mensaje}
-          enviando={enviando}
-        />
-      </div>
-    </div>
+    <PantallaAcceso>
+      <LoginForm
+        handleLogin={handleLogin}
+        handleEmail={handleEmail}
+        nombreUsuario={nombreUsuario}
+        setNombreUsuario={setNombreUsuario}
+        password={password}
+        setPassword={setPassword}
+        email={email}
+        setEmail={setEmail}
+        error={error}
+        mensaje={mensaje}
+        enviando={enviando}
+        limpiar={limpiar}
+      />
+    </PantallaAcceso>
   )
 }

@@ -3,17 +3,16 @@ import styles from '@/styles/panel.module.css'
 
 // Una cifra con su variación (en %) respecto al periodo anterior; null si no se puede comparar
 export default function Tarjeta ({ nombre, valor, cambio = null, detalle }) {
-  const sentido = cambio > 0 ? 'sube' : cambio < 0 ? 'baja' : 'igual'
   return (
-    <div className={styles.tarjeta}>
-      <span className={styles.tarjetaNombre}>{nombre}</span>
-      <strong className={styles.cifra}>{valor}</strong>
+    <div className={styles.cifra}>
+      <strong>{valor}</strong>
+      <span>{nombre}</span>
       {cambio !== null && (
-        <span className={`${styles.cambio} ${styles[sentido]}`}>
-          {{ sube: '▲ +', baja: '▼ −', igual: '= ' }[sentido]}{Math.abs(cambio)} %
-        </span>
+        <small className={cambio ? styles.cambio : undefined}>
+          {cambio > 0 ? `${cambio} % más` : cambio < 0 ? `${-cambio} % menos` : 'Igual'} que antes
+        </small>
       )}
-      {detalle && <span className={styles.nota}>{detalle}</span>}
+      {detalle && <small>{detalle}</small>}
     </div>
   )
 }

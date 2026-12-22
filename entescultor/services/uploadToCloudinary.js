@@ -33,21 +33,3 @@ export const uploadToCloudinary = async (file, folder) => {
   }
   return data.secure_url
 }
-
-// Para una imagen de un formulario: si es un archivo lo sube y devuelve su URL;
-// si ya es una URL (la imagen actual) la devuelve tal cual; si no hay imagen, ''.
-export const subirImagen = async (imagen, folder) => {
-  if (typeof imagen === 'string') return imagen
-  if (typeof Blob !== 'undefined' && imagen instanceof Blob) return uploadToCloudinary(imagen, folder)
-  return ''
-}
-
-// Para un input con varios archivos (FileList o array): las sube en orden y devuelve sus URLs
-export const subirImagenes = async (imagenes, folder) => {
-  const urls = []
-  for (const imagen of Array.from(imagenes ?? [])) {
-    const url = await subirImagen(imagen, folder)
-    if (url) urls.push(url)
-  }
-  return urls
-}

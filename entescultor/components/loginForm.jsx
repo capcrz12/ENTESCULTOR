@@ -1,62 +1,59 @@
 import styles from '@/styles/gestion.module.css'
 import React, { useState } from 'react'
 
-export default function LoginForm ({ handleLogin, handleEmail, nombreUsuario, setNombreUsuario, password, setPassword, email, setEmail, error, mensaje, enviando = false }) {
+export default function LoginForm ({ handleLogin, handleEmail, nombreUsuario, setNombreUsuario, password, setPassword, email, setEmail, error, mensaje, enviando = false, limpiar }) {
   const [showRecovery, setShowRecovery] = useState(false)
 
+  const cambiarPantalla = (recuperar) => {
+    limpiar()
+    setShowRecovery(recuperar)
+  }
+
+  const avisos = (
+    <>
+      {error && <p role='alert' className={styles.error}>{error}</p>}
+      {mensaje && <p role='status'>{mensaje}</p>}
+    </>
+  )
+
+  if (showRecovery) {
+    return (
+      <form className={styles.formulario} onSubmit={handleEmail}>
+        <h1>Recuperar la contraseña</h1>
+        <p>Te enviaremos un enlace para poner una nueva.</p>
+        <label>
+          Correo electrónico
+          <input type='email' name='email' autoComplete='email' value={email} required onChange={(event) => setEmail(event.target.value)} />
+        </label>
+        {avisos}
+        <button type='submit' className={styles.entrar} disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar el enlace'}</button>
+        <button type='button' className={styles.enlace} onClick={() => cambiarPantalla(false)}>Volver</button>
+      </form>
+    )
+  }
+
   return (
-    <div>
-      {!showRecovery ? (
-        <form className={styles.identificacion} onSubmit={handleLogin}>
-          <div>
-            <label>Usuario:</label>
-            <input
-              type='text'
-              name='nombreUsuario'
-              value={nombreUsuario}
-              className={styles.input}
-              onChange={(event) => setNombreUsuario(event.target.value)} // Para poner en el estado el nombre del usuario
-            />
-          </div>
-          <div>
-            <label>Contraseña:</label>
-            <input
-              type='password'
-              name='password'
-              value={password}
-              className={styles.input}
-              onChange={(event) => setPassword(event.target.value)} // Para poner en el estado el password
-            />
-          </div>
-          <div className={styles.error}>
-            {error || ''}
-          </div>
-          <button type='submit'>Iniciar Sesión</button>
-          <text className={styles.fotgot} onClick={() => setShowRecovery(true)}>¿Olvidaste tu contraseña?</text>
-        </form>
-      ) : (
-        <form className={styles.identificacion} onSubmit={handleEmail}>
-          <div>
-            <label>Correo Electrónico:</label>
-            <input
-              type='email'
-              name='email'
-              value={email}
-              required
-              className={styles.input}
-              onChange={(event) => setEmail(event.target.value)} // Para poner en el estado el correo electrónico
-            />
-          </div>
-          <div className={styles.error}>
-            {error || ''}
-          </div>
-          <div className={styles.mensaje}>
-            {mensaje || ''}
-          </div>
-          <button type='submit' disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar correo de recuperación'}</button>
-          <button type='button' onClick={() => setShowRecovery(false)}>Volver</button>
-        </form>
-      )}
-    </div>
+    <form className={styles.formulario} onSubmit={handleLogin}>
+      <h1>Entescultor</h1>
+      <label>
+        Usuario
+        <input
+          type='text'
+          name='nombreUsuario'
+          autoComplete='username'
+          autoCapitalize='none'
+          value={nombreUsuario}
+          required
+          onChange={(event) => setNombreUsuario(event.target.value)}
+        />
+      </label>
+      <label>
+        Contraseña
+        <input type='password' name='password' autoComplete='current-password' value={password} required onChange={(event) => setPassword(event.target.value)} />
+      </label>
+      {avisos}
+      <button type='submit' className={styles.entrar} disabled={enviando}>{enviando ? 'Entrando…' : 'Entrar'}</button>
+      <button type='button' className={styles.enlace} onClick={() => cambiarPantalla(true)}>He olvidado la contraseña</button>
+    </form>
   )
 }

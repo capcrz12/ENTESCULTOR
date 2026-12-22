@@ -10,9 +10,14 @@ Monorepo con workspaces de npm (`package.json` raíz):
 - `entescultor/`: frontend en **Next.js 16 (App Router)** y React 19.
   - `app/(pagina)/…`: web pública (inicio, autor, series, eventos, críticas, artículos).
   - `app/(gestion)/gestion/(panel)/`: panel interno (web de gestión), con el menú de `components/menuPanel.jsx`.
-    `/gestion` es el dashboard (#64: `components/dashboard.jsx`, gráficas en `components/estadisticas/`), `/gestion/contenido`
-    los formularios de siempre (`components/gestion.jsx`; `?accion=crear-obra` abre uno) y `/gestion/estadisticas/obras/[id]` el detalle de una obra.
-  - `components/`: componentes y formularios del panel. `services/*.js`: llamadas axios al backend. `styles/*.module.css`: CSS Modules.
+    `/gestion` es el dashboard (#64: `components/dashboard.jsx`, gráficas en `components/estadisticas/`) y `/gestion/estadisticas/obras/[id]` el detalle de una obra.
+    Cada tipo de contenido tiene su lista (`/gestion/obras`, `/series`, `/eventos`, `/articulos`, `/criticas`) y una ficha por elemento (`/gestion/obras/<id>`),
+    que es la misma para añadir (`/gestion/obras/nuevo`); `/gestion/autor` es directamente su ficha. Las dos páginas son `[entidad]/page.jsx` y `[entidad]/[id]/page.jsx`,
+    y los campos de cada tipo se definen en `lib/entidades.js`: para un campo nuevo basta con añadirlo ahí (y en el backend).
+    Las piezas están en `components/panel/`. `ficha.jsx` guarda todo de una vez: sube las fotos nuevas y manda un solo `PUT`. `useSalida.js` avisa al salir con cambios sin guardar.
+    Los datos del panel se leen con `cargarEntidad` (`lib/datosPanel.js`), que falla si la API falla. Los avisos salen con `useAviso()` (`avisoPanel.jsx`).
+    El diseño (aprobado en una maqueta) es blanco, con títulos en Crimson Text y rojo solo para eliminar y errores; colores en `styles/gestion.module.css`.
+  - `components/`: componentes de la web y del panel (`panel/`, `estadisticas/`). `services/*.js`: llamadas axios al backend. `styles/*.module.css`: CSS Modules.
 - `backend/`: API **Express + Mongoose** (MongoDB Atlas). Entrada: `backend/api/index.js`.
   - `controllers/`, `models/`, `middlewares/userExtractor.js` (JWT), `cloudinaryConfig.js`.
 - **Sesión del panel (#32):** el backend la pone en una cookie httpOnly `sesion` (`backend/sesion.js`). El navegador llama a la API en el propio dominio de la web (`/api/*`), y el `rewrite` de `next.config.js` la reenvía al backend, así la cookie es de primera parte. En los servicios, usa `API_URL` de `services/api.js` (relativa en el navegador, absoluta en el servidor) y no añadas cabeceras `Authorization`. `proxy.js` (el antiguo `middleware.js`, #85) protege todo `/gestion` y cada página nueva del panel debe empezar con `await exigirSesion()` (`lib/sesionServidor.js`); el login está en `/gestion/login`.
@@ -54,6 +59,7 @@ Variables de entorno, en `.env` y nunca en el repo:
 
 - No leas, edites ni subas `.env` ni secretos.
 - CSS **mobile-first**: estilos base para móvil y `@media (min-width: …)` para pantallas grandes (#59). Menú móvil: overlay a pantalla completa (#60).
-- Para editar una entidad usa su `PUT /:id` unificado (#33): acepta un objeto parcial, solo cambia los campos de su lista blanca y valida con el esquema del modelo (`runValidators`). En el frontend, `updateObra(id, cambios)`, `updateSerie`, etc. No añadas endpoints `PUT /campo/:id`; los antiguos siguen solo hasta el nuevo panel. Las imágenes tienen sus propios endpoints.
+- Para editar una entidad usa su `PUT /:id` unificado (#33): acepta un objeto parcial, solo cambia los campos de su lista blanca y valida con el esquema del modelo (`runValidators`). En el frontend, `updateObra(id, cambios)`, `updateSerie`, etc. Las fotos van en el mismo `PUT`: `images` con la lista completa en su orden (la primera es la portada) o `image`; las que falten se borran de Cloudinary. No añadas endpoints `PUT /campo/:id` ni de imágenes: los antiguos ya no los usa nadie y están pendientes de quitar.
+- `DELETE /api/series/:id` con obras pide `?moverA=<id>` o `?obras=eliminar` (409 si no). Una serie sin portada no sale en la web.
 - Las funciones de `services/` deben devolver la promesa (`return axios…`) y el panel no debe mostrar éxito si la petición falla (#24).
 - No subas dependencias de versión mayor sin un issue que lo pida (#29).

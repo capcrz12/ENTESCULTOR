@@ -1,31 +1,6 @@
 import axios from 'axios'
 import { API_URL } from './api'
-import { subirImagen } from './uploadToCloudinary'
 
-
-// La imagen se sube antes a Cloudinary y se envía su URL (#30)
-export const createSerie = async ({ name, image }) => {
-  const urlImagen = await subirImagen(image, 'series')
-
-  return axios
-    .post(`${API_URL}/api/series`, { name, image: urlImagen })
-    .then((response) => response.data)
-    .catch((error) => {
-      console.error('Error creating serie:', error)
-      throw error
-    })
-}
-
-export const putImageSerie = ({ image, id }) => {
-  return axios
-    .put(
-      `${API_URL}/api/series/image/${id}`,
-      { image })
-    .then((response) => {
-      const { data } = response
-      return data
-    })
-}
 export const getAllSeries = async () => {
   try {
     const response = await fetch(
@@ -41,18 +16,12 @@ export const getAllSeries = async () => {
     return []
   }
 }
-// export const getAllSeries = () => {
-//   return fetch(`${API_URL}/api/series`)
-//     .then(res => res.json())
-// }
 
-export const deleteSerie = ({ id }) => {
+// Las fotos ya están subidas a Cloudinary (uploadToCloudinary.js): aquí van sus URLs (#30)
+export const createSerie = (datos) => {
   return axios
-    .delete(`${API_URL}/api/series/${id}`)
-    .then((response) => {
-      const { data } = response
-      return data
-    })
+    .post(`${API_URL}/api/series`, datos)
+    .then((response) => response.data)
 }
 
 // Edición unificada (#33): cambia solo los campos que vengan en `cambios`
@@ -62,5 +31,10 @@ export const updateSerie = (id, cambios) => {
     .then((response) => response.data)
 }
 
-// Compatibilidad con los formularios actuales del panel (se quitarán con el nuevo panel)
-export const putTitleSerie = ({ name, id }) => updateSerie(id, { name })
+// Si la serie tiene obras hay que decir qué hacer con ellas (#38): { moverA: <id de otra serie> }
+// o { obras: 'eliminar' }. Sin eso, el backend responde 409.
+export const deleteSerie = (id, conSusObras = {}) => {
+  return axios
+    .delete(`${API_URL}/api/series/${id}`, { params: conSusObras })
+    .then((response) => response.data)
+}

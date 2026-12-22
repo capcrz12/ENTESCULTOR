@@ -1,219 +1,133 @@
+/* Base del panel (colores, letras y fondo) y pantallas sin sesión: acceso y nueva contraseña.
+   Lo demás está en panel.module.css. Mobile-first. */
 .layout {
-  height: 100vh;
-  width: 100%;
+  --tinta: #161616;
+  --suave: #636363;
+  --linea: #dcdcda;
+  --borde: #9b9b98;
+  --muro: #f1f1ef;
+  --rojo: #c4161c;
+  --lado: clamp(16px, 3.2vw, 48px);
+  --serif: 'Crimson Text', Georgia, serif;
+
   margin: 0;
-  background-color: aliceblue;
-  color: black;
-  overflow-x: hidden;
+  overflow-x: clip;
+  background: #fff;
+  color: var(--tinta);
+  font: 16px/1.5 Roboto, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* Los elementos del panel se colocan en absoluto: toman como referencia lo que hay bajo el menú */
-.contenido {
+.acceso {
+  display: grid;
+  grid-template-rows: 34vh auto;
+  min-height: 100dvh;
+}
+
+.acceso * {
+  box-sizing: border-box;
+}
+
+.foto {
   position: relative;
-  height: 100vh;
+  background: #d9d9d7;
 }
 
-.pagina {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.identificacion {
-  display: flex;
-  flex-direction: column;
-  padding: 5%;
-  gap: 20px;
-
-  font-size: 100%;
-  
-  background: rgba(128, 128, 128, 0.472);
-  border-radius: 28px;
-  box-shadow: 0px 4px 30px 0px rgba(0, 0, 0, 0.2);
-
-  align-items: center;
-  justify-content: center;
-  
-  margin-top: 200px;
-}
-
-.identificacion > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: larger;
-}
-
-.error {
-  color: red;
-}
-
-.exito {
-  color: rgb(45, 98, 49);
-  position: absolute;
-  font-size: larger;
-  text-transform: uppercase;
-  top: 40vh;
-  right: 30vw;
-}
-
-.mensajeError {
-  color: rgb(170, 34, 34);
-  position: absolute;
-  font-size: larger;
-  top: 40vh;
-  right: 30vw;
-  max-width: 40vw;
-}
-
-.opciones {
-  width: 50vw;
-  height: 100vh;
-
-  position: absolute;
-  top: 8%;
-  left: 0;
-
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-
-  align-items: center;
-}
-
-.opciones > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
+.foto img {
+  object-fit: cover;
+  object-position: center 62%;
 }
 
 .formulario {
-  width: 30vw;
-  height: 50vh;
   display: flex;
   flex-direction: column;
-  padding: 5%;
+  align-items: stretch;
   gap: 20px;
-  overflow-y: auto;
-  overflow-x: auto;
-
-  font-size: 100%;
-
-  position: absolute;
-  top: 10%;
-  right: 5%;
-
-  background: rgb(170, 170, 170);
-  border-radius: 28px;
-  box-shadow: 0px 4px 30px 0px rgba(0, 0, 0, 0.2);
-
-  align-items: center;
-}
-
-.formulario > form {
-  display: flex;
-  flex-direction: column;
-
   width: 100%;
-
-  align-items: center;
-  font-size: larger;
+  max-width: 560px;
+  padding: 32px clamp(20px, 6vw, 90px);
 }
 
-.formulario > div > p {
-  font-size: 15px;
+.formulario h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(34px, 4vw, 46px);
+  font-weight: 600;
+  line-height: 1.1;
 }
 
-.title {
-  margin-left: 300px;
+.formulario p {
+  margin: 0;
 }
 
-.listaSeries {
+.formulario label {
+  display: block;
+  font-weight: 500;
+}
+
+.formulario input {
+  display: block;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-items: flex-start;
-  align-items: flex-start;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 9px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 3px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
 }
 
-.selector {
-  display: flex;
-  flex-direction: row;
-  gap: 30px;
-  padding-right: 2rem;
+.formulario :focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 3px;
 }
 
-.serie {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.entrar {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--tinta);
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
   cursor: pointer;
 }
 
-.image {
-  max-height: 20vh;
+.entrar:disabled {
+  opacity: 0.7;
+  cursor: default;
 }
 
-.texto {
-  font-size: 20px;
+.enlace {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: #a9a9a6;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 
-.mini {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 80px;
+.error {
+  color: var(--rojo);
 }
 
-/* En pantallas pequeñas, encima de los botones y no tapándolos */
-@media (min-width: 1024px) {
-  .obrasSinSerie {
-    position: absolute;
-    top: 20vh;
-    left: 35vw;
-    width: 20vw;
+@media (min-width: 821px) {
+  .acceso {
+    grid-template-rows: none;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
   }
-}
 
-.fotgot {
-  color: red;
-  cursor: pointer;
-
-  margin: 0 auto;
-
-  align-self: center;
-  justify-self: center;
-}
-
-.mensaje {
-  color: rgb(45, 98, 49);
-}
-
-.input {
-  width: 6vw;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid black;
-}
-
-.botones {
-  display: flex;
-  width: 15vw;
-  height: 5vh;
-  flex-direction: row;
-  gap: 20px;
-
-  position: absolute;
-  top: 5%;
-  right: 10%;
-}
-
-.cerrar {
-  cursor: pointer;
-  width: 6vw;
-  height: 3vh;
+  .foto {
+    height: 100%;
+  }
 }

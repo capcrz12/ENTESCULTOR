@@ -32,8 +32,8 @@ autorRouter.put('/image', userExtractor, async (request, response, next) => {
   } catch (err) { next(err)}
 })
 
-// Edición unificada (#33). La imagen se cambia con PUT /image.
-autorRouter.put('/:id', userExtractor, actualizarConCampos(Autor, ['texto']))
+// Edición unificada (#33), también de la imagen.
+autorRouter.put('/:id', userExtractor, actualizarConCampos(Autor, ['texto', 'image']))
 
 autorRouter.post('/', userExtractor, async (request, response, next) => {
   try {
