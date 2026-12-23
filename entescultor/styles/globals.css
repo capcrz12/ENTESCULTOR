@@ -105,6 +105,9 @@ body {
   width: 78vmin;
   height: 78vmin;
   z-index: -1;
+
+  /* La foto son solo los trazos, sobre negro: se suman al fondo de la página, así no se ven sus bordes */
+  mix-blend-mode: screen;
 }
 
 @media (min-width: 640px) {
