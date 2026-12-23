@@ -1,7 +1,9 @@
 // Lo que comparten la página de una serie y la de una obra (#42)
 
+export const rutaSerie = (serie) => `/series/${encodeURIComponent(serie)}`
+
 // Dirección de una obra. Si aún no tiene slug (scripts/ponerSlugs.js), se usa su id.
-export const rutaObra = (serie, { slug, id }) => `/series/${encodeURIComponent(serie)}/${slug || id}`
+export const rutaObra = (serie, { slug, id }) => `${rutaSerie(serie)}/${slug || id}`
 
 // «130 × 35 × 50 cm» (alto × ancho × largo), sin las medidas que falten
 export const dimensiones = ({ alto, ancho, largo }) => {

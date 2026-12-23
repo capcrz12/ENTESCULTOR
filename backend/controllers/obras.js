@@ -15,6 +15,7 @@ obrasRouter.get('/', async (request, response, next) => {
       // Populate == JOIN en SQL
       name: 1, //(muestra la informacion del array obras)
       image: 1, // Con : 1 decimos que queremos que se muestre
+      updatedAt: 1, // para el sitemap (#50)
     })
     response.json(obras)
   } catch (err) {

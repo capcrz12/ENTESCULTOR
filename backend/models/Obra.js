@@ -28,7 +28,8 @@ const obrasSchema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'Serie'
   }
-})
+  // updatedAt es la fecha del sitemap (#50). Las obras anteriores la tienen desde que se editan
+}, { timestamps: true })
 
 // Transformamos el toJSON para poder quitar _id y __v
 obrasSchema.set('toJSON', {

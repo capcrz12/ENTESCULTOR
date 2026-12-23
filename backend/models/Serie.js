@@ -9,7 +9,7 @@ const seriesSchema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'Obra'
   }]
-})
+}, { timestamps: true }) // updatedAt, para el sitemap (#50)
 
 // Transformamos el toJSON para poder quitar _id y __v
 seriesSchema.set('toJSON', {

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import ListaObras from '@/components/listaObras'
 import { mayuscula } from '@/lib/entidades'
 import { metadatos, resumir } from '@/lib/metadatos'
+import { rutaSerie } from '@/lib/obra'
 import { getObrasBySerie } from '@/services/obras'
 import { getProporcion } from '@/services/proporciones'
 
@@ -18,7 +19,7 @@ export async function generateMetadata ({ params }) {
   return metadatos({
     titulo: `Serie ${mayuscula(serie)}`,
     descripcion: resumir(descripcion || `Esculturas de Indalecio Pérez Entrena de la serie ${mayuscula(serie)}${titulos && `: ${titulos}`}`),
-    ruta: `/series/${encodeURIComponent(serie)}`,
+    ruta: rutaSerie(serie),
     imagen: image,
   })
 }
