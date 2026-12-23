@@ -7,7 +7,7 @@ import { getAllObras } from '@/services/obras'
 // Se genera en cada petición: una obra nueva sale sin volver a desplegar
 export const dynamic = 'force-dynamic'
 
-const PAGINAS = ['', '/series', '/autor', '/eventos', '/articulos', '/criticas']
+const PAGINAS = ['', '/series', '/autor', '/eventos', '/articulos', '/criticas', '/privacidad']
 
 // La fecha más reciente, o undefined si no se conoce ninguna (lo anterior a #50 no la guardaba)
 const ultima = (fechas) => fechas.filter(Boolean).sort().at(-1)

@@ -103,7 +103,25 @@
   text-underline-offset: 0.3em;
 }
 
+.privacidad {
+  min-height: 44px;
+  margin: var(--esp-6) var(--lado) 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
 @media (hover: hover) {
+  .privacidad:hover {
+    color: var(--color-texto);
+  }
+
   .boton:hover {
     background: var(--color-texto);
     color: var(--color-fondo);

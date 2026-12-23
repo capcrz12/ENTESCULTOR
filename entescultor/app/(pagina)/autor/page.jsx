@@ -51,6 +51,7 @@ export default async function Autor () {
           <figcaption>{critica.titulo}, {critica.anio}. <Link href={critica.ruta}>Leer la crítica</Link></figcaption>
         </figure>
       )}
+      <Link href='/privacidad' className={styles.privacidad}>Privacidad</Link>
     </div>
   )
 }
