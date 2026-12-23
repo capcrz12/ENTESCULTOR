@@ -6,7 +6,6 @@ import { SECCIONES } from '@/lib/entradas'
 import { NOMBRE } from '@/lib/metadatos'
 import { Cargando, Parrafo, Skeleton } from './skeleton'
 import esqueleto from '@/styles/skeleton.module.css'
-import seccion from '@/styles/seccion.module.css'
 import autor from '@/styles/autor.module.css'
 import entradas from '@/styles/entradas.module.css'
 import series from '@/styles/series.module.css'
@@ -19,21 +18,6 @@ import obras from '@/styles/obras.module.css'
  * Los textos fijos (títulos de sección) se ven ya de verdad; solo lo que llega del
  * backend es skeleton.
  */
-
-// Portada: el título y el texto son fijos; falta el botón del recorrido
-export function CargaInicio () {
-  return (
-    <Cargando className={`${seccion.presentacion} ${seccion.portada}`} etiqueta='Cargando la portada'>
-      <div className={seccion.indalecio}>Indalecio <br />Pérez Entrena</div>
-      <div className={seccion.info}>Pulsa el play para realizar un recorrido a través de las series y obras del autor, Indalecio Pérez Entrena</div>
-      <div className={seccion.play}>
-        <Skeleton tipo='circulo' ancho='48px' />
-        <div className={seccion.separador} />
-        <div className={seccion.recorrido}>INICIAR RECORRIDO</div>
-      </div>
-    </Cargando>
-  )
-}
 
 // Listado de series (#61): la intro y la primera tarjeta
 export function CargaSeries () {

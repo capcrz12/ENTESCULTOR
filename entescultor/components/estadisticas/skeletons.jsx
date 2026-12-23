@@ -84,7 +84,7 @@ export function CargaDetalle () {
       <Bloque titulo='Obras que menos se amplían' nota={renglon}><Lista conImagen /></Bloque>
       <Bloque titulo='Cuándo te visitan' nota={renglon}><Hueco alto='116px' /><Hueco alto='116px' /></Bloque>
       <Bloque titulo='Países' nota='Aproximados, según las páginas vistas'><Lista filas={3} /></Bloque>
-      <Bloque titulo='Qué hacen en la web' ancho><Contadores nombres={['Fotos ampliadas', 'Recorridos iniciados']} /></Bloque>
+      <Bloque titulo='Qué hacen en la web' ancho><Contadores nombres={['Fotos ampliadas']} /></Bloque>
     </>
   )
 }

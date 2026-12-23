@@ -1,6 +1,7 @@
 import React from 'react'
-import { CargaInicio } from '@/components/skeleton/pantallas'
+import { Portada } from '@/components/portada'
 
+// El texto y el botón son fijos; solo falta la obra
 export default function Loading () {
-  return <CargaInicio />
+  return <Portada />
 }

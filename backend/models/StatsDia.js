@@ -26,7 +26,7 @@ const statsDiaSchema = new Schema({
   porDispositivo: contador, // movil, tablet, escritorio
   porIdioma: contador,
   porHora: contador, // '0'…'23'
-  eventos: contador, // imagen_ampliada, recorrido_iniciado…
+  eventos: contador, // imagen_ampliada…
 }, { minimize: false })
 
 statsDiaSchema.index({ fecha: 1, ruta: 1 }, { unique: true })

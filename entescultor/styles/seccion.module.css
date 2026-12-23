@@ -1,5 +1,5 @@
 /*
- * Título y entradilla de Series (componente Seccion) y de la portada. Mobile-first: en el móvil
+ * Título y entradilla de Series (componente Seccion). Mobile-first: en el móvil
  * todo va en columna.
  */
 
@@ -17,13 +17,6 @@
   user-select: none;
 }
 
-/* Portada (inicio): el título ocupa la pantalla, centrado en vertical */
-.portada {
-  min-height: var(--alto-contenido);
-  padding-block: var(--esp-4);
-  justify-content: center;
-}
-
 .indalecio {
   width: 100%;
 
@@ -32,15 +25,6 @@
   font-size: var(--fs-titulo);
   font-weight: 100;
   line-height: 1.2;
-}
-
-.info {
-  max-width: 40rem;
-
-  font-feature-settings: "salt" on, "liga" off;
-  font-size: var(--fs-base);
-  font-weight: 200;
-  line-height: 1.6;
 }
 
 .info_titulo {
@@ -52,40 +36,8 @@
   line-height: 1.3;
 }
 
-.play {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--esp-2);
-}
-
-.separador {
-  width: clamp(2.5rem, 10vw, 80px);
-  height: 0.5px;
-  margin: 20px 10px 0;
-  background: var(--color-texto);
-}
-
-.recorrido {
-  margin-top: 12px;
-
-  font-feature-settings: "salt" on, "liga" off;
-  font-size: var(--fs-sm);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
 @media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
   .presentacion {
     padding-inline: 0;
-  }
-
-  .portada {
-    padding-inline: var(--margen-lateral);
-  }
-
-  .info {
-    max-width: 65%;
   }
 }

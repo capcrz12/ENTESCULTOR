@@ -1,0 +1,188 @@
+/*
+ * Portada (#131): una obra (o el dibujo de fondo), el nombre y el botón a las obras. Mobile-first:
+ * la foto arriba y el texto abajo; desde dos columnas, el texto a la izquierda y la foto a la derecha.
+ */
+
+:global(html):has(.portada) {
+  /* En los móviles bajos, más corta, para que el nombre no tape la obra */
+  --alto-foto: min(var(--alto-visible) * 0.66, var(--alto-visible) - 17rem);
+}
+
+.portada {
+  position: relative;
+  box-sizing: border-box;
+  min-height: var(--alto-contenido);
+  padding: 0 var(--esp-4) var(--esp-5);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+
+  text-align: left;
+}
+
+/* El dibujo de fondo solo se ve si es lo que ha tocado, y entonces ocupa el sitio de la foto */
+:global(html):has(.portada) :global(.imagen_fondo) {
+  --lado: min(100vw, var(--alto-foto));
+
+  inset: calc(var(--header-h) + (var(--alto-foto) - var(--lado)) / 2) auto auto 50%;
+  width: var(--lado);
+  height: var(--lado);
+  max-width: none;
+  max-height: none;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+
+:global(html):has(.dibujo) :global(.imagen_fondo) {
+  opacity: 1;
+  transition: opacity 0.6s ease-out;
+}
+
+/*
+ * La foto se funde con el fondo por los bordes. El degradado es una curva suave (varios puntos en vez de
+ * dos) para que no se note dónde empieza ni dónde acaba; `lighten` evita que un fondo negro quede más
+ * oscuro que la página.
+ */
+.foto {
+  --mascara:
+    linear-gradient(180deg, rgb(0 0 0 / 100%) 38.0%, rgb(0 0 0 / 98.4%) 45.8%, rgb(0 0 0 / 89.6%) 53.5%, rgb(0 0 0 / 72.5%) 61.2%, rgb(0 0 0 / 50%) 69.0%, rgb(0 0 0 / 27.5%) 76.8%, rgb(0 0 0 / 10.4%) 84.5%, rgb(0 0 0 / 1.6%) 92.2%, rgb(0 0 0 / 0%) 100.0%),
+    linear-gradient(180deg, rgb(0 0 0 / 0%) -14.0%, rgb(0 0 0 / 1.6%) -10.2%, rgb(0 0 0 / 10.4%) -6.5%, rgb(0 0 0 / 27.5%) -2.8%, rgb(0 0 0 / 50%) 1.0%, rgb(0 0 0 / 72.5%) 4.8%, rgb(0 0 0 / 89.6%) 8.5%, rgb(0 0 0 / 98.4%) 12.2%, rgb(0 0 0 / 100%) 16.0%);
+
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--alto-foto);
+
+  mix-blend-mode: lighten;
+  mask-image: var(--mascara);
+  mask-composite: intersect;
+}
+
+.foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.nombre {
+  margin: 0;
+
+  font-feature-settings: 'salt' on, 'liga' off;
+  font-size: var(--fs-titulo);
+  font-weight: 100;
+  line-height: 1.08;
+}
+
+.linea {
+  margin: var(--esp-3) 0 0;
+
+  font-size: var(--fs-base);
+  line-height: 1.55;
+}
+
+.boton {
+  box-sizing: border-box;
+  min-height: 52px;
+  margin-top: var(--esp-5);
+  padding-inline: 1.75rem;
+
+  display: inline-flex;
+  align-items: center;
+
+  border-radius: 26px;
+  background: var(--color-texto);
+  color: var(--color-fondo);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  transition: background-color 0.2s;
+}
+
+/* Reserva su sitio desde el principio: el texto no se mueve cuando llega la obra */
+.pieFoto {
+  max-width: 100%;
+  min-height: 48px;
+  margin-top: var(--esp-2);
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+}
+
+.pieFoto a {
+  display: inline-block;
+  max-width: 100%;
+  padding-block: 0.75rem;
+
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pieFoto span {
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
+.boton:focus-visible,
+.pieFoto a:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .boton:hover {
+    background: #d6d6d6;
+  }
+
+  .pieFoto a:hover {
+    color: var(--color-texto);
+  }
+}
+
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
+  .portada {
+    padding: 0 var(--margen-lateral);
+    justify-content: center;
+  }
+
+  /* Ocupa todo el alto de la pantalla, también por detrás del menú y del pie */
+  .foto {
+    --mascara:
+      linear-gradient(90deg, rgb(0 0 0 / 0%) 0.0%, rgb(0 0 0 / 1.6%) 5.8%, rgb(0 0 0 / 10.4%) 11.5%, rgb(0 0 0 / 27.5%) 17.2%, rgb(0 0 0 / 50%) 23.0%, rgb(0 0 0 / 72.5%) 28.8%, rgb(0 0 0 / 89.6%) 34.5%, rgb(0 0 0 / 98.4%) 40.2%, rgb(0 0 0 / 100%) 46.0%),
+      linear-gradient(180deg, rgb(0 0 0 / 0%) 0.0%, rgb(0 0 0 / 1.6%) 3.0%, rgb(0 0 0 / 10.4%) 6.0%, rgb(0 0 0 / 27.5%) 9.0%, rgb(0 0 0 / 50%) 12.0%, rgb(0 0 0 / 72.5%) 15.0%, rgb(0 0 0 / 89.6%) 18.0%, rgb(0 0 0 / 98.4%) 21.0%, rgb(0 0 0 / 100%) 24.0%),
+      linear-gradient(180deg, rgb(0 0 0 / 100%) 76.0%, rgb(0 0 0 / 98.4%) 81.0%, rgb(0 0 0 / 89.6%) 86.0%, rgb(0 0 0 / 72.5%) 91.0%, rgb(0 0 0 / 50%) 96.0%, rgb(0 0 0 / 27.5%) 101.0%, rgb(0 0 0 / 10.4%) 106.0%, rgb(0 0 0 / 1.6%) 111.0%, rgb(0 0 0 / 0%) 116.0%);
+
+    inset: 0 0 calc(-1 * var(--pie-h)) auto;
+    width: 66%;
+    height: auto;
+  }
+
+  :global(html):has(.portada) :global(.imagen_fondo) {
+    --lado: min(56vw, var(--alto-visible) - var(--header-h));
+
+    inset: auto 5vw 0 auto;
+    transform: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .foto {
+    top: calc(3.25rem - var(--header-h));
+  }
+
+  .pieFoto {
+    margin-top: var(--esp-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton,
+  :global(html):has(.dibujo) :global(.imagen_fondo) {
+    transition: none;
+  }
+}
