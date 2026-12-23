@@ -9,6 +9,23 @@ const anio = {
   },
 }
 
+// Un cuadrado de una foto, [x, y, lado], en px de la original
+const recorte = {
+  type: [Number],
+  validate: {
+    validator: (valor) => valor?.length === 3 && valor.every((n) => Number.isInteger(n) && n >= 0 && n <= 50000) && valor[2] >= 100,
+    message: 'El encuadre de la portada no es válido',
+  },
+}
+
+// Lo que se ve de la obra en la portada de la web (#134): una foto suya, o la portada de su serie, y el
+// cuadrado que se enseña. `movil` es el del móvil, solo si es distinto.
+const portada = new Schema({
+  foto: { type: String, required: [true, 'Falta la foto de la portada'] },
+  recorte,
+  movil: { ...recorte, default: undefined },
+}, { _id: false })
+
 const obrasSchema = new Schema({
   // Validación del PUT /:id unificado (#33) y de la creación
   title: { type: String, required: [true, 'El título es obligatorio'], trim: true, maxlength: [200, 'Es demasiado largo (máximo 200 caracteres)'] },
@@ -24,6 +41,8 @@ const obrasSchema = new Schema({
   // Si llevó más de un año, anioFin es el último. Que vayan en orden se mira en el controlador
   anioInicio: anio,
   anioFin: anio,
+  // Sin este campo, o con null, la obra no sale en la portada
+  portada,
   serieId: {
     type: Schema.Types.ObjectId,
     ref: 'Serie'

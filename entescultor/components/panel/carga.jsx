@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import styles from '@/styles/panel.module.css'
+import portada from '@/styles/portadaPanel.module.css'
 import { ENTIDADES, NUEVO, rutaEntidad } from '@/lib/entidades'
 
 export function CabeceraListado ({ entidad }) {
@@ -45,6 +46,16 @@ export function CargaListado ({ entidad }) {
           <div>{veces(3, () => <div className={styles.filaListado}><time><Hueco ancho='6rem' /></time><span><b><Hueco ancho='70%' /></b><small><Hueco ancho='90%' /></small></span></div>)}</div>
         </div>
       ))}
+    </Carga>
+  )
+}
+
+export function CargaPortada () {
+  return (
+    <Carga>
+      <div className={portada.cuadros}>
+        {veces(10, () => <div className={portada.cuadro}><span className={`${portada.foto} ${styles.hueco}`} /><b><Hueco ancho='60%' /></b></div>)}
+      </div>
     </Carga>
   )
 }

@@ -1,0 +1,507 @@
+/* Sección «Portada» del panel (#134): la cuadrícula de obras y las ventanas para elegirlas y encuadrarlas.
+   Mobile-first. Los colores y las letras vienen de gestion.module.css (.layout); lo común, de panel.module.css. */
+
+.intro {
+  max-width: 640px;
+  margin: -8px 0 26px !important;
+  color: var(--suave);
+}
+
+.cuadros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 14px;
+}
+
+.cuadro {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.cuadro .foto {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background-color: var(--muro);
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El dibujo son trazos sobre negro: se suman al fondo de la web */
+.cuadro .dibujo {
+  padding: 8%;
+  background: #242424;
+}
+
+.dibujo img {
+  mix-blend-mode: screen;
+}
+
+.cuadro b {
+  display: block;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.cuadro small {
+  display: block;
+  margin-top: 3px;
+  color: var(--suave);
+  font-size: 15px;
+}
+
+/* --- Ventanas: a pantalla completa en el móvil ------------------------------------------------ */
+.ventana.ventana {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+}
+
+.ventana > div {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+}
+
+.ventana h2 {
+  padding: 20px 20px 0;
+}
+
+.ventana h3 {
+  margin-bottom: 8px;
+}
+
+.cuerpo {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-height: 0;
+  padding: 8px 20px 16px;
+  overflow: auto;
+}
+
+.ventana .cuerpo p {
+  margin: 0;
+  color: var(--suave);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 14px 20px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linea);
+}
+
+.acciones > :last-child,
+.acciones > :nth-last-child(2) {
+  flex: 1;
+}
+
+.ventana .fallo {
+  margin: 0;
+  padding: 10px 20px;
+  color: var(--rojo);
+}
+
+/* Ordenador o móvil: cada uno con su posición */
+.donde {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border: 1px solid var(--tinta);
+  border-radius: 3px;
+}
+
+.donde button {
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.donde button[aria-pressed='true'] {
+  background: var(--tinta);
+  color: #fff;
+}
+
+.donde.donde button:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: -5px;
+}
+
+/* Con su sitio siempre reservado, para que nada se mueva al cambiar el texto */
+.igual {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--suave);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+/* --- Encuadre --------------------------------------------------------------------------------- */
+.lienzo {
+  position: relative;
+  width: fit-content;
+  margin: 8px auto 0;
+  overflow: hidden;
+  background: var(--muro);
+}
+
+/* Solo mientras carga: después mide lo mismo que la foto, porque el recuadro se coloca en % de ella */
+.lienzo:not(:has(.zona)) {
+  min-width: 120px;
+  min-height: 29vh;
+}
+
+.lienzo img {
+  max-width: 100%;
+  max-height: 29vh;
+  user-select: none;
+  pointer-events: none;
+}
+
+.zona {
+  position: absolute;
+  border: 2px solid #fff;
+  /* La segunda sombra oscurece lo que queda fuera */
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 50%), 0 0 0 3000px rgb(0 0 0 / 55%);
+  cursor: move;
+  touch-action: none;
+}
+
+.zona.zona:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 0;
+}
+
+.zona span {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 44px;
+  height: 44px;
+  cursor: nwse-resize;
+}
+
+.zona span::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  border: solid #fff;
+  border-width: 0 5px 5px 0;
+}
+
+.tamano {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.tamano input {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--tinta);
+}
+
+.tira {
+  margin-top: 4px;
+}
+
+.tira button {
+  width: 60px;
+  height: 60px;
+}
+
+.tira img {
+  max-width: 54px;
+  max-height: 54px;
+}
+
+.vistas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24%;
+  align-items: start;
+  gap: 14px;
+}
+
+.ventana .cuerpo .nota {
+  margin-top: 10px;
+  color: var(--tinta);
+  font-size: 15px;
+}
+
+/* --- La portada en pequeño: imita a portada.module.css, con todas las medidas según su ancho ------ */
+.vista {
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+
+  background: #242424;
+  color: #fff;
+  font-family: var(--roboto), sans-serif;
+  cursor: pointer;
+  user-select: none;
+}
+
+.activa {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.escritorio {
+  aspect-ratio: 16 / 9;
+}
+
+.movil {
+  aspect-ratio: 390 / 760;
+  border-radius: 12px;
+}
+
+.marco {
+  position: absolute;
+  overflow: hidden;
+  mix-blend-mode: lighten;
+  mask-composite: intersect;
+}
+
+.escritorio .marco {
+  inset: 6% 0 0 34%;
+  mask-image:
+    linear-gradient(90deg, transparent, rgb(0 0 0 / 10%) 12%, rgb(0 0 0 / 50%) 23%, rgb(0 0 0 / 90%) 34%, #000 46%),
+    linear-gradient(180deg, transparent, rgb(0 0 0 / 50%) 12%, #000 24%),
+    linear-gradient(180deg, #000 76%, rgb(0 0 0 / 40%));
+}
+
+.movil .marco {
+  inset: 7.4% 0 24%;
+  mask-image: linear-gradient(180deg, #000 38%, rgb(0 0 0 / 50%) 69%, transparent);
+}
+
+.recortada {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+/* El recorte, en veces su lado, llena el hueco como object-fit: cover y object-position: 50% 20% */
+.recortada img {
+  --lado: max(100cqw, 100cqh);
+
+  position: absolute;
+  top: calc((100cqh - var(--lado)) * 0.2 - var(--lado) * var(--y));
+  left: calc((100cqw - var(--lado)) / 2 - var(--lado) * var(--x));
+  width: calc(var(--lado) * var(--ancho));
+  max-width: none;
+}
+
+.barra {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 9.4%;
+  font-size: 2.4cqw;
+  font-weight: 200;
+  letter-spacing: 0.3em;
+}
+
+.movil .barra {
+  height: 7.4%;
+  background: #181818;
+  font-size: 4.4cqw;
+}
+
+.texto {
+  position: absolute;
+  top: 28%;
+  left: 10%;
+  text-align: left;
+}
+
+.movil .texto {
+  top: auto;
+  bottom: 4%;
+  left: 6.2%;
+}
+
+.texto b {
+  display: block;
+  font-size: 5.1cqw;
+  font-weight: 100;
+  line-height: 1.08;
+}
+
+.movil .texto b {
+  font-size: 12.4cqw;
+}
+
+.texto i {
+  display: inline-block;
+  margin-top: 2.6cqw;
+  padding: 1cqw 2cqw;
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 9cqw;
+  background: rgb(255 255 255 / 12%);
+  font-size: 1.3cqw;
+  font-style: normal;
+}
+
+.movil .texto i {
+  margin-top: 6cqw;
+  padding: 3cqw 7cqw;
+  font-size: 4.3cqw;
+}
+
+.texto small {
+  display: block;
+  margin-top: 1.7cqw;
+  color: #b8b8b8;
+  font-size: 1.2cqw;
+}
+
+.movil .texto small {
+  margin-top: 4cqw;
+  font-size: 3.6cqw;
+}
+
+/* --- Elegir obra ------------------------------------------------------------------------------- */
+.elegir .cuerpo {
+  display: block;
+  padding-top: 0;
+}
+
+.buscador {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 12px 0;
+  background: #fff;
+}
+
+.elegir ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 18px 14px;
+}
+
+.elegir li button {
+  min-width: 80px;
+  text-align: left;
+}
+
+.elegir li img {
+  max-width: 100%;
+  height: 120px;
+}
+
+.elegir li b {
+  min-height: 36px;
+  font-size: 16px;
+}
+
+@media (hover: hover) {
+  button.cuadro:hover b {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (min-width: 640px) {
+  .cuadros {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 32px 26px;
+  }
+}
+
+@media (min-width: 821px) {
+  .ventana.ventana {
+    width: min(1080px, calc(100vw - 32px));
+    height: fit-content;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    border-radius: 4px;
+  }
+
+  .ventana > div {
+    max-height: calc(100dvh - 32px);
+  }
+
+  .ventana h2 {
+    padding: 26px 28px 0;
+  }
+
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 36px;
+    padding: 18px 28px 26px;
+  }
+
+  .lienzo {
+    margin-top: 14px;
+  }
+
+  .lienzo:not(:has(.zona)) {
+    min-height: clamp(200px, 100vh - 480px, 520px);
+  }
+
+  .lienzo img {
+    max-height: clamp(200px, 100vh - 480px, 520px);
+  }
+
+  .donde {
+    margin-bottom: 12px;
+  }
+
+  .tira button {
+    width: 84px;
+    height: 84px;
+  }
+
+  .tira img {
+    max-width: 76px;
+    max-height: 76px;
+  }
+
+  .vistas {
+    grid-template-columns: minmax(0, 1fr) 27%;
+  }
+
+  .acciones {
+    padding: 16px 28px;
+  }
+
+  .acciones > :last-child,
+  .acciones > :nth-last-child(2) {
+    flex: none;
+  }
+
+
+  .acciones > :first-child:nth-last-child(3) {
+    margin-right: auto;
+  }
+}

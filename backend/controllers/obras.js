@@ -6,7 +6,7 @@ const userExtractor = require('../middlewares/userExtractor')
 const { elegirCampos, sinCambios, noEncontrado, fotosNoValidas } = require('../camposPermitidos')
 const { esImagenPropia } = require('../cloudinaryConfig')
 const { guardarConSlug } = require('../slug')
-const { borrarSiNoSeUsa, sacarDeSerie, meterEnSerie, retirarFotos, eliminarObra } = require('../relacionObras')
+const { borrarSiNoSeUsa, sacarDeSerie, meterEnSerie, retirarFotos, eliminarObra, valeParaPortada } = require('../relacionObras')
 
 
 obrasRouter.get('/', async (request, response, next) => {
@@ -18,6 +18,19 @@ obrasRouter.get('/', async (request, response, next) => {
       updatedAt: 1, // para el sitemap (#50)
     })
     response.json(obras)
+  } catch (err) {
+    next(err)
+  }
+})
+
+// Las obras que salen en la portada de la web (#134), con la foto y el recorte de cada una. Las que han
+// perdido esa foto o su serie se quedan fuera. Va antes de /:id para no chocar.
+obrasRouter.get('/portada', async (request, response, next) => {
+  try {
+    const obras = await Obra.find({ 'portada.foto': { $exists: true } }).populate('serieId', { name: 1, image: 1 })
+    response.json(obras
+      .filter((obra) => valeParaPortada(obra.portada.foto, obra.images, obra.serieId))
+      .map(({ id, title, slug, material, portada, serieId }) => ({ id, title, slug, material, portada, serie: serieId.name })))
   } catch (err) {
     next(err)
   }
@@ -188,7 +201,8 @@ const errorPeriodo = ({ anioInicio, anioFin }) => {
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
 // - serieId: null deja la obra sin serie (no se ve en la web).
 // - images: la lista completa en su orden, con la portada primero. Las que falten se borran.
-const CAMPOS_OBRA = ['title', 'material', 'largo', 'ancho', 'alto', 'descripcion', 'anioInicio', 'anioFin', 'serieId', 'images']
+// - portada: { foto, recorte, movil? } para que salga en la portada de la web (#134), o null para que no salga.
+const CAMPOS_OBRA = ['title', 'material', 'largo', 'ancho', 'alto', 'descripcion', 'anioInicio', 'anioFin', 'serieId', 'images', 'portada']
 
 const actualizarObra = async (request, response, next) => {
   const { id } = request.params
@@ -211,6 +225,12 @@ const actualizarObra = async (request, response, next) => {
     }
     if ('images' in cambios && fotosNoValidas(cambios.images, actual.images)) {
       return response.status(400).json({ error: 'Imágenes no válidas' })
+    }
+    if (cambios.portada) {
+      const { images, serieId } = { images: actual.images, serieId: actual.serieId, ...cambios }
+      if (!valeParaPortada(cambios.portada.foto, images, serieId && await Serie.findById(serieId))) {
+        return response.status(400).json({ error: 'Para salir en la portada, la obra tiene que estar en una serie y la foto tiene que ser suya o la portada de su serie' })
+      }
     }
 
     const result = await Obra.findByIdAndUpdate(id, cambios, {
