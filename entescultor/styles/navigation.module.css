@@ -101,7 +101,6 @@
 .atras:focus-visible,
 .boton:focus-visible,
 .enlaces a:focus-visible,
-.correos a:focus-visible,
 .facebook:focus-visible {
   outline: 2px solid var(--color-texto);
   outline-offset: 2px;
@@ -237,18 +236,6 @@
 
 .correos p {
   margin: 0;
-}
-
-.correos a {
-  min-height: 44px;
-  margin-bottom: -0.75rem;
-
-  display: inline-flex;
-  align-items: center;
-
-  text-decoration: underline;
-  text-decoration-color: var(--color-scroll);
-  text-underline-offset: 0.3em;
 }
 
 .facebook {
