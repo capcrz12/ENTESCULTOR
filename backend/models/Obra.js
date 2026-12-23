@@ -9,17 +9,21 @@ const anio = {
   },
 }
 
+// Un cuadrado de una foto, [x, y, lado], en px de la original
+const recorte = {
+  type: [Number],
+  validate: {
+    validator: (valor) => valor?.length === 3 && valor.every((n) => Number.isInteger(n) && n >= 0 && n <= 50000) && valor[2] >= 100,
+    message: 'El encuadre de la portada no es válido',
+  },
+}
+
 // Lo que se ve de la obra en la portada de la web (#134): una foto suya, o la portada de su serie, y el
-// cuadrado que se enseña, [x, y, lado], en px de la foto original
+// cuadrado que se enseña. `movil` es el del móvil, solo si es distinto.
 const portada = new Schema({
   foto: { type: String, required: [true, 'Falta la foto de la portada'] },
-  recorte: {
-    type: [Number],
-    validate: {
-      validator: (recorte) => recorte.length === 3 && recorte.every((n) => Number.isInteger(n) && n >= 0 && n <= 50000) && recorte[2] >= 100,
-      message: 'El encuadre de la portada no es válido',
-    },
-  },
+  recorte,
+  movil: { ...recorte, default: undefined },
 }, { _id: false })
 
 const obrasSchema = new Schema({

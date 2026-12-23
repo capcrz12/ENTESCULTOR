@@ -201,7 +201,7 @@ const errorPeriodo = ({ anioInicio, anioFin }) => {
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
 // - serieId: null deja la obra sin serie (no se ve en la web).
 // - images: la lista completa en su orden, con la portada primero. Las que falten se borran.
-// - portada: { foto, recorte } para que salga en la portada de la web (#134), o null para que no salga.
+// - portada: { foto, recorte, movil? } para que salga en la portada de la web (#134), o null para que no salga.
 const CAMPOS_OBRA = ['title', 'material', 'largo', 'ancho', 'alto', 'descripcion', 'anioInicio', 'anioFin', 'serieId', 'images', 'portada']
 
 const actualizarObra = async (request, response, next) => {

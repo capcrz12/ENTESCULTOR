@@ -25,7 +25,7 @@ export const getObrasBySerie = async (name) => {
   return res.json()
 }
 
-// Las obras que salen en la portada (#134): [{ id, title, slug, material, serie, portada: { foto, recorte } }]
+// Las obras que salen en la portada (#134): [{ id, title, slug, material, serie, portada: { foto, recorte, movil? } }]
 export const getObrasPortada = async (opciones) => {
   const res = await fetch(`${API_URL}/api/obras/portada`, opciones)
   if (!res.ok) throw new Error(`Error ${res.status} al cargar las obras de la portada`)

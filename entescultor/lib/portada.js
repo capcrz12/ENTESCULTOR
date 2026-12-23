@@ -3,7 +3,7 @@ import { urlCloudinary } from './cloudinary'
 /*
  * Portada (#131, #134): en cada visita sale una obra al azar. Se eligen en la sección «Portada» del panel
  * y cada una guarda en `portada` su foto y el cuadrado que se enseña: `recorte`, [x, y, lado], en px de la
- * foto original.
+ * foto original. `movil` es el recorte del móvil, solo si se ha puesto distinto.
  */
 
 // Marca de los datos en la caché, para renovarlos al guardar en el panel (lib/refrescarPortada.js)

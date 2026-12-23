@@ -12,21 +12,30 @@ const FLECHAS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], Arro
 const PASO = 0.02
 
 // Ventana para elegir qué se ve de una obra en la portada (#134): la foto y un cuadrado sobre ella, con la
-// vista previa al lado.
-// - guardar({ foto, recorte }) o guardar(null) para quitarla; si falla, lanza el error
+// vista previa al lado. El ordenador y el móvil pueden enseñar trozos distintos; mientras no se toque el
+// del móvil, es el mismo.
+// - guardar({ foto, recorte, movil? }) o guardar(null) para quitarla; si falla, lanza el error
 export default function EncuadrePortada ({ obra, guardar, mensajeError, alCerrar }) {
   const { titulo, fotos, deSerie, portada } = obra
   const [foto, setFoto] = useState(portada?.foto ?? fotos[0])
-  // Las medidas de la foto original y el encuadre; null mientras se carga
+  // { medidas, recorte, movil }: las medidas de la foto original, el recuadro del ordenador y el del móvil
+  // (si tiene el suyo). null mientras se carga.
   const [encuadre, setEncuadre] = useState(null)
+  const [enMovil, setEnMovil] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [fallo, setFallo] = useState('')
+  const zona = useRef(null)
   const arrastre = useRef(null)
   const imagen = useRef(null)
 
   const src = urlCloudinary(foto, 1080)
-  const { medidas, recorte } = encuadre ?? {}
-  const mover = (cambio) => setEncuadre((previo) => ({ ...previo, recorte: cambio(previo.recorte, previo.medidas) }))
+  const { medidas, movil } = encuadre ?? {}
+  // El recuadro que se está moviendo
+  const recorte = (enMovil && movil) || encuadre?.recorte
+  const mover = (cambio) => setEncuadre((previo) => ({
+    ...previo,
+    [enMovil ? 'movil' : 'recorte']: cambio((enMovil && previo.movil) || previo.recorte, previo.medidas),
+  }))
 
   // El recorte va en px de la foto original, y la que se ve es más pequeña: se piden sus medidas
   const alCargar = async () => {
@@ -40,7 +49,9 @@ export default function EncuadrePortada ({ obra, guardar, mensajeError, alCerrar
     const { naturalWidth, naturalHeight } = imagen.current
     const girada = (naturalWidth > naturalHeight) !== (originales.ancho > originales.alto) && naturalWidth !== naturalHeight
     const medidas = girada ? { ancho: originales.alto, alto: originales.ancho } : originales
-    setEncuadre({ medidas, recorte: foto === portada?.foto ? ajustar(portada.recorte, medidas) : encuadreInicial(medidas) })
+    setEncuadre(foto === portada?.foto
+      ? { medidas, recorte: ajustar(portada.recorte, medidas), movil: portada.movil && ajustar(portada.movil, medidas) }
+      : { medidas, recorte: encuadreInicial(medidas) })
   }
 
   const elegirFoto = (nueva) => {
@@ -85,6 +96,17 @@ export default function EncuadrePortada ({ obra, guardar, mensajeError, alCerrar
     event.preventDefault()
   }
 
+  const igualar = () => {
+    setEncuadre((previo) => ({ ...previo, movil: undefined }))
+    zona.current.focus()
+  }
+
+  // El del móvil solo se guarda si es distinto
+  const elegido = () => {
+    const [ordenador, propio] = [encuadre.recorte, movil].map((r) => r && redondear(r))
+    return { foto, recorte: ordenador, ...(propio && String(propio) !== String(ordenador) && { movil: propio }) }
+  }
+
   const enviar = async (nueva) => {
     setFallo('')
     setOcupado(true)
@@ -103,11 +125,17 @@ export default function EncuadrePortada ({ obra, guardar, mensajeError, alCerrar
     <Dialogo titulo={`${mayuscula(titulo)} en la portada`} clase={styles.ventana} alCerrar={() => !ocupado && alCerrar()}>
       <div className={styles.cuerpo}>
         <div>
+          <div className={styles.donde} role='group' aria-label='Dónde se verá'>
+            {[['Ordenador', false], ['Móvil', true]].map(([texto, valor]) => (
+              <button key={texto} type='button' aria-pressed={enMovil === valor} onClick={() => setEnMovil(valor)}>{texto}</button>
+            ))}
+          </div>
           <p>Mueve el recuadro a la zona que quieres enseñar.</p>
           <div className={styles.lienzo}>
             <img key={foto} ref={imagen} data-foto={foto} src={src} alt='Foto entera de la obra' onLoad={alCargar} onError={() => setFallo('No se ha podido cargar la foto.')} />
             {encuadre && (
               <div
+                ref={zona}
                 className={styles.zona}
                 tabIndex={0}
                 role='group'
@@ -143,6 +171,12 @@ export default function EncuadrePortada ({ obra, guardar, mensajeError, alCerrar
               }}
             />
           </label>
+          <div className={styles.igual}>
+            {encuadre && (enMovil && movil
+              ? <button type='button' className={panel.enlace} disabled={ocupado} onClick={igualar}>Poner igual que en el ordenador</button>
+              : enMovil ? 'Está igual que en el ordenador. Si lo mueves aquí, solo cambia en el móvil.'
+                : movil ? 'El móvil tiene su propia posición.' : 'En el móvil se verá igual.')}
+          </div>
           {fotos.length > 1 && (
             <div className={`${panel.tira} ${styles.tira}`}>
               {fotos.map((url, i) => (
@@ -165,7 +199,18 @@ export default function EncuadrePortada ({ obra, guardar, mensajeError, alCerrar
           <h3>Así se verá</h3>
           <div className={styles.vistas}>
             {encuadre
-              ? [false, true].map((movil) => <VistaPortada key={movil} movil={movil} titulo={titulo} src={src} medidas={medidas} recorte={recorte} />)
+              ? [false, true].map((esMovil) => (
+                <VistaPortada
+                  key={esMovil}
+                  movil={esMovil}
+                  activa={esMovil === enMovil}
+                  alPulsar={() => setEnMovil(esMovil)}
+                  titulo={titulo}
+                  src={src}
+                  medidas={medidas}
+                  recorte={(esMovil && movil) || encuadre.recorte}
+                />
+              ))
               : <><div className={`${styles.vista} ${styles.escritorio}`} /><div className={`${styles.vista} ${styles.movil}`} /></>}
           </div>
           <p role='status' className={styles.nota}>
@@ -178,7 +223,7 @@ export default function EncuadrePortada ({ obra, guardar, mensajeError, alCerrar
       <div className={styles.acciones}>
         {portada && <button type='button' className={`${panel.enlace} ${panel.peligro}`} disabled={ocupado} onClick={() => enviar(null)}>Quitar</button>}
         <button type='button' className={panel.botonClaro} disabled={ocupado} onClick={alCerrar}>Cancelar</button>
-        <button type='button' className={panel.boton} disabled={ocupado || !encuadre} onClick={() => enviar({ foto, recorte: redondear(recorte) })}>
+        <button type='button' className={panel.boton} disabled={ocupado || !encuadre} onClick={() => enviar(elegido())}>
           {ocupado ? 'Guardando…' : portada ? 'Guardar' : 'Añadir a la portada'}
         </button>
       </div>

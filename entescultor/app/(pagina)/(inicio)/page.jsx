@@ -20,10 +20,13 @@ export default async function HomePage () {
   await connection() // en cada visita, no al compilar
   const obras = await getObrasPortada({ ...CACHE, signal: AbortSignal.timeout(ESPERA_MAXIMA) }).catch(() => [])
   const obra = sortear(obras)
+  // La del móvil solo hace falta si se ve otro trozo de la foto
+  const previas = obra && await Promise.all([obra.portada.recorte, obra.portada.movil]
+    .map((recorte) => recorte && vistaPrevia({ foto: obra.portada.foto, recorte })))
 
   return (
     <Portada>
-      {obra ? <ObraPortada obra={obra} previa={await vistaPrevia(obra.portada)} /> : <DibujoPortada />}
+      {obra ? <ObraPortada obra={obra} previas={previas} /> : <DibujoPortada />}
     </Portada>
   )
 }

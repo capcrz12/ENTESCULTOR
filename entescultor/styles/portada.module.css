@@ -69,6 +69,14 @@
   filter: blur(16px);
 }
 
+.soloOrdenador {
+  display: none;
+}
+
+.foto picture {
+  display: contents;
+}
+
 .foto img {
   position: relative;
   display: block;
@@ -160,6 +168,14 @@
   .portada {
     padding: 0 var(--margen-lateral);
     justify-content: center;
+  }
+
+  .soloMovil {
+    display: none;
+  }
+
+  .soloOrdenador {
+    display: block;
   }
 
   /* Ocupa todo el alto de la pantalla, también por detrás del menú y del pie */
