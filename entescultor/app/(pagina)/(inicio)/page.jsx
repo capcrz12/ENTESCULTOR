@@ -1,7 +1,13 @@
 import React from 'react'
 import styles from '@/styles/seccion.module.css'
 import Carrusel from '@/components/carrusel'
+import { metadatos } from '@/lib/metadatos'
 import { getAllObras } from '@/services/obras'
+
+export const metadata = metadatos({
+  descripcion: 'Web del escultor Indalecio Pérez Entrena: sus obras en mármol, madera y acero, ordenadas por series, con su biografía, exposiciones, prensa y críticas.',
+  ruta: '/',
+})
 
 export default async function HomePage () {
   const obras = await getAllObras()

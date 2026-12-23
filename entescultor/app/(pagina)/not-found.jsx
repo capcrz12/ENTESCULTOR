@@ -2,6 +2,8 @@ import React from 'react'
 import Link from 'next/link'
 import styles from '@/styles/noEncontrada.module.css'
 
+export const metadata = { title: 'Página no encontrada' }
+
 // Página 404 de la web pública: la muestran notFound() y las URL que no existen
 export default function NoEncontrada () {
   return (

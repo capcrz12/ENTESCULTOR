@@ -40,3 +40,8 @@ export const miniaturaCloudinary = (url, lado) => urlCloudinary(url, lado * 3)
 // todas (el doble del mayor que se ve) para que Cloudinary genere una única versión de cada foto.
 export const fotoDeListado = (url) =>
   esCloudinary(url) ? url.replace(SUBIDA, `${SUBIDA}f_auto,q_auto,c_limit,h_500/`) : url
+
+// Foto para la vista previa al compartir (#49): 1200 × 630, sobre el color de fondo de la web. La
+// escultura se ve entera; recortada a esa forma, casi todas perderían la cabeza o la base.
+export const imagenParaCompartir = (url) =>
+  esCloudinary(url) ? url.replace(SUBIDA, `${SUBIDA}f_jpg,q_auto,c_pad,w_1200,h_630,b_rgb:242424/`) : url

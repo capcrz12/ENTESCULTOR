@@ -26,8 +26,8 @@
   --color-skeleton-brillo: #3a3a3a;
 
   /* Tipografía: escala fluida con clamp() */
-  --fuente: 'Roboto', sans-serif;
-  --fuente-serif: 'Crimson Text', serif;
+  --fuente: var(--roboto), sans-serif;
+  --fuente-serif: var(--crimson), serif;
   --fs-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.875rem);
   --fs-sm: clamp(0.875rem, 0.8rem + 0.3vw, 1rem);
   --fs-base: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
@@ -105,6 +105,9 @@ body {
   width: 78vmin;
   height: 78vmin;
   z-index: -1;
+
+  /* La foto son solo los trazos, sobre negro: se suman al fondo de la página, así no se ven sus bordes */
+  mix-blend-mode: screen;
 }
 
 @media (min-width: 640px) {

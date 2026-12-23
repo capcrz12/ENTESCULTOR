@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import Compartir from '@/components/compartir'
 import FotosObra from '@/components/fotosObra'
-import { fotoDeListado, urlCloudinary } from '@/lib/cloudinary'
+import { fotoDeListado } from '@/lib/cloudinary'
 import { mayuscula } from '@/lib/entidades'
+import { metadatos, resumir } from '@/lib/metadatos'
 import { dimensiones, rutaObra } from '@/lib/obra'
 import { textoPeriodo } from '@/lib/periodo'
 import fondo from '@/public/fondos/fondo.jpg'
@@ -30,21 +31,13 @@ export async function generateMetadata ({ params }) {
   const { serie, obras, indice } = await cargar(params)
   const obra = obras[indice]
   const titulo = [mayuscula(obra.title), textoPeriodo(obra)].filter(Boolean).join(', ')
-  const texto = (obra.descripcion || '').replace(/\s+/g, ' ')
-  const description = texto
-    ? texto.length > 160 ? `${texto.slice(0, 157).replace(/\s\S*$/, '')}…` : texto
-    : [`Escultura de Indalecio Pérez Entrena, de la serie ${mayuscula(serie)}`, obra.material, dimensiones(obra)].filter(Boolean).join('. ')
-  return {
-    title: `${titulo} · ENTESCULTOR`,
-    description,
-    openGraph: {
-      title: titulo,
-      description,
-      siteName: 'ENTESCULTOR',
-      locale: 'es_ES',
-      images: obra.images.slice(0, 1).map((foto) => urlCloudinary(foto, 1200)),
-    },
-  }
+  const datos = [`Escultura de Indalecio Pérez Entrena, de la serie ${mayuscula(serie)}`, obra.material, dimensiones(obra)]
+  return metadatos({
+    titulo,
+    descripcion: resumir(obra.descripcion || datos.filter(Boolean).join('. ')),
+    ruta: rutaObra(serie, obra),
+    imagen: obra.images[0],
+  })
 }
 
 // Página de una obra (#42)
