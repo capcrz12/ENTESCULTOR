@@ -93,9 +93,11 @@
   display: inline-flex;
   align-items: center;
 
+  border: 1px solid rgb(255 255 255 / 32%);
   border-radius: 26px;
-  background: var(--color-texto);
-  color: var(--color-fondo);
+  background: rgb(255 255 255 / 12%);
+  backdrop-filter: blur(10px);
+  color: var(--color-texto);
   font-size: 1.0625rem;
   font-weight: 400;
   transition: background-color 0.2s;
@@ -136,7 +138,7 @@
 
 @media (hover: hover) {
   .boton:hover {
-    background: #d6d6d6;
+    background: rgb(255 255 255 / 24%);
   }
 
   .pieFoto a:hover {
