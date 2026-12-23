@@ -268,7 +268,7 @@ statsRouter.post('/hit', limiteStats, async (request, response, next) => {
   }
 })
 
-const EVENTOS = new Set(['tiempo', 'imagen_ampliada', 'recorrido_iniciado'])
+const EVENTOS = new Set(['tiempo', 'imagen_ampliada'])
 const TIEMPO_MAXIMO_S = 30 * 60 // más de media hora en una página es una pestaña olvidada
 
 statsRouter.post('/evento', limiteStats, async (request, response, next) => {

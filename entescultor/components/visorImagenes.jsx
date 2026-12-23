@@ -12,11 +12,10 @@ const VisorLightbox = dynamic(() => import('./visorLightbox'), { ssr: false })
  * - imagenes: [{ src, alt }]
  * - indice: imagen con la que se abre, o null para tenerlo cerrado
  * - onCerrar(indice): al cerrar, con la última imagen vista
- * - recorrido: pase automático de todas las imágenes (portada), sin miniaturas
  */
-export default function VisorImagenes ({ imagenes, indice, onCerrar, recorrido = false }) {
+export default function VisorImagenes ({ imagenes, indice, onCerrar }) {
   const abierto = indice !== null && indice !== undefined && imagenes.length > 0
 
   if (!abierto) return null
-  return <VisorLightbox imagenes={imagenes} indice={indice} onCerrar={onCerrar} recorrido={recorrido} />
+  return <VisorLightbox imagenes={imagenes} indice={indice} onCerrar={onCerrar} />
 }

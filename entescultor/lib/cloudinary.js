@@ -16,10 +16,13 @@ export const ANCHOS = [320, 480, 640, 828, 1080, 1440, 1920]
 export const esCloudinary = (url) =>
   typeof url === 'string' && url.startsWith('https://res.cloudinary.com/') && url.includes(SUBIDA)
 
-export const urlCloudinary = (url, ancho) => {
+// `recorte` ([x, y, lado], en px del original) deja solo ese cuadrado, antes de cambiar el tamaño
+export const urlCloudinary = (url, ancho, recorte) => {
   if (!esCloudinary(url)) return url
   const transformacion = ['f_auto', 'q_auto', ancho && `c_limit,w_${ancho}`].filter(Boolean).join(',')
-  return url.replace(SUBIDA, `${SUBIDA}${transformacion}/`)
+  const [x, y, lado] = recorte ?? []
+  const previa = recorte ? `c_crop,x_${x},y_${y},w_${lado},h_${lado}/` : ''
+  return url.replace(SUBIDA, `${SUBIDA}${previa}${transformacion}/`)
 }
 
 // Atributos src, srcSet y sizes para un <img>. `sizes` dice qué ancho ocupará la foto

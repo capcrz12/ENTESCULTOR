@@ -231,7 +231,6 @@ function Detalle ({ resumen, series, obras }) {
       <Bloque titulo='Qué hacen en la web' ancho>
         <dl className={styles.contadores}>
           <div><dt>Fotos ampliadas</dt><dd>{numero(resumen.eventos.imagen_ampliada || 0)}</dd></div>
-          <div><dt>Recorridos iniciados</dt><dd>{numero(resumen.eventos.recorrido_iniciado || 0)}</dd></div>
         </dl>
       </Bloque>
     </>

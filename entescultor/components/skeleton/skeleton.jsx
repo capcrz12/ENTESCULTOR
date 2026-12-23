@@ -2,7 +2,7 @@ import React from 'react'
 import styles from '@/styles/skeleton.module.css'
 
 /*
- * Bloque de carga. tipo: 'texto' | 'titulo' | 'imagen' | 'circulo'.
+ * Bloque de carga. tipo: 'texto' | 'titulo' | 'imagen'.
  * ancho y alto son medidas CSS (por defecto ocupa todo el ancho y una línea de alto).
  */
 export function Skeleton ({ tipo = 'texto', ancho, alto, className = '' }) {

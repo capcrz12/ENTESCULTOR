@@ -32,11 +32,6 @@
   border-radius: var(--radio-md);
 }
 
-.circulo {
-  width: var(--ancho, 48px);
-  height: var(--alto, var(--ancho, 48px));
-  border-radius: 50%;
-}
 
 /* Varias líneas de texto seguidas, la última más corta */
 .parrafo {
