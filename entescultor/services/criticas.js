@@ -1,11 +1,6 @@
 import axios from 'axios'
 import { API_URL } from './api'
 
-export const getAllCriticas = () => {
-  return fetch(`${API_URL}/api/criticas`, { cache: 'no-store' })
-    .then(res => res.json())
-}
-
 // Las fotos ya están subidas a Cloudinary (uploadToCloudinary.js): aquí van sus URLs (#30)
 export const createCritica = (datos) => {
   return axios

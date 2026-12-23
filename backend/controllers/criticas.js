@@ -4,6 +4,7 @@ const userExtractor = require('../middlewares/userExtractor')
 const { actualizarConCampos } = require('../camposPermitidos')
 const deleteImage = require('./deleteImage')
 const { esImagenPropia } = require('../cloudinaryConfig')
+const { guardarConSlug } = require('../slug')
 
 
 criticasRouter.get('/', async (request, response, next) => {
@@ -135,7 +136,7 @@ criticasRouter.post('/', userExtractor, async (request, response, next) => {
       images: urlImages
     })
 
-    const savedCritica = await newCritica.save()
+    const savedCritica = await guardarConSlug(newCritica)
     response.json(savedCritica)
   } catch (err) { next(err)}
 })

@@ -1,9 +1,14 @@
 import React from 'react'
 import { Seccion } from '@/components/seccion'
+import Velo from '@/components/velo'
+import { ENTIDADES } from '@/lib/entidades'
+import { SECCIONES } from '@/lib/entradas'
+import { NOMBRE } from '@/lib/metadatos'
 import { Cargando, Parrafo, Skeleton } from './skeleton'
 import esqueleto from '@/styles/skeleton.module.css'
 import seccion from '@/styles/seccion.module.css'
-import main from '@/styles/main.module.css'
+import autor from '@/styles/autor.module.css'
+import entradas from '@/styles/entradas.module.css'
 import series from '@/styles/series.module.css'
 import obra from '@/styles/obra.module.css'
 import obras from '@/styles/obras.module.css'
@@ -80,6 +85,7 @@ export function CargaObras () {
 export function CargaObra () {
   return (
     <Cargando className={obra.pagina} etiqueta='Cargando la obra'>
+      <Velo />
       <div className={`${obra.hoja} ${obra.una}`}>
         <div className={obra.primera}>
           <Skeleton tipo='imagen' className={esqueleto.fotoFicha} />
@@ -97,42 +103,61 @@ export function CargaObra () {
   )
 }
 
-/*
- * Autor, artículos, eventos y críticas: título real a la izquierda y marco con el contenido.
- * Sin info, solo el título (como la página de artículos); con info, aunque sea '', también
- * la entradilla, que ocupa su hueco en la columna (autor, eventos y críticas).
- */
-function CargaSeccion ({ titulo, info, etiqueta, children }) {
+// Autor (#83): retrato y biografía
+export function CargaAutor () {
   return (
-    <Cargando className={main.main} etiqueta={etiqueta}>
-      {info === undefined
-        ? <div className={seccion.presentacion}><div className={seccion.indalecio}>{titulo}</div></div>
-        : <Seccion titulo={titulo} info={info} />}
-      <div className={seccion.marco}>
-        <div className={esqueleto.marco}>{children}</div>
+    <Cargando className={autor.pagina} etiqueta='Cargando la biografía'>
+      <Velo />
+      <div className={autor.hoja}>
+        <div className={autor.marco}><Skeleton className={`${autor.retrato} ${esqueleto.retrato}`} /></div>
+        <div className={autor.bio}>
+          <h1>{NOMBRE}</h1>
+          <div className={autor.texto}><Parrafo lineas={12} /></div>
+        </div>
       </div>
     </Cargando>
   )
 }
 
-export function CargaAutor () {
+// Lista de artículos, eventos o críticas (#83): el título y la entradilla son fijos
+export function CargaEntradas ({ seccion }) {
+  const { nombre } = ENTIDADES[seccion]
   return (
-    <CargaSeccion titulo='Autor' info='Indalecio Pérez Entrena' etiqueta='Cargando la biografía'>
-      <Parrafo lineas={6} />
-      <Parrafo lineas={4} />
-      <Skeleton tipo='imagen' className={esqueleto.imagenAutor} />
-    </CargaSeccion>
+    <Cargando className={`${entradas.pagina} ${entradas.lista} ${entradas[seccion]}`} etiqueta={`Cargando: ${nombre}`}>
+      <Velo />
+      <h1>{nombre}</h1>
+      <p className={entradas.lema}>{SECCIONES[seccion].lema}</p>
+      <div className={entradas.anios}><Skeleton ancho='min(18rem, 80%)' className={esqueleto.anios} /></div>
+      <div className={entradas.grupo}>
+        <h2><Skeleton tipo='titulo' ancho='2.2em' /></h2>
+        <div>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={entradas.entrada}>
+              <div><Skeleton ancho='8em' alto='0.75em' /><Skeleton tipo='titulo' ancho='min(18em, 85%)' alto='1.5rem' /></div>
+              {seccion !== 'criticas' && <div className={entradas.foto}><div className={`${entradas.recorte} ${esqueleto.recorte}`} /></div>}
+              <div className={entradas.extracto}><Parrafo lineas={3} /></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Cargando>
   )
 }
 
-// Una entrada de artículos, eventos o críticas: título, fecha, texto e imagen
-export function CargaEntradas ({ titulo, info, etiqueta }) {
+// Página de un artículo, un evento o una crítica (#83)
+export function CargaEntrada () {
   return (
-    <CargaSeccion titulo={titulo} info={info} etiqueta={etiqueta}>
-      <Skeleton tipo='titulo' ancho='min(20em, 85%)' alto='var(--fs-lg)' />
-      <Skeleton ancho='6em' alto='0.75em' />
-      <Parrafo lineas={5} />
-      <Skeleton tipo='imagen' className={esqueleto.imagenEntrada} />
-    </CargaSeccion>
+    <Cargando className={entradas.pagina} etiqueta='Cargando'>
+      <Velo />
+      <div className={entradas.hoja}>
+        <div className={entradas.ficha}>
+          <Skeleton ancho='5em' alto='0.75em' />
+          <Skeleton tipo='titulo' ancho='90%' alto='2rem' />
+          <Skeleton tipo='titulo' ancho='60%' alto='2rem' />
+          <Skeleton ancho='9em' />
+        </div>
+        <div className={entradas.cuerpo}><div className={entradas.texto}><Parrafo lineas={8} /></div></div>
+      </div>
+    </Cargando>
   )
 }

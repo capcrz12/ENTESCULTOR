@@ -15,6 +15,9 @@ const VisitanteDia = require('../models/VisitanteDia')
 const SalDiaria = require('../models/SalDiaria')
 const Serie = require('../models/Serie')
 const Obra = require('../models/Obra')
+const Evento = require('../models/Evento')
+const Articulo = require('../models/Articulo')
+const Critica = require('../models/Critica')
 const userExtractor = require('../middlewares/userExtractor')
 const limiteIntentos = require('../middlewares/limiteIntentos')
 const { ipCliente } = require('../middlewares/limiteIntentos')
@@ -83,7 +86,13 @@ const PAGINAS = [
   [/^\/articulos$/, 'articulos'],
   [/^\/eventos$/, 'eventos'],
   [/^\/criticas$/, 'criticas'],
+  [/^\/eventos\/([a-z0-9-]{1,100})$/, 'evento'],
+  [/^\/articulos\/([a-z0-9-]{1,100})$/, 'articulo'],
+  [/^\/criticas\/([a-z0-9-]{1,100})$/, 'critica'],
 ]
+
+// Las que tienen una página por elemento
+const CON_SLUG = { obra: Obra, evento: Evento, articulo: Articulo, critica: Critica }
 
 // Nombre de serie → id, para no consultar MongoDB en cada visita (las series cambian poco).
 // Si no está, se recarga en el momento (como mucho cada 5 s): así una serie nueva cuenta enseguida.
@@ -106,12 +115,12 @@ const leerPagina = async (valor) => {
   for (const [patron, tipo] of PAGINAS) {
     const encontrada = ruta.match(patron)
     if (!encontrada) continue
-    if (tipo === 'obra') {
-      // Con el id y no con la dirección, que cambia si la obra pasa a otra serie (#42)
+    if (CON_SLUG[tipo]) {
+      // Con el id y no con la dirección, que en una obra cambia si pasa a otra serie (#42)
       const slug = encontrada[1]
-      const obra = await Obra.exists({ $or: [{ slug }, ...(isValidObjectId(slug) ? [{ _id: slug }] : [])] })
-      const id = obra && String(obra._id)
-      return id ? { ruta: `obra:${id}`, tipo, refId: id } : null
+      const elemento = await CON_SLUG[tipo].exists({ $or: [{ slug }, ...(isValidObjectId(slug) ? [{ _id: slug }] : [])] })
+      const id = elemento && String(elemento._id)
+      return id ? { ruta: `${tipo}:${id}`, tipo, refId: id } : null
     }
     if (tipo !== 'serie') return { ruta, tipo }
     let nombre

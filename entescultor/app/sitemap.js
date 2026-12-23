@@ -1,4 +1,5 @@
 import { urlCloudinary } from '@/lib/cloudinary'
+import { SECCIONES, cargarEntradas } from '@/lib/entradas'
 import { SITIO } from '@/lib/metadatos'
 import { rutaObra, rutaSerie } from '@/lib/obra'
 import { getAllObras } from '@/services/obras'
@@ -11,11 +12,15 @@ const PAGINAS = ['', '/series', '/autor', '/eventos', '/articulos', '/criticas']
 // La fecha más reciente, o undefined si no se conoce ninguna (lo anterior a #50 no la guardaba)
 const ultima = (fechas) => fechas.filter(Boolean).sort().at(-1)
 
-// Mapa del sitio para los buscadores (#50): páginas, series y obras, con sus fotos.
+// La misma dirección que en la página
+const imagenes = (fotos) => fotos.map((foto) => urlCloudinary(foto, 1080))
+
+// Mapa del sitio para los buscadores (#50): páginas, series, obras, eventos, artículos y críticas, con sus fotos.
 // Si la API falla, falla también: un mapa vacío parecería que se han borrado las obras.
 export default async function sitemap () {
+  const [todas, ...entradas] = await Promise.all([getAllObras(), ...Object.keys(SECCIONES).map(cargarEntradas)])
   // Una obra sin serie no se ve en la web
-  const obras = (await getAllObras()).filter(({ serieId }) => serieId)
+  const obras = todas.filter(({ serieId }) => serieId)
   const series = Map.groupBy(obras, ({ serieId }) => serieId.name)
 
   return [
@@ -27,7 +32,12 @@ export default async function sitemap () {
     ...obras.map((obra) => ({
       url: `${SITIO}${rutaObra(obra.serieId.name, obra)}`,
       lastModified: obra.updatedAt,
-      images: obra.images.map((foto) => urlCloudinary(foto, 1080)), // la misma dirección que en la página
+      images: imagenes(obra.images),
+    })),
+    ...entradas.flat().map(({ ruta, actualizada, fotos }) => ({
+      url: `${SITIO}${ruta}`,
+      lastModified: actualizada,
+      images: imagenes(fotos),
     })),
   ]
 }

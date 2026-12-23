@@ -4,6 +4,7 @@ const userExtractor = require('../middlewares/userExtractor')
 const { actualizarConCampos } = require('../camposPermitidos')
 const deleteImage = require('./deleteImage')
 const { esImagenPropia } = require('../cloudinaryConfig')
+const { guardarConSlug } = require('../slug')
 
 
 articulosRouter.get('/', async (request, response, next) => {
@@ -129,7 +130,7 @@ articulosRouter.post('/', userExtractor, async (request, response, next) => {
       url: articulo.url
     })
 
-    const savedArticulo = await newArticulo.save()
+    const savedArticulo = await guardarConSlug(newArticulo)
     response.json(savedArticulo)
     
   } catch (err) { next(err)}

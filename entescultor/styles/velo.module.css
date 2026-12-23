@@ -1,0 +1,39 @@
+/*
+ * En el escritorio, el header es transparente: con scroll libre, las fotos y el texto se verían por
+ * detrás del menú. Un velo igual que el fondo (su color y el mismo dibujo, en el mismo sitio) tapa esa
+ * franja con un degradado. El pie no es fijo: va al final de la página (components/velo.jsx).
+ */
+.velo {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  :global(html):has(.velo) {
+    --pie-h: 0px;
+
+    scroll-padding-block: calc(var(--header-h) + var(--esp-3)) var(--esp-5);
+  }
+
+  .velo {
+    position: fixed;
+    inset: 0;
+    z-index: 5; /* sobre el contenido y bajo el header */
+    display: block;
+
+    background: var(--color-fondo);
+    pointer-events: none;
+    mask-image: linear-gradient(#000 3.25rem, transparent calc(var(--header-h) + var(--esp-3)));
+  }
+
+  /* Otro, pegado al borde de abajo, para que las fotos aparezcan poco a poco */
+  .fotos {
+    z-index: 3;
+    mask-image: linear-gradient(to top, #000, transparent 2rem);
+  }
+
+  :global(html):has(.velo) :global(body > footer > div) {
+    position: relative;
+    z-index: 4;
+    height: 5.5rem;
+  }
+}

@@ -25,11 +25,13 @@ function esActiva (route, pathname) {
 }
 
 // Destino del botón «Atrás»: de una obra se vuelve a su serie (#42); de una serie, a las series;
-// del resto, a inicio
+// de un evento, artículo o crítica, a su sitio en la lista (#83); del resto, a inicio
 function rutaAtras (pathname) {
   if (pathname === '/') return null
   const obra = pathname.match(/^(\/series\/[^/]+)\/[^/]+$/)
   if (obra) return obra[1]
+  const entrada = pathname.match(/^(\/(?:eventos|articulos|criticas))\/([^/]+)$/)
+  if (entrada) return `${entrada[1]}#${entrada[2]}`
   return pathname.startsWith('/series/') ? '/series' : '/'
 }
 

@@ -1,7 +1,5 @@
 import React from 'react'
-import styles from '@/styles/seccion.module.css'
-import stylesMain from '@/styles/main.module.css'
-import ListaEventos from '@/components/listaEventos'
+import ListaEntradas from '@/components/entradas/listaEntradas'
 import { metadatos } from '@/lib/metadatos'
 
 export const metadata = metadatos({
@@ -11,17 +9,5 @@ export const metadata = metadatos({
 })
 
 export default function Eventos () {
-  return (
-    <div>
-      <div className={stylesMain.main}>
-        <div className={styles.presentacion}>
-          <div className={styles.indalecio}>Eventos</div>
-          <div className={styles.info_autor} />
-        </div>
-        <div className={styles.marco}>
-          <ListaEventos />
-        </div>
-      </div>
-    </div>
-  )
+  return <ListaEntradas seccion='eventos' />
 }
