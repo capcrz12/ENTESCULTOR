@@ -25,9 +25,10 @@ export const getObrasBySerie = async (name) => {
   return res.json()
 }
 
-// Una obra por su dirección (o por su id), con su serie. Devuelve null si no existe (#42)
-export const getObraBySlug = async (slug) => {
-  const res = await fetch(`${API_URL}/api/obras/slug/${slug}`, { cache: 'no-store' })
+// Una obra por su dirección (o por su id), con su serie. Devuelve null si no existe (#42).
+// `opciones` son las de fetch, por si se quiere guardar en caché (portada).
+export const getObraBySlug = async (slug, opciones = { cache: 'no-store' }) => {
+  const res = await fetch(`${API_URL}/api/obras/slug/${slug}`, opciones)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`Error ${res.status} al cargar la obra`)
   return res.json()

@@ -12,7 +12,7 @@ const ANCHO_FOTO = '(min-width: 640px) and (orientation: landscape) max(66vw, 10
 // Algunas obras describen el material con una frase entera, que aquí no cabe
 const MATERIAL_MAX = 45
 
-// El texto y el botón, que se ven desde el primer momento. `children` es la obra que ha tocado.
+// El texto y el botón. `children` es la obra que ha tocado.
 export function Portada ({ children }) {
   return (
     <div className={styles.portada}>
@@ -24,13 +24,14 @@ export function Portada ({ children }) {
   )
 }
 
-export function ObraPortada ({ obra, opcion }) {
+export function ObraPortada ({ obra, opcion, previa }) {
   const titulo = mayuscula(obra.title)
   const material = obra.material?.trim()
 
   return (
     <>
       <div className={styles.foto}>
+        {previa && <div className={styles.previa} style={{ backgroundImage: `url(${previa})` }} />}
         <ImagenCarga {...imagenPortada(opcion, ANCHO_FOTO)} alt={titulo} fetchPriority='high' />
       </div>
       <Link href={rutaObra(obra.serieId.name, obra)}>

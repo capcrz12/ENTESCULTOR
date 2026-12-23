@@ -60,7 +60,17 @@
   mask-composite: intersect;
 }
 
+/* Miniatura desenfocada, debajo de la foto mientras se descarga */
+.previa {
+  position: absolute;
+  inset: 0;
+
+  background: 50% 20% / cover;
+  filter: blur(16px);
+}
+
 .foto img {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;

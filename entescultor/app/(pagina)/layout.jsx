@@ -25,7 +25,7 @@ export default function RootLayout ({ children }) {
         <SeguimientoVisitas />
         <Navigation />
         <div className='contenido'>{children}</div>
-        <Image className='imagen_fondo' src={fondo} alt='' sizes='78vmin' />
+        <Image className='imagen_fondo' src={fondo} alt='' sizes='78vmin' loading='eager' />
         <footer>
           <Pie />
         </footer>

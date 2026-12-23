@@ -45,6 +45,14 @@ export const sortear = () => {
 export const sigueEnLaObra = (obra, foto) =>
   Boolean(obra?.serieId?.name) && (Boolean(obra.images?.includes(foto)) || obra.serieId.image === foto)
 
+// La foto en 24 px, dentro de la propia página: se ve desenfocada hasta que llega la de verdad
+export const vistaPrevia = async ({ foto, recorte }) => {
+  const url = urlCloudinary(foto, 24, recorte).replace('f_auto,q_auto', 'f_webp,q_60')
+  const res = await fetch(url, { cache: 'force-cache', signal: AbortSignal.timeout(1500) }).catch(() => null)
+  if (!res?.ok) return null
+  return `data:image/webp;base64,${Buffer.from(await res.arrayBuffer()).toString('base64')}`
+}
+
 // Atributos del <img>: el recorte en varios tamaños, sin pasar de los px que tiene
 export const imagenPortada = ({ foto, recorte }, sizes) => {
   const lado = Math.min(recorte[2], 2560)
