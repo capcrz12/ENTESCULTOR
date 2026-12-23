@@ -54,4 +54,8 @@ const eliminarObra = async (id) => {
   await retirarFotos({ serieId: null, images: [] }, obra.images)
 }
 
-module.exports = { borrarSiNoSeUsa, sacarDeSerie, meterEnSerie, retirarFotos, eliminarObra }
+// Si una foto puede representar a la obra en la portada de la web (#134): tiene que ser suya o la portada
+// de su serie. Sin serie, la obra no tiene página a la que enlazar.
+const valeParaPortada = (foto, images, serie) => Boolean(serie && foto) && (images.includes(foto) || serie.image === foto)
+
+module.exports = { borrarSiNoSeUsa, sacarDeSerie, meterEnSerie, retirarFotos, eliminarObra, valeParaPortada }

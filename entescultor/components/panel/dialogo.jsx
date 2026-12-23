@@ -4,7 +4,8 @@ import React, { useEffect, useId, useRef } from 'react'
 import styles from '@/styles/panel.module.css'
 
 // Ventana de confirmación. Se muestra al montarla; con Escape o pulsando fuera llama a alCerrar.
-export default function Dialogo ({ titulo, alCerrar, children }) {
+// Con `clase`, otra forma (las ventanas grandes de la sección Portada).
+export default function Dialogo ({ titulo, alCerrar, clase = '', children }) {
   const dialogo = useRef(null)
   const id = useId()
 
@@ -17,7 +18,7 @@ export default function Dialogo ({ titulo, alCerrar, children }) {
   return (
     <dialog
       ref={dialogo}
-      className={styles.dialogo}
+      className={`${styles.dialogo} ${clase}`}
       aria-labelledby={id}
       onCancel={(event) => {
         event.preventDefault()

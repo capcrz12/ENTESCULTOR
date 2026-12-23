@@ -24,7 +24,7 @@ export function Portada ({ children }) {
   )
 }
 
-export function ObraPortada ({ obra, opcion, previa }) {
+export function ObraPortada ({ obra, previa }) {
   const titulo = mayuscula(obra.title)
   const material = obra.material?.trim()
 
@@ -32,9 +32,9 @@ export function ObraPortada ({ obra, opcion, previa }) {
     <>
       <div className={styles.foto}>
         {previa && <div className={styles.previa} style={{ backgroundImage: `url(${previa})` }} />}
-        <ImagenCarga {...imagenPortada(opcion, ANCHO_FOTO)} alt={titulo} fetchPriority='high' />
+        <ImagenCarga {...imagenPortada(obra.portada, ANCHO_FOTO)} alt={titulo} fetchPriority='high' />
       </div>
-      <Link href={rutaObra(obra.serieId.name, obra)}>
+      <Link href={rutaObra(obra.serie, obra)}>
         <span>{titulo}</span>
         {material && material.length <= MATERIAL_MAX && `, ${material.charAt(0).toLowerCase()}${material.slice(1)}`}
       </Link>

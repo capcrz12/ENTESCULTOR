@@ -799,6 +799,12 @@
   color: #fff;
 }
 
+.aviso button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .aviso:empty {
   display: none;
 }

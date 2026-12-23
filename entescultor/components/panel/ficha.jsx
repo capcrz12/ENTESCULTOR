@@ -21,6 +21,7 @@ import { createEvento, deleteEvento, updateEvento } from '@/services/eventos'
 import { createObra, deleteObra, updateObra } from '@/services/obras'
 import { createSerie, deleteSerie, updateSerie } from '@/services/series'
 import { uploadToCloudinary } from '@/services/uploadToCloudinary'
+import { refrescarPortada } from '@/lib/refrescarPortada'
 
 const API = {
   obras: { crear: createObra, modificar: updateObra, eliminar: deleteObra },
@@ -33,6 +34,9 @@ const API = {
 
 const enumerar = (textos) => textos.length < 2 ? textos.join('') : `${textos.slice(0, -1).join(', ')} y ${textos.at(-1)}`
 const nombreCampo = ({ etiqueta, tipo }) => tipo === 'medidas' ? 'medidas' : etiqueta.charAt(0).toLowerCase() + etiqueta.slice(1)
+
+// La portada enseña datos de las obras y de sus series (#134). Si falla, se pone al día sola en unos minutos.
+const alCambiar = (entidad) => ['obras', 'series'].includes(entidad) && refrescarPortada().catch(console.error)
 
 // Ficha de un elemento del panel (#36): se ve y se modifica todo en la misma pantalla y se guarda
 // de una vez. Sin `elemento` sirve para añadir uno nuevo.
@@ -112,6 +116,7 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
         ? await API[entidad].crear({ images: [], ...cuerpo })
         : await API[entidad].modificar(elemento.id, cuerpo)
 
+      await alCambiar(entidad)
       const serie = series.find(({ id }) => id === guardado.serieId)?.name
       avisar(esNuevo ? anadida : 'Cambios guardados', rutaWeb(entidad, guardado, serie))
 
@@ -155,6 +160,7 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
 
   const eliminar = async (conSusObras) => {
     await API[entidad].eliminar(elemento.id, conSusObras)
+    await alCambiar(entidad)
     avisar(`«${mayuscula(inicial[titulo])}» se ha eliminado`)
     navegar(() => {
       router.replace(rutaEntidad(entidad))
