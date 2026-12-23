@@ -17,12 +17,15 @@ const TAMANO_FOTO = '(min-width: 1024px) 55vw, (min-width: 640px) and (orientati
  * Cada foto se amplía en el visor.
  */
 export default function FotosObra ({ obra, proporciones, children }) {
-  const { id, title, images } = obra
+  const { id, title, serie, images } = obra
   const { visor, boton, cerrar } = useVisor(() => registrarEvento('imagen_ampliada', { obraId: id }))
   const ficha = useRef(null)
   const diapositivas = useMemo(
-    () => images.map((src, i) => ({ src, alt: images.length > 1 ? `${title} (foto ${i + 1} de ${images.length})` : title })),
-    [images, title]
+    () => images.map((src, i) => ({
+      src,
+      alt: `${title}, de la serie ${serie}${images.length > 1 ? ` (foto ${i + 1} de ${images.length})` : ''}`,
+    })),
+    [images, title, serie]
   )
 
   // Para aparecer en esta obra al volver a la serie

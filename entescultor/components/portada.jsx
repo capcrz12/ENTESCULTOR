@@ -41,7 +41,7 @@ export function ObraPortada ({ obra, previas: [previa, previaMovil] }) {
           url && <div key={clase} className={`${styles.previa} ${clase}`} style={{ backgroundImage: `url(${url})` }} />)}
         <picture>
           {movil && <source media={ORDENADOR} srcSet={srcSet} sizes={sizes} />}
-          <ImagenCarga {...imagenPortada({ foto, recorte: movil ?? recorte }, ANCHO_FOTO)} alt={titulo} fetchPriority='high' />
+          <ImagenCarga {...imagenPortada({ foto, recorte: movil ?? recorte }, ANCHO_FOTO)} alt={`${titulo}, de la serie ${mayuscula(obra.serie)}`} fetchPriority='high' />
         </picture>
       </div>
       <Link href={rutaObra(obra.serie, obra)}>

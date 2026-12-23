@@ -28,6 +28,11 @@
   transition: transform var(--transicion);
 }
 
+.facebook:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
 .facebook:hover {
   transform: scale(1.5);
   color: var(--color-facebook);

@@ -23,8 +23,9 @@ export default function RootLayout ({ children }) {
     <html lang='es' className={fuentes}>
       <body>
         <SeguimientoVisitas />
+        <a href='#contenido' className='saltar'>Saltar al contenido</a>
         <Navigation />
-        <div className='contenido'>{children}</div>
+        <main id='contenido' className='contenido' tabIndex={-1}>{children}</main>
         <Image className='imagen_fondo' src={fondo} alt='' sizes='78vmin' loading='eager' />
         <footer>
           <Pie />

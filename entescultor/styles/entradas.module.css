@@ -83,7 +83,7 @@
 
 .grupo,
 .entrada {
-  scroll-margin-top: calc(var(--header-h) + var(--esp-3));
+  scroll-margin-top: var(--esp-3); /* la cabecera ya la descuenta scroll-padding-top (globals.css) */
 }
 
 .grupo h2 {
