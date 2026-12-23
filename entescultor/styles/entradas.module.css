@@ -1,0 +1,556 @@
+/*
+ * Artículos, eventos y críticas (#83): la lista por años y la página de cada entrada.
+ * Mobile-first. Desde 640px, la foto pasa al lado del texto; desde 1024px, el año pasa al lado
+ * de sus entradas y, en la página, la ficha se queda quieta a la izquierda.
+ */
+.pagina {
+  --lado: var(--esp-4);
+  --sutil: #3a3a3a;
+
+  box-sizing: border-box;
+  min-height: var(--alto-contenido);
+
+  text-align: left;
+}
+
+/* El dibujo de fondo, más tenue: aquí se lee */
+:global(html):has(.pagina) :global(.imagen_fondo) {
+  opacity: 0.28;
+}
+
+.pagina a:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
+.pagina h1 {
+  margin: 0;
+
+  font-size: var(--fs-titulo);
+  font-weight: 100;
+  line-height: 1.08;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.datos {
+  margin: 0;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+}
+
+/* --- Lista --- */
+.lista {
+  padding: var(--esp-4) var(--lado) max(var(--esp-6), env(safe-area-inset-bottom));
+}
+
+.lema {
+  max-width: 30rem;
+  margin: var(--esp-2) 0 0;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+
+.anios {
+  margin-top: var(--esp-3);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.anios a {
+  min-width: 44px;
+  min-height: 44px;
+
+  display: flex;
+  align-items: center;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-base);
+}
+
+.grupo {
+  margin-top: var(--esp-6);
+}
+
+.anios + .grupo {
+  margin-top: var(--esp-4);
+}
+
+.grupo,
+.entrada {
+  scroll-margin-top: calc(var(--header-h) + var(--esp-3));
+}
+
+.grupo h2 {
+  margin: 0;
+
+  font-size: var(--fs-xl);
+  font-weight: 100;
+  line-height: 1.1;
+}
+
+.grupo ol {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+/* Toda la entrada lleva a su página: el enlace del título la cubre entera */
+.entrada {
+  position: relative;
+  padding-block: var(--esp-4);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.entrada + .entrada {
+  border-top: 1px solid var(--sutil);
+}
+
+.entrada h3 {
+  margin: var(--esp-1) 0 0;
+
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  font-weight: 300;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.entrada h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.entrada h3 a:focus-visible {
+  outline: none;
+}
+
+.entrada h3 a:focus-visible::after {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
+.extracto {
+  align-self: start; /* estirado junto a una foto alta, enseñaría líneas de más */
+  margin: 0.625rem 0 0;
+
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+
+  color: #dcdcdc;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.foto small {
+  display: block;
+  margin-top: var(--esp-2);
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+}
+
+.recorte {
+  position: relative;
+  overflow: hidden;
+
+  border-radius: 18px;
+  background: var(--color-skeleton);
+}
+
+/* Muchas fotos son de personas o carteles en vertical: al recortar, manda la parte de arriba */
+.recorte img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 25%;
+
+  transition: opacity 0.2s;
+}
+
+/* La miniatura de YouTube es de 4:3, con bandas negras arriba y abajo */
+.recorte .deVideo {
+  object-position: center;
+  transform: scale(1.19);
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  width: 60px;
+  height: 60px;
+  margin: auto;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+  background: rgba(18, 18, 18, 0.78);
+}
+
+.eventos .foto {
+  order: -1;
+  margin-bottom: var(--esp-3);
+}
+
+/* Las fotos de prensa son pequeñas: en el móvil, una miniatura junto al titular */
+.articulos .entrada:has(.foto) {
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  column-gap: var(--esp-3);
+}
+
+.articulos .extracto {
+  grid-column: 1 / -1;
+}
+
+.articulos .recorte {
+  border-radius: 14px;
+}
+
+.articulos .recorte img {
+  aspect-ratio: 1;
+}
+
+/* En las críticas no hay fotos: manda quien firma */
+.criticas .entrada h3 {
+  font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.75rem);
+  font-weight: 100;
+  line-height: 1.12;
+}
+
+.criticas .extracto {
+  max-width: 62ch;
+  -webkit-line-clamp: 5;
+
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.7;
+}
+
+.leer {
+  margin-top: 0.75rem;
+
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
+/* --- Página de una entrada --- */
+.hoja {
+  padding: var(--esp-4) var(--lado) var(--esp-5);
+
+  display: grid;
+  gap: var(--esp-5);
+}
+
+.hoja > * {
+  min-width: 0;
+}
+
+.eventos .ficha h1,
+.articulos .ficha h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  font-weight: 200;
+  line-height: 1.16;
+}
+
+.ficha .datos {
+  margin-bottom: var(--esp-2);
+}
+
+.ficha .datos a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
+.fecha {
+  margin: 0.75rem 0 0;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-base);
+}
+
+.acciones {
+  margin-top: var(--esp-4);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Como el botón de compartir (obra.module.css) */
+.boton {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.25rem 1.25rem;
+
+  display: inline-flex;
+  align-items: center;
+
+  border: 1px solid #8a8a8a;
+  border-radius: 22px;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-5);
+}
+
+.texto {
+  max-width: 62ch;
+
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+
+.texto p {
+  margin: 0 0 1em;
+}
+
+.texto p:last-child {
+  margin: 0;
+}
+
+.ampliar {
+  --alto-foto: 78vh;
+
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+
+  border: 0;
+  border-radius: var(--radio-md);
+  background: none;
+  cursor: zoom-in;
+}
+
+.ampliar img {
+  display: block;
+  max-width: 100%;
+  max-height: var(--alto-foto);
+
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-imagen);
+}
+
+/* Con sus medidas se reserva el sitio exacto y no se agranda más de lo que da la foto */
+.conMedidas {
+  --hueco-ancho: 100%;
+  --hueco-alto: 100%;
+
+  width: min(100%, var(--ancho), calc(var(--alto-foto) * var(--proporcion)));
+}
+
+.conMedidas img {
+  width: 100%;
+  max-height: none;
+  aspect-ratio: var(--proporcion);
+}
+
+.ampliar:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
+.ampliar[data-sin-anillo] {
+  outline: none;
+}
+
+.vecinas {
+  margin-inline: var(--lado);
+  padding-block: var(--esp-4) max(var(--esp-5), env(safe-area-inset-bottom));
+
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-4);
+
+  border-top: 1px solid var(--sutil);
+}
+
+.vecinas a {
+  flex: 0 1 46%;
+  min-width: 0;
+
+  font-size: var(--fs-base);
+  line-height: 1.35;
+}
+
+.vecinas span {
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+}
+
+.vecinas b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+
+  font-weight: 300;
+  overflow-wrap: break-word;
+}
+
+.anterior {
+  margin-left: auto;
+
+  text-align: right;
+}
+
+@media (hover: hover) {
+  .entrada:hover h3 a,
+  .vecinas a:hover b,
+  .anios a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .entrada:hover .recorte img {
+    opacity: 0.8;
+  }
+
+  .boton:hover {
+    background: var(--color-texto);
+    color: var(--color-fondo);
+  }
+}
+
+@media (min-width: 640px) {
+  /* Titular y texto a la izquierda; la foto, a la derecha de los dos */
+  .eventos .entrada:has(.foto),
+  .articulos .entrada:has(.foto) {
+    grid-template-columns: minmax(0, 1fr) var(--ancho-foto);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--esp-5);
+  }
+
+  .eventos {
+    --ancho-foto: 15rem;
+  }
+
+  .articulos {
+    --ancho-foto: 12rem;
+  }
+
+  .eventos .foto,
+  .articulos .foto {
+    grid-area: 1 / 2 / 3 / 3;
+    order: 0;
+    margin: 0;
+  }
+
+  .articulos .extracto {
+    grid-column: 1;
+  }
+
+  .articulos .recorte {
+    border-radius: 18px;
+  }
+
+  .articulos .recorte img {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pagina {
+    --lado: var(--margen-lateral);
+  }
+
+  .lista {
+    padding-bottom: var(--esp-7);
+  }
+
+  .eventos {
+    --ancho-foto: 19rem;
+  }
+
+  .articulos {
+    --ancho-foto: 15rem;
+  }
+
+  .anios {
+    display: none;
+  }
+
+  .grupo,
+  .anios + .grupo {
+    margin-top: var(--esp-5);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+    column-gap: var(--esp-6);
+    align-items: start;
+
+    border-top: 1px solid #555;
+  }
+
+  .lema + .grupo,
+  .anios + .grupo {
+    margin-top: var(--esp-6);
+  }
+
+  .grupo h2 {
+    position: sticky;
+    top: calc(var(--header-h) + var(--esp-3));
+    padding-top: var(--esp-4);
+
+    font-size: clamp(2.5rem, 4vw, 4rem);
+  }
+
+  .entrada {
+    padding-block: var(--esp-5);
+  }
+
+  .hoja {
+    padding-right: var(--esp-7);
+
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: var(--esp-6);
+    align-items: start;
+  }
+
+  .cuerpo {
+    padding-top: var(--esp-2);
+  }
+
+  .vecinas {
+    margin-right: var(--esp-7);
+  }
+}
+
+/* La ficha solo se queda quieta si cabe entera, también con un titular largo */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .ficha {
+    position: sticky;
+    top: calc(var(--header-h) + var(--esp-4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recorte img,
+  .boton {
+    transition: none;
+  }
+}

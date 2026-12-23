@@ -4,7 +4,8 @@ const { model, Schema } = require('mongoose')
 // colección crece con el número de páginas y días, no con el de visitas. No se guarda nada que
 // identifique a nadie: ni IP, ni navegador, ni cookies.
 //
-// - ruta: la página ('/series/Mitos'), '*' para toda la web u 'obra:<id>' para una obra.
+// - ruta: la página ('/series/Mitos'), '*' para toda la web u 'obra:<id>' para una obra
+//   (y lo mismo con 'evento', 'articulo' y 'critica', #83).
 // - fecha y porHora van en hora de Madrid.
 // - Las claves de los mapas no pueden llevar puntos (MongoDB): en los dominios se guardan como «·».
 const contador = { type: Map, of: Number, default: () => ({}) }
@@ -12,8 +13,8 @@ const contador = { type: Map, of: Number, default: () => ({}) }
 const statsDiaSchema = new Schema({
   fecha: { type: String, required: true }, // 'AAAA-MM-DD'
   ruta: { type: String, required: true },
-  tipo: String, // inicio, series, serie, autor, articulos, eventos, criticas, obra, total
-  refId: String, // nombre de la serie o id de la obra
+  tipo: String, // inicio, series, serie, autor, articulos, eventos, criticas, obra, evento, articulo, critica, total
+  refId: String, // id de la serie, la obra, el evento, el artículo o la crítica
   vistas: { type: Number, default: 0 },
   visitantesUnicos: { type: Number, default: 0 },
   entradas: { type: Number, default: 0 }, // visitas que empiezan en esta página

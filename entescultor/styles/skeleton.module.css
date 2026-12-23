@@ -90,31 +90,18 @@
   width: 100%;
 }
 
-/* Contenido del marco de autor, artículos, eventos y críticas */
-.marco {
-  box-sizing: border-box;
-  width: 100%;
-  padding: var(--esp-4) clamp(var(--esp-3), 3vw, 50px);
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--esp-3);
-
-  font-size: var(--fs-base);
+/* Retrato del autor y miniatura de una entrada (#83) */
+.retrato {
+  height: auto;
+  border-radius: 0;
 }
 
-.imagenEntrada {
-  width: min(70%, 22rem);
-  height: min(32vh, 18rem);
-  margin-top: var(--esp-2);
+.recorte {
+  aspect-ratio: 3 / 2;
 }
 
-.imagenAutor {
-  width: min(50vw, 18rem);
-  height: min(30vh, 15rem);
-  align-self: flex-end;
-  border-radius: 38px;
+.anios {
+  margin-block: 0.875rem;
 }
 
 @media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
@@ -128,11 +115,8 @@
     width: min(30cqw, 16rem);
   }
 
-  .marco {
-    align-items: stretch;
-  }
-
-  .imagenEntrada {
-    align-self: center;
+  .retrato {
+    height: calc(var(--alto-visible) - var(--header-h) - var(--esp-6));
+    border-radius: var(--radio-md);
   }
 }

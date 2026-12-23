@@ -15,7 +15,6 @@
   --color-texto: #fff;
   --color-acento: red;
   --color-barra: rgba(24, 24, 24, 0.9);
-  --color-panel: rgba(217, 217, 217, 0.35);
   --color-scroll: #797979;
   --color-facebook: #3b5998;
   --color-overlay: #121212;
@@ -50,9 +49,7 @@
 
   /* Radios y sombras */
   --radio-md: 28px;
-  --radio-lg: clamp(28px, 4vw, 59px);
   --sombra-imagen: 0 4px 25px 0 rgba(0, 0, 0, 1);
-  --sombra-panel: 0 4px 60px 0 rgba(0, 0, 0, 0.7);
   --sombra-texto: black 0.1em 0.1em 0.2em;
   --transicion: 0.5s;
 

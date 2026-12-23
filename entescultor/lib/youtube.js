@@ -32,3 +32,10 @@ export const leerVideoYoutube = (texto) => {
 // Reproductor sin cookies de seguimiento. Solo se debe cargar cuando alguien pulse el play (#119)
 export const urlReproductor = ({ id, inicio }) =>
   `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0${inicio ? `&start=${inicio}` : ''}`
+
+// Miniatura de un vídeo de YouTube, o null si la dirección no es de YouTube. Se enseña siempre con
+// next/image: la pide nuestro servidor y YouTube no sabe quién visita la web (#119).
+export const miniaturaVideo = (url) => {
+  const video = leerVideoYoutube(url)
+  return video && `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`
+}

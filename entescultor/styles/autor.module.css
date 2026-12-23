@@ -1,0 +1,151 @@
+/* Página del autor (#83): retrato, biografía y una frase de la crítica. Mobile-first */
+.pagina {
+  --lado: var(--esp-4);
+
+  padding-bottom: max(var(--esp-6), env(safe-area-inset-bottom));
+
+  text-align: left;
+}
+
+/* El dibujo de fondo, más tenue: aquí se lee */
+:global(html):has(.pagina) :global(.imagen_fondo) {
+  opacity: 0.28;
+}
+
+.pagina a:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
+/* El recorte está pensado para la foto actual, con él a la derecha */
+.retrato {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 80vh;
+  object-fit: cover;
+  object-position: 78% 50%;
+}
+
+.bio {
+  padding: var(--esp-4) var(--lado) 0;
+}
+
+.bio h1 {
+  margin: 0;
+
+  font-size: var(--fs-titulo);
+  font-weight: 100;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.texto {
+  max-width: 62ch;
+  margin-top: var(--esp-4);
+
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+
+.texto p {
+  margin: 0 0 1em;
+}
+
+/* La entradilla, si el texto lleva párrafos */
+.texto p:first-child:not(:last-child) {
+  font-size: 1.2em;
+  line-height: 1.55;
+}
+
+.boton {
+  box-sizing: border-box;
+  min-height: 44px;
+  margin-top: var(--esp-2);
+  padding: 0 1.25rem;
+
+  display: inline-flex;
+  align-items: center;
+
+  border: 1px solid #8a8a8a;
+  border-radius: 22px;
+  font-size: var(--fs-sm);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.cita {
+  margin: var(--esp-7) 0 0;
+  padding-inline: var(--lado);
+}
+
+.cita blockquote {
+  max-width: 24em;
+  margin: 0;
+
+  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
+  font-weight: 100;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+.cita figcaption {
+  margin-top: var(--esp-4);
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-base);
+}
+
+.cita a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
+@media (hover: hover) {
+  .boton:hover {
+    background: var(--color-texto);
+    color: var(--color-fondo);
+  }
+}
+
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
+  .pagina {
+    --lado: var(--margen-lateral);
+  }
+
+  .hoja {
+    padding: var(--esp-3) var(--esp-6) 0 var(--lado);
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--esp-6);
+  }
+
+  .bio {
+    padding: var(--esp-2) 0 0;
+  }
+
+  .marco {
+    order: 1;
+  }
+
+  /* Se queda quieto mientras pasa la biografía */
+  .retrato {
+    position: sticky;
+    top: calc(var(--header-h) + var(--esp-3));
+    height: calc(var(--alto-visible) - var(--header-h) - var(--esp-6));
+    max-height: none;
+    aspect-ratio: auto;
+    object-position: 86% 50%;
+
+    border-radius: var(--radio-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton {
+    transition: none;
+  }
+}

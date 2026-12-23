@@ -1,17 +1,16 @@
 import React from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import Compartir from '@/components/compartir'
 import DatosEstructurados from '@/components/datosEstructurados'
 import FotosObra from '@/components/fotosObra'
+import Velo from '@/components/velo'
 import { fotoDeListado } from '@/lib/cloudinary'
 import { datosObra } from '@/lib/datosEstructurados'
 import { mayuscula } from '@/lib/entidades'
 import { metadatos, resumir } from '@/lib/metadatos'
 import { dimensiones, rutaObra, rutaSerie } from '@/lib/obra'
 import { textoPeriodo } from '@/lib/periodo'
-import fondo from '@/public/fondos/fondo.jpg'
 import { getObraBySlug, getObrasBySerie } from '@/services/obras'
 import { getProporciones } from '@/services/proporciones'
 import styles from '@/styles/obra.module.css'
@@ -61,13 +60,7 @@ export default async function ObraPage ({ params }) {
   return (
     <article className={styles.pagina}>
       <DatosEstructurados datos={datosObra(serie, obra)} />
-      {/* El mismo dibujo de fondo que el layout: tapa lo que pasa tras el header y difumina
-          las fotos en el borde de abajo (obra.module.css) */}
-      {[styles.velo, `${styles.velo} ${styles.veloFotos}`].map((clase) => (
-        <div key={clase} className={clase} aria-hidden='true'>
-          <Image className='imagen_fondo' src={fondo} alt='' sizes='78vmin' />
-        </div>
-      ))}
+      <Velo fotos />
 
       <FotosObra obra={{ id: obra.id, title: mayuscula(obra.title), images: obra.images }} proporciones={proporciones}>
         <div>

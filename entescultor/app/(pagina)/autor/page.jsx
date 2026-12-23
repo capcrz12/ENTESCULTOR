@@ -1,10 +1,14 @@
 import React from 'react'
-import styles from '@/styles/seccion.module.css'
-import stylesMain from '@/styles/main.module.css'
-import ListaAutor from '@/components/listaAutor'
-import { Seccion } from '@/components/seccion'
-import { metadatos, resumir } from '@/lib/metadatos'
+import Link from 'next/link'
+import DatosEstructurados from '@/components/datosEstructurados'
+import ImagenCarga from '@/components/skeleton/imagenCarga'
+import Velo from '@/components/velo'
+import { imagenCloudinary } from '@/lib/cloudinary'
+import { datosAutor } from '@/lib/datosEstructurados'
+import { cargarEntradas, parrafos } from '@/lib/entradas'
+import { NOMBRE, metadatos, resumir } from '@/lib/metadatos'
 import { getAutor } from '@/services/autor'
+import styles from '@/styles/autor.module.css'
 
 // El principio de la biografía y su foto
 export async function generateMetadata () {
@@ -12,15 +16,41 @@ export async function generateMetadata () {
   return metadatos({ titulo: 'Autor', descripcion: resumir(autor.texto), ruta: '/autor', imagen: autor.image })
 }
 
+// Una frase de la crítica de Cayetano Anibal (1993). Solo sale si esa crítica sigue en la web y la contiene.
+const FRASE = 'Sus formas se elevan como helicoides o se prolongan desde sus propios núcleos; cascadas, giros y volutas en piedra o metal'
+
 export default async function Autor () {
+  const [[autor], criticas] = await Promise.all([getAutor(), cargarEntradas('criticas')])
+  const critica = criticas.find(({ texto }) => texto.includes(FRASE))
+
   return (
-    <div>
-      <div className={stylesMain.main}>
-        <Seccion titulo={'Autor'} info={'Indalecio Pérez Entrena'} />
-        <div className={styles.marco}>
-          <ListaAutor/>
+    <div className={styles.pagina}>
+      <Velo />
+      <DatosEstructurados datos={datosAutor(autor)} />
+      <div className={styles.hoja}>
+        {autor.image && (
+          <div className={styles.marco}>
+            <ImagenCarga
+              alt={`Retrato de ${NOMBRE}`}
+              {...imagenCloudinary(autor.image, '(min-width: 640px) and (orientation: landscape) 60vw, 150vw')}
+              className={styles.retrato}
+            />
+          </div>
+        )}
+        <div className={styles.bio}>
+          <h1>{NOMBRE}</h1>
+          <div className={styles.texto}>
+            {parrafos(autor.texto).map((parrafo, i) => <p key={i}>{parrafo}</p>)}
+          </div>
+          <Link href='/series' className={styles.boton}>Ver las obras</Link>
         </div>
       </div>
+      {critica && (
+        <figure className={styles.cita}>
+          <blockquote>«{FRASE}…»</blockquote>
+          <figcaption>{critica.titulo}, {critica.anio}. <Link href={critica.ruta}>Leer la crítica</Link></figcaption>
+        </figure>
+      )}
     </div>
   )
 }

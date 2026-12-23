@@ -1,4 +1,4 @@
-// Proporción (ancho / alto) de una foto de Cloudinary, para reservar su sitio antes de
+// Medidas y proporción (ancho / alto) de una foto de Cloudinary, para reservar su sitio antes de
 // que se descargue y que la página no dé saltos al llegar (#89).
 //
 // Cloudinary la da sin credenciales: la misma URL con «fl_getinfo» devuelve un JSON con
@@ -7,7 +7,8 @@
 // Si falla o tarda, devuelve null y la foto se carga como siempre.
 const CLOUDINARY = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(.+)$/
 
-export const getProporcion = async (url) => {
+// { ancho, alto } en píxeles
+export const getMedidas = async (url) => {
   const partes = CLOUDINARY.exec(url ?? '')
   if (!partes) return null
   try {
@@ -18,10 +19,15 @@ export const getProporcion = async (url) => {
     if (!res.ok) return null
     const { output } = await res.json()
     if (!(output?.width > 0 && output?.height > 0)) return null
-    return Math.round((output.width / output.height) * 10000) / 10000
+    return { ancho: output.width, alto: output.height }
   } catch {
     return null
   }
+}
+
+export const getProporcion = async (url) => {
+  const medidas = await getMedidas(url)
+  return medidas && Math.round((medidas.ancho / medidas.alto) * 10000) / 10000
 }
 
 // Las proporciones de varias fotos, en paralelo y en el mismo orden

@@ -4,6 +4,7 @@ const userExtractor = require('../middlewares/userExtractor')
 const { actualizarConCampos } = require('../camposPermitidos')
 const deleteImage = require('./deleteImage')
 const { esImagenPropia } = require('../cloudinaryConfig')
+const { guardarConSlug } = require('../slug')
 
 
 eventosRouter.get('/', async (request, response, next) => {
@@ -165,7 +166,7 @@ eventosRouter.post('/', userExtractor, async (request, response, next) => {
       enlace: evento.enlace
     })
 
-    const savedEvento = await newEvento.save()
+    const savedEvento = await guardarConSlug(newEvento)
     response.json(savedEvento)
   } catch (err) { next(err)}
 })

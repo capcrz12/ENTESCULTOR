@@ -72,11 +72,14 @@ export const esEntidad = (entidad) => Object.hasOwn(ENTIDADES, entidad)
 export const NUEVO = 'nuevo'
 export const rutaEntidad = (entidad, id) => `/gestion/${entidad}${id ? `/${id}` : ''}`
 
-// Dónde se ve cada elemento en la web pública. Una obra sin serie no se ve (#42). Eventos, artículos y críticas abren el carrusel en el elemento (#41).
+// Página de un evento, un artículo o una crítica (#83). Si aún no tiene slug (scripts/ponerSlugs.js), se usa su id.
+export const rutaEntrada = (entidad, { slug, id }) => `/${entidad}/${slug || id}`
+
+// Dónde se ve cada elemento en la web pública. Una obra sin serie no se ve (#42).
 export const rutaWeb = (entidad, elemento, serie) => {
   if (entidad === 'obras') return serie ? rutaObra(serie, elemento) : null
   if (entidad === 'series') return `/series/${encodeURIComponent(elemento.name)}`
-  return entidad === 'autor' ? '/autor' : `/${entidad}#${elemento.id}`
+  return entidad === 'autor' ? '/autor' : rutaEntrada(entidad, elemento)
 }
 
 // Muchos nombres están guardados en minúsculas
