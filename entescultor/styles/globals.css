@@ -73,6 +73,16 @@
   }
 }
 
+/*
+ * Al entrar en una página se empieza arriba del todo. El header es fijo y tapa la parte de arriba: sin este
+ * margen, Next da por bueno llegar con unos píxeles de scroll. Y sin scroll a 0, Chrome «ancla» lo que se
+ * ve y, cuando la obra sustituye a su pantalla de carga, baja la página hasta la mitad.
+ */
+html {
+  scroll-padding-top: var(--header-h);
+  overflow-anchor: none;
+}
+
 html,
 body {
   margin: 0;
