@@ -2,7 +2,8 @@
 //
 // La web pública avisa de cada página vista (POST /hit) y de algunas interacciones (POST /evento)
 // con navigator.sendBeacon. Aquí se suman en documentos por día y página (models/StatsDia).
-// No se guarda la IP ni nada que identifique a nadie: los visitantes únicos se cuentan con una
+// Con las visitas no se guarda la IP ni nada que identifique a nadie (el límite contra abusos sí la
+// guarda, como mucho una hora: limiteStats). Si cambia lo que se recoge, hay que actualizar /privacidad: los visitantes únicos se cuentan con una
 // huella que lleva una sal diaria aleatoria, y la sal y las huellas se borran al día siguiente.
 // No cuentan los bots ni las visitas con sesión del panel abierta (el propio autor).
 // Los datos se leen solo con sesión (GET /resumen, /obras, /obras/:id, /series) para el dashboard (#64).
@@ -86,6 +87,7 @@ const PAGINAS = [
   [/^\/articulos$/, 'articulos'],
   [/^\/eventos$/, 'eventos'],
   [/^\/criticas$/, 'criticas'],
+  [/^\/privacidad$/, 'privacidad'],
   [/^\/eventos\/([a-z0-9-]{1,100})$/, 'evento'],
   [/^\/articulos\/([a-z0-9-]{1,100})$/, 'articulo'],
   [/^\/criticas\/([a-z0-9-]{1,100})$/, 'critica'],

@@ -13,6 +13,7 @@ export function Pie () {
             <p>indalecio@entescultor.com</p>
             <p>parainda@hotmail.com</p>
           </div>
+          <Link href='/privacidad' className={styles.privacidad}>Privacidad</Link>
           <Link href='https://www.facebook.com/entescultor/' target='_blank' className={styles.facebook}>
             <FontAwesomeIcon icon={faFacebook} />
           </Link>

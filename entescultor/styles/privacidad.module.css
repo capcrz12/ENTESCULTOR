@@ -1,0 +1,42 @@
+/* Página de privacidad (#116): apartados de texto. Lo demás es como en una entrada (entradas.module.css) */
+.texto h2 {
+  margin: var(--esp-6) 0 var(--esp-2);
+
+  font-size: var(--fs-lg);
+  font-weight: 300;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.texto h2:first-child {
+  margin-top: 0;
+}
+
+.texto ul {
+  margin: 0 0 1em;
+  padding-left: 1.25rem;
+}
+
+.texto li {
+  margin-bottom: 0.5em;
+}
+
+.texto li::marker {
+  color: var(--color-scroll);
+}
+
+.texto b {
+  font-weight: 500;
+}
+
+.texto a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
+@media (hover: hover) {
+  .texto a:hover {
+    text-decoration-color: currentcolor;
+  }
+}

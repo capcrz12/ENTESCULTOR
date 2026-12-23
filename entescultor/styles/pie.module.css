@@ -7,7 +7,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 50vw;
+  gap: var(--esp-5);
 }
 
 .correos {
@@ -22,7 +22,25 @@
   margin: 0;
 }
 
+.privacidad {
+  min-height: 44px;
+
+  display: inline-flex;
+  align-items: center;
+
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
+.privacidad:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
 .facebook {
+  margin-left: 42vw;
   font-size: 30px;
   color: var(--color-texto);
   transition: transform var(--transicion);

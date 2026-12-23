@@ -13,7 +13,7 @@ const contador = { type: Map, of: Number, default: () => ({}) }
 const statsDiaSchema = new Schema({
   fecha: { type: String, required: true }, // 'AAAA-MM-DD'
   ruta: { type: String, required: true },
-  tipo: String, // inicio, series, serie, autor, articulos, eventos, criticas, obra, evento, articulo, critica, total
+  tipo: String, // inicio, series, serie, autor, articulos, eventos, criticas, obra, evento, articulo, critica, privacidad, total
   refId: String, // id de la serie, la obra, el evento, el artículo o la crítica
   vistas: { type: Number, default: 0 },
   visitantesUnicos: { type: Number, default: 0 },
