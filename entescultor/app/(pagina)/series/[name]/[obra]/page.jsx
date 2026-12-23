@@ -3,11 +3,13 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import Compartir from '@/components/compartir'
+import DatosEstructurados from '@/components/datosEstructurados'
 import FotosObra from '@/components/fotosObra'
 import { fotoDeListado } from '@/lib/cloudinary'
+import { datosObra } from '@/lib/datosEstructurados'
 import { mayuscula } from '@/lib/entidades'
 import { metadatos, resumir } from '@/lib/metadatos'
-import { dimensiones, rutaObra } from '@/lib/obra'
+import { dimensiones, rutaObra, rutaSerie } from '@/lib/obra'
 import { textoPeriodo } from '@/lib/periodo'
 import fondo from '@/public/fondos/fondo.jpg'
 import { getObraBySlug, getObrasBySerie } from '@/services/obras'
@@ -47,7 +49,6 @@ export default async function ObraPage ({ params }) {
   const proporciones = await getProporciones(obra.images)
   const periodo = textoPeriodo(obra)
   const medidas = dimensiones(obra)
-  const rutaSerie = `/series/${encodeURIComponent(serie)}`
   const otras = obras.filter((otra) => otra !== obra)
 
   const vecina = (otra, texto, clase = '') => otra && (
@@ -59,6 +60,7 @@ export default async function ObraPage ({ params }) {
 
   return (
     <article className={styles.pagina}>
+      <DatosEstructurados datos={datosObra(serie, obra)} />
       {/* El mismo dibujo de fondo que el layout: tapa lo que pasa tras el header y difumina
           las fotos en el borde de abajo (obra.module.css) */}
       {[styles.velo, `${styles.velo} ${styles.veloFotos}`].map((clase) => (
@@ -69,7 +71,7 @@ export default async function ObraPage ({ params }) {
 
       <FotosObra obra={{ id: obra.id, title: mayuscula(obra.title), images: obra.images }} proporciones={proporciones}>
         <div>
-          <p className={styles.serie}>Serie <Link href={rutaSerie}>{mayuscula(serie)}</Link></p>
+          <p className={styles.serie}>Serie <Link href={rutaSerie(serie)}>{mayuscula(serie)}</Link></p>
           <h1 className={styles.titulo}>{mayuscula(obra.title)}</h1>
           {periodo && <p className={styles.periodo}>{periodo}</p>}
         </div>
