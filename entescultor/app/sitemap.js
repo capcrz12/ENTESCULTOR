@@ -4,9 +4,6 @@ import { SITIO } from '@/lib/metadatos'
 import { rutaObra, rutaSerie } from '@/lib/obra'
 import { getAllObras } from '@/services/obras'
 
-// Se genera en cada petición: una obra nueva sale sin volver a desplegar
-export const dynamic = 'force-dynamic'
-
 const PAGINAS = ['', '/series', '/autor', '/eventos', '/articulos', '/criticas', '/privacidad']
 
 // La fecha más reciente, o undefined si no se conoce ninguna (lo anterior a #50 no la guardaba)
@@ -17,6 +14,7 @@ const imagenes = (fotos) => fotos.map((foto) => urlCloudinary(foto, 1080))
 
 // Mapa del sitio para los buscadores (#50): páginas, series, obras, eventos, artículos y críticas, con sus fotos.
 // Si la API falla, falla también: un mapa vacío parecería que se han borrado las obras.
+// Sale de la caché y se rehace al guardar en el panel (#51): una obra nueva aparece sin volver a desplegar.
 export default async function sitemap () {
   const [todas, ...entradas] = await Promise.all([getAllObras(), ...Object.keys(SECCIONES).map(cargarEntradas)])
   // Una obra sin serie no se ve en la web
