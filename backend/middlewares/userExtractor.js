@@ -1,11 +1,15 @@
 const jwt = require('jsonwebtoken')
 
-const { leerCookieSesion } = require('../sesion')
+const Usuario = require('../models/Usuario')
+const { huellaPassword, leerCookieSesion } = require('../sesion')
 
 // Comprueba que la petición trae un JWT válido: en la cookie de sesión httpOnly (#32) o, mientras
 // dure la transición, en la cabecera Authorization ("Bearer <token>").
-// Responde siempre 401 con un mensaje claro: nunca deja escapar una excepción (que acabaría en 500).
-module.exports = (request, response, next) => {
+// Además, el usuario tiene que seguir existiendo y con la misma contraseña que al entrar (#109).
+// Si algo no vale responde 401 con un mensaje claro. Solo si falla la base de datos responde 500: la sesión
+// puede ser buena, así que no hay que echar a nadie.
+// Deja el usuario en request.usuario.
+module.exports = async (request, response, next) => {
   let token = leerCookieSesion(request)
 
   const authorization = request.get('authorization')
@@ -42,6 +46,14 @@ module.exports = (request, response, next) => {
     return response.status(401).json({ error: 'La sesión no es válida. Vuelve a iniciar sesión' })
   }
 
-  request.userId = decodedToken.id
+  try {
+    const usuario = await Usuario.findById(decodedToken.id)
+    if (!usuario || decodedToken.huella !== huellaPassword(usuario)) {
+      return response.status(401).json({ error: 'La sesión no es válida. Vuelve a iniciar sesión' })
+    }
+    request.usuario = usuario
+  } catch (error) {
+    return next(error)
+  }
   next()
 }
