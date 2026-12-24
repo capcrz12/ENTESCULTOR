@@ -100,7 +100,7 @@ articulosRouter.put('/image/:id', userExtractor, async (request, response, next)
 
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
 // Las fotos también (ver camposPermitidos.js).
-articulosRouter.put('/:id', userExtractor, actualizarConCampos(Articulo, ['title', 'fecha', 'texto', 'url', 'image']))
+articulosRouter.put('/:id', userExtractor, actualizarConCampos(Articulo, ['title', 'fecha', 'texto', 'url', 'enTrayectoria', 'image']))
 
 articulosRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
@@ -127,7 +127,8 @@ articulosRouter.post('/', userExtractor, async (request, response, next) => {
       fecha: articulo.fecha,
       texto: articulo.texto,
       image: url,
-      url: articulo.url
+      url: articulo.url,
+      enTrayectoria: articulo.enTrayectoria
     })
 
     const savedArticulo = await guardarConSlug(newArticulo)

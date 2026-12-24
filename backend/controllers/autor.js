@@ -2,8 +2,6 @@ const autorRouter = require('express').Router()
 const Autor = require('../models/Autor')
 const userExtractor = require('../middlewares/userExtractor')
 const { actualizarConCampos } = require('../camposPermitidos')
-const deleteImage = require('./deleteImage')
-const { esImagenPropia } = require('../cloudinaryConfig')
 
 
 autorRouter.get('/', async (request, response, next) => {
@@ -13,27 +11,8 @@ autorRouter.get('/', async (request, response, next) => {
   } catch(err) { next(err)}
 })
 
-// El panel sube la imagen a Cloudinary y envía su URL (#30)
-autorRouter.put('/image', userExtractor, async (request, response, next) => {
-  const { image } = request.body
-
-  if (!esImagenPropia(image)) {
-    return response.status(400).json({ error: 'Imagen no válida' })
-  }
-
-  try {
-    const autor = await Autor.find({})
-    const { id, image: anterior } = autor[0]
-
-    const result = await Autor.findByIdAndUpdate(id, { image }, { returnDocument: 'after' })
-    if (anterior && anterior !== image) await deleteImage(anterior)
-
-    response.json(result)
-  } catch (err) { next(err)}
-})
-
-// Edición unificada (#33), también de la imagen.
-autorRouter.put('/:id', userExtractor, actualizarConCampos(Autor, ['texto', 'image']))
+// Edición unificada (#33), también de las fotos: la primera es el retrato
+autorRouter.put('/:id', userExtractor, actualizarConCampos(Autor, ['texto', 'tituloTrabajo', 'textoTrabajo', 'images']))
 
 autorRouter.post('/', userExtractor, async (request, response, next) => {
   try {

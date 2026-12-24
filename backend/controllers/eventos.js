@@ -130,7 +130,7 @@ eventosRouter.put('/uploadImage/:id', userExtractor, async (request, response, n
 
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
 // Las fotos también (ver camposPermitidos.js).
-eventosRouter.put('/:id', userExtractor, actualizarConCampos(Evento, ['title', 'fecha', 'nota', 'url', 'enlace', 'images']))
+eventosRouter.put('/:id', userExtractor, actualizarConCampos(Evento, ['title', 'fecha', 'nota', 'url', 'enlace', 'enTrayectoria', 'images']))
 
 eventosRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
@@ -163,7 +163,8 @@ eventosRouter.post('/', userExtractor, async (request, response, next) => {
       nota: evento.nota,
       url: evento.url,
       images: urlImages,
-      enlace: evento.enlace
+      enlace: evento.enlace,
+      enTrayectoria: evento.enTrayectoria
     })
 
     const savedEvento = await guardarConSlug(newEvento)

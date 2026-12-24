@@ -5,6 +5,7 @@ const Serie = require('../models/Serie')
 const userExtractor = require('../middlewares/userExtractor')
 const { elegirCampos, sinCambios, noEncontrado, fotosNoValidas } = require('../camposPermitidos')
 const { esImagenPropia } = require('../cloudinaryConfig')
+const { errorPeriodo } = require('../periodo')
 const { guardarConSlug } = require('../slug')
 const { borrarSiNoSeUsa, sacarDeSerie, meterEnSerie, retirarFotos, eliminarObra, valeParaPortada } = require('../relacionObras')
 
@@ -189,14 +190,6 @@ obrasRouter.put(
     }
   }
 )
-
-// Los dos años de ejecución tienen que ir en orden (#82). Se comprueba aquí y no en el esquema
-// porque al editar puede llegar solo uno de los dos
-const errorPeriodo = ({ anioInicio, anioFin }) => {
-  if (anioFin == null || anioFin === '') return null
-  if (anioInicio == null || anioInicio === '') return 'Falta el año en que se empezó la obra'
-  return Number(anioFin) < Number(anioInicio) ? 'El año de fin no puede ser anterior al de inicio' : null
-}
 
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
 // - serieId: null deja la obra sin serie (no se ve en la web).

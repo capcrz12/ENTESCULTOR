@@ -1,13 +1,5 @@
 const {model, Schema} = require('mongoose')
-
-// Año de ejecución (#82): un entero desde 1900 hasta el año actual
-const anio = {
-  type: Number,
-  validate: {
-    validator: (valor) => valor == null || (Number.isInteger(valor) && valor >= 1900 && valor <= new Date().getFullYear()),
-    message: () => `El año tiene que estar entre 1900 y ${new Date().getFullYear()}`,
-  },
-}
+const { anio } = require('../periodo')
 
 // Un cuadrado de una foto, [x, y, lado], en px de la original
 const recorte = {
@@ -38,7 +30,7 @@ const obrasSchema = new Schema({
   alto: { type: Number, min: [0, 'Las medidas no pueden ser negativas'] },
   // Texto del autor, sin HTML; los saltos de línea se respetan
   descripcion: { type: String, trim: true, default: '', maxlength: [3000, 'La descripción es demasiado larga (máximo 3000 caracteres)'] },
-  // Si llevó más de un año, anioFin es el último. Que vayan en orden se mira en el controlador
+  // Año de ejecución (#82). Si llevó más de un año, anioFin es el último. Que vayan en orden se mira en el controlador
   anioInicio: anio,
   anioFin: anio,
   // Sin este campo, o con null, la obra no sale en la portada

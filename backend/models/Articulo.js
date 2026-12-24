@@ -6,6 +6,8 @@ const articulosSchema = new Schema({
   slug: { type: String, unique: true, sparse: true },
   fecha: { type: String, trim: true, maxlength: [100, 'Es demasiado largo (máximo 100 caracteres)'] },
   texto: { type: String, trim: true, maxlength: [20000, 'Es demasiado largo (máximo 20000 caracteres)'] },
+  // Si sale en la línea de tiempo de la página del autor (#54)
+  enTrayectoria: { type: Boolean, default: false },
   image: String,
   url: { type: String, trim: true, maxlength: [2000, 'Es demasiado largo (máximo 2000 caracteres)'] }
 }, { timestamps: true }) // updatedAt, para el sitemap (#50)

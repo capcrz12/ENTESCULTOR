@@ -8,6 +8,8 @@ const eventosSchema = new Schema({
   nota: { type: String, trim: true, maxlength: [20000, 'Es demasiado largo (máximo 20000 caracteres)'] },
   url: { type: String, trim: true, maxlength: [2000, 'Es demasiado largo (máximo 2000 caracteres)'] },
   enlace: { type: String, trim: true, maxlength: [2000, 'Es demasiado largo (máximo 2000 caracteres)'] },
+  // Si sale en la línea de tiempo de la página del autor (#54)
+  enTrayectoria: { type: Boolean, default: false },
   images: [String]
 }, { timestamps: true }) // updatedAt, para el sitemap (#50)
 

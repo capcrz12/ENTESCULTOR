@@ -10,7 +10,7 @@ cloudinary.config({
 })
 
 // Carpetas de Cloudinary a las que el panel puede subir imágenes
-const CARPETAS = ['obras', 'series', 'articulos', 'eventos', 'autor', 'criticas']
+const CARPETAS = ['obras', 'series', 'articulos', 'eventos', 'autor', 'criticas', 'trayectoria']
 
 // Prefijo que tienen todas las URLs de nuestras imágenes
 const prefijoImagenes = () => `https://res.cloudinary.com/${process.env.CLOUDINARY_NAME}/image/upload/`
