@@ -192,10 +192,10 @@ export function Navigation () {
           </ul>
 
           <div className={styles.contacto}>
-            <div className={styles.correos}>
-              <p>indalecio@entescultor.com</p>
-              <p>parainda@hotmail.com</p>
-            </div>
+            <Link href='/contacto' onClick={cerrar} className={styles.contactar} aria-current={pathname === '/contacto' ? 'page' : undefined}>
+              Contactar
+              {pathname === '/contacto' && <span className={styles.punto} aria-hidden='true' />}
+            </Link>
             <Link href='https://www.facebook.com/entescultor/' target='_blank' className={styles.facebook} aria-label='Facebook'>
               <FontAwesomeIcon icon={faFacebook} />
             </Link>

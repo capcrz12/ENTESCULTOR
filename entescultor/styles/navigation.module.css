@@ -101,6 +101,7 @@
 .atras:focus-visible,
 .boton:focus-visible,
 .enlaces a:focus-visible,
+.contactar:focus-visible,
 .facebook:focus-visible {
   outline: 2px solid var(--color-texto);
   outline-offset: 2px;
@@ -217,7 +218,7 @@
   background: var(--color-acento);
 }
 
-/* Contacto y Facebook al pie del overlay */
+/* «Contactar» (#52) y Facebook al pie del overlay */
 .contacto {
   padding: var(--esp-4) max(36px, env(safe-area-inset-right)) max(var(--esp-5), env(safe-area-inset-bottom)) max(36px, env(safe-area-inset-left));
   border-top: 1px solid var(--color-linea);
@@ -228,14 +229,14 @@
   gap: var(--esp-3);
 }
 
-.correos {
-  font-size: var(--fs-xs);
-  line-height: 1.6;
-  color: var(--color-texto-suave);
-}
+.contactar {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
 
-.correos p {
-  margin: 0;
+  color: var(--color-texto);
+  font-size: var(--fs-base);
 }
 
 .facebook {
@@ -276,6 +277,7 @@
 
 @media (hover: hover) {
   .enlaces a:hover,
+  .contactar:hover,
   .atras:hover {
     color: var(--color-acento);
   }

@@ -4,7 +4,7 @@ import { SITIO } from '@/lib/metadatos'
 import { rutaObra, rutaSerie } from '@/lib/obra'
 import { getAllObras } from '@/services/obras'
 
-const PAGINAS = ['', '/series', '/autor', '/eventos', '/articulos', '/criticas', '/privacidad']
+const PAGINAS = ['', '/series', '/autor', '/eventos', '/articulos', '/criticas', '/contacto', '/privacidad']
 
 // La fecha más reciente, o undefined si no se conoce ninguna (lo anterior a #50 no la guardaba)
 const ultima = (fechas) => fechas.filter(Boolean).sort().at(-1)

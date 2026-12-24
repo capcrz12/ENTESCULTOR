@@ -24,6 +24,7 @@ const usuariosRouter = require('../controllers/usuarios')
 const loginRouter = require('../controllers/login')
 const uploadsRouter = require('../controllers/uploads')
 const statsRouter = require('../controllers/stats')
+const contactoRouter = require('../controllers/contacto')
 
 // La API solo recibe JSON con textos y URLs: las imágenes van directas a Cloudinary (#30).
 // 1 MB sobra (la respuesta más grande, todos los artículos, pesa ~60 KB) y evita que cualquiera,
@@ -78,6 +79,9 @@ app.use('/api/login', loginRouter)
 
 // ESTADÍSTICAS DE VISITAS (#63): recogida pública y lectura con sesión
 app.use('/api/stats', statsRouter)
+
+// CONTACTO (#52)
+app.use('/api/contacto', contactoRouter)
 
 // En el caso de no encontrar la url indicada
 app.use(notFound)

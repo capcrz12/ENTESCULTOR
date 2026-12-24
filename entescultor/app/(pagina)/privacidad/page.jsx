@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import Velo from '@/components/velo'
 import { NOMBRE, metadatos } from '@/lib/metadatos'
 import entradas from '@/styles/entradas.module.css'
@@ -18,10 +19,11 @@ const SERVICIOS = [
   { nombre: 'Cloudinary', uso: 'sirve las fotos. Tu navegador se las pide directamente.', politica: 'https://cloudinary.com/privacy' },
   { nombre: 'MongoDB Atlas', uso: 'es la base de datos, donde están los contenidos y las estadísticas.', politica: 'https://www.mongodb.com/legal/privacy/privacy-policy' },
   { nombre: 'YouTube', uso: 'reproduce los vídeos de algunos eventos, en su modo de privacidad mejorada. Tu navegador solo se conecta a YouTube si pulsas un vídeo, y entonces YouTube puede guardar datos en él.', politica: 'https://policies.google.com/privacy?hl=es' },
+  { nombre: 'Gmail', uso: 'envía los mensajes del formulario de contacto. Es de Google.', politica: 'https://policies.google.com/privacy?hl=es' },
 ]
 
 // Privacidad (#116). Cuenta lo que hace la web de verdad: si cambia la analítica (backend/controllers/stats.js),
-// los límites de peticiones, las cookies o los servicios externos, hay que cambiar este texto y su fecha.
+// el formulario de contacto (#52), los límites de peticiones, las cookies o los servicios externos, hay que cambiar este texto y su fecha.
 export default function Privacidad () {
   return (
     <div className={entradas.pagina}>
@@ -30,12 +32,16 @@ export default function Privacidad () {
         <header className={entradas.ficha}>
           <h1>Privacidad</h1>
           <p className={entradas.lema}>Puedes ver toda la web sin registrarte. No usa cookies de seguimiento ni tiene publicidad.</p>
-          <p className={entradas.fecha}>Actualizado el <time dateTime='2026-12-23'>23 de diciembre de 2026</time></p>
+          <p className={entradas.fecha}>Actualizado el <time dateTime='2026-12-24'>24 de diciembre de 2026</time></p>
         </header>
 
         <div className={`${entradas.texto} ${styles.texto}`}>
           <h2>Quién es el responsable</h2>
           <p>{NOMBRE}, escultor y titular de esta web. Para cualquier duda sobre tus datos, escribe a <Correo />.</p>
+
+          <h2>Si escribes un mensaje</h2>
+          <p>Tu nombre, tu correo y lo que cuentes en el <Link href='/contacto'>formulario de contacto</Link> se usan solo para responderte. El mensaje se manda por correo electrónico a {NOMBRE}: la web no lo guarda en su base de datos, pero sí queda en las cuentas de correo que lo envían y lo reciben. Puedes pedir que se borre cuando quieras.</p>
+          <p>Si prefieres escribir directamente un correo, se trata de la misma manera.</p>
 
           <h2>Cómo se cuentan las visitas</h2>
           <p>La web lleva su propia cuenta de visitas, sin Google Analytics ni servicios parecidos. Sirve para saber qué obras y qué páginas interesan más. De cada visita se anota:</p>
@@ -48,7 +54,7 @@ export default function Privacidad () {
           <p>Para no contar dos veces a la misma persona en un día, la web calcula un código a partir de tu dirección IP, tu navegador y una clave al azar que cambia cada día. Con ese código se guardan las páginas que has visto ese día. El código y la clave se borran a las 26 horas, así que no se te puede reconocer de un día para otro.</p>
 
           <h2>Tu dirección IP</h2>
-          <p>No se guarda con las estadísticas. Se usa aparte, para frenar los abusos: la web anota cuántos avisos de visita llegan desde cada dirección IP y lo borra al cabo de una hora.</p>
+          <p>No se guarda con las estadísticas. Se usa aparte, para frenar los abusos: la web anota cuántos avisos de visita y cuántos mensajes de contacto llegan desde cada dirección IP, y lo borra al cabo de una hora.</p>
 
           <h2>Cookies</h2>
           <p>La web no pone ninguna cookie a quien la visita, y por eso no verás un aviso para aceptarlas. Tu navegador recuerda la última serie y la última obra que has abierto, para devolverte a ellas al volver atrás. Ese dato no sale de tu navegador y se borra al cerrar la pestaña.</p>
@@ -62,11 +68,8 @@ export default function Privacidad () {
             ))}
           </ul>
 
-          <h2>Si escribes un correo</h2>
-          <p>Tu dirección y lo que cuentes se usan solo para responderte.</p>
-
           <h2>Tus derechos</h2>
-          <p>Contar las visitas y frenar los abusos se basa en el interés legítimo de saber cómo se usa la web y de mantenerla en marcha. Puedes pedir ver tus datos, corregirlos, borrarlos, limitar su uso u oponerte a él escribiendo a <Correo />. Ten en cuenta que las estadísticas no permiten saber qué visitas son tuyas.</p>
+          <p>Tus mensajes se tratan porque tú los envías, para poder contestarte. Contar las visitas y frenar los abusos se basa en el interés legítimo de saber cómo se usa la web y de mantenerla en marcha. Puedes pedir ver tus datos, corregirlos, borrarlos, limitar su uso u oponerte a él escribiendo a <Correo />. Ten en cuenta que las estadísticas no permiten saber qué visitas son tuyas.</p>
           <p>Si crees que tus datos no se han tratado bien, puedes reclamar ante la <a href='https://www.aepd.es/' target='_blank' rel='noreferrer'>Agencia Española de Protección de Datos</a>.</p>
         </div>
       </div>

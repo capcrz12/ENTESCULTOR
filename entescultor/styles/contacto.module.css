@@ -1,0 +1,226 @@
+/* Página de contacto (#52): título y formulario, uno al lado del otro en dos columnas. Mobile-first */
+.pagina {
+  box-sizing: border-box;
+  padding: var(--esp-4) var(--esp-4) max(var(--esp-6), env(safe-area-inset-bottom));
+
+  text-align: left;
+}
+
+/* El dibujo de fondo, más tenue: aquí se lee y se escribe */
+:global(html):has(.pagina) :global(.imagen_fondo) {
+  opacity: 0.28;
+}
+
+.pagina h1 {
+  margin: 0;
+
+  font-size: var(--fs-titulo);
+  font-weight: 100;
+  line-height: 1.08;
+}
+
+.lema {
+  max-width: 24rem;
+  margin: 0.75rem 0 0;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+
+.formulario,
+.enviado {
+  max-width: 38rem;
+  margin-top: var(--esp-5);
+}
+
+.campo {
+  margin-bottom: var(--esp-4);
+}
+
+.campo label {
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+}
+
+.campo input,
+.campo textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--esp-2) 0;
+
+  display: block;
+
+  border: 0;
+  border-bottom: 1px solid #8a8a8a;
+  border-radius: 0;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--fs-base);
+}
+
+.campo textarea {
+  min-height: 8.5rem;
+
+  line-height: 1.55;
+  resize: vertical;
+}
+
+/* La línea se hace más gruesa sin mover nada */
+.campo input:focus,
+.campo textarea:focus {
+  border-color: var(--color-texto);
+  outline: none;
+  box-shadow: 0 1px 0 var(--color-texto);
+}
+
+.campo [aria-invalid='true'] {
+  border-color: var(--color-acento);
+}
+
+.campo [aria-invalid='true']:focus {
+  border-color: var(--color-acento);
+  box-shadow: 0 1px 0 var(--color-acento);
+}
+
+/* Autocompletar: Chrome pone un fondo claro que no pega con la página */
+.campo input:autofill {
+  -webkit-text-fill-color: var(--color-texto);
+  box-shadow: 0 0 0 100px var(--color-fondo) inset;
+}
+
+.error,
+.fallo {
+  color: var(--color-acento);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.error {
+  margin: 0.4rem 0 0;
+}
+
+.fallo {
+  margin: 0 0 var(--esp-4);
+}
+
+.trampa {
+  position: absolute;
+  left: -9999px;
+}
+
+.boton {
+  min-height: 48px;
+  padding: 0 var(--esp-4);
+
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 24px;
+  background: rgb(255 255 255 / 12%);
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.boton[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.nota {
+  margin: var(--esp-3) 0 0;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.nota a,
+.fallo a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
+.fallo a {
+  color: var(--color-texto);
+}
+
+.pagina a:focus-visible,
+.boton:focus-visible {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 4px;
+}
+
+.enviado h2 {
+  margin: 0;
+
+  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
+  font-weight: 100;
+  line-height: 1.25;
+}
+
+/* Recibe el foco solo para que lo lean los lectores de pantalla */
+.enviado h2:focus {
+  outline: none;
+}
+
+.enviado p {
+  margin: 0.75rem 0 var(--esp-4);
+
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .boton:not([aria-disabled='true']):hover {
+    background: rgb(255 255 255 / 24%);
+  }
+
+  .nota a:hover,
+  .fallo a:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+@media (min-width: 640px) and (orientation: landscape), (min-width: 1024px) {
+  .pagina {
+    padding-inline: var(--margen-lateral);
+
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--esp-6);
+    align-items: start;
+  }
+
+  .formulario,
+  .enviado {
+    margin-top: var(--esp-2);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* El pie va detrás (velo.module.css): entre los dos llenan la pantalla */
+  .pagina {
+    min-height: calc(var(--alto-contenido) - 5.5rem);
+    padding-top: var(--esp-6);
+  }
+
+  .dos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--esp-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boton {
+    transition: none;
+  }
+}
