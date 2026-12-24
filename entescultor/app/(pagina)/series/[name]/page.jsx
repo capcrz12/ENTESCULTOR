@@ -6,6 +6,10 @@ import { metadatos, resumir } from '@/lib/metadatos'
 import { rutaSerie } from '@/lib/obra'
 import { getObrasBySerie } from '@/services/obras'
 import { getProporcion } from '@/services/proporciones'
+import { getAllSeries } from '@/services/series'
+
+// Las páginas que se dejan hechas al desplegar (#51). Las que se creen después se hacen en su primera visita.
+export const generateStaticParams = async () => (await getAllSeries()).map(({ name }) => ({ name }))
 
 // Next hace una sola petición aunque la página pida lo mismo
 export async function generateMetadata ({ params }) {

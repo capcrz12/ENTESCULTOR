@@ -1,5 +1,7 @@
 import React from 'react'
-import PaginaEntrada, { metadatosEntrada } from '@/components/entradas/paginaEntrada'
+import PaginaEntrada, { metadatosEntrada, paginasEntradas } from '@/components/entradas/paginaEntrada'
+
+export const generateStaticParams = () => paginasEntradas('articulos')
 
 export const generateMetadata = ({ params }) => metadatosEntrada('articulos', params)
 
