@@ -13,3 +13,7 @@ export const dimensiones = ({ alto, ancho, largo }) => {
 
 // Última obra abierta: al volver a la serie, se aparece en ella
 export const CLAVE_ULTIMA_OBRA = 'ultimaObra'
+
+// Ancho de la foto grande de una obra (atributo sizes). Es el mismo en la serie y en su página para que sea
+// el mismo archivo: al pasar de una a otra ya está descargado y la foto viaja sin quedarse en blanco (#46).
+export const TAMANO_FOTO = '(min-width: 1024px) 55vw, (min-width: 640px) and (orientation: landscape) 55vw, 90vw'

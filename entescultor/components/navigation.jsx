@@ -149,7 +149,8 @@ export function Navigation () {
     <header className={`${styles.header} ${menuAbierto ? styles.headerAbierto : ''}`}>
       <nav className={styles.navigation} ref={navRef} aria-label='Principal'>
         {atras && (
-          <Link href={atras} className={styles.atras}>
+          // De una obra a su serie, el scroll lo pone la serie (listaObras.jsx): así la foto vuelve a su sitio (#46)
+          <Link href={atras} className={styles.atras} scroll={!atras.startsWith('/series/')}>
             <svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.6' aria-hidden='true'>
               <path d='M19 12H5M11 6l-6 6 6 6' />
             </svg>

@@ -17,6 +17,14 @@
   font-weight: 200;
 }
 
+/*
+ * Durante una transición entre páginas va en su propia capa: la foto de una obra pasa por debajo y no por
+ * encima (#46). Solo entonces, porque con ese nombre puesto el fondo translúcido pierde el desenfoque.
+ */
+:global(html):active-view-transition .header {
+  view-transition-name: cabecera;
+}
+
 /* Fondo translúcido en un pseudo-elemento: backdrop-filter en el header encerraría al overlay fijo */
 .header::before {
   content: '';
