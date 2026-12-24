@@ -124,7 +124,12 @@
   font-size: var(--fs-sm);
   font-weight: 400;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, scale 0.16s ease-out;
+}
+
+/* Se encoge un poco al pulsarlo, como todos los botones de la web (#46) */
+.boton:not([aria-disabled='true']):active {
+  scale: 0.97;
 }
 
 .boton[aria-disabled='true'] {

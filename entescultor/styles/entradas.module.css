@@ -305,7 +305,12 @@
   border-radius: 22px;
   font-size: var(--fs-sm);
   overflow-wrap: anywhere;
-  transition: background-color 0.2s, color 0.2s;
+  transition: background-color 0.2s, color 0.2s, scale 0.16s ease-out;
+}
+
+/* Se encoge un poco al pulsarlo, como todos los botones de la web (#46) */
+.boton:active {
+  scale: 0.97;
 }
 
 .cuerpo {

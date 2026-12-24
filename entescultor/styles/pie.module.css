@@ -19,15 +19,10 @@
   font-size: var(--fs-sm);
 }
 
-.contactar:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
 .facebook {
   font-size: 30px;
   color: var(--color-texto);
-  transition: transform var(--transicion);
+  transition: color 0.2s;
 }
 
 .contactar:focus-visible,
@@ -36,9 +31,15 @@
   outline-offset: 4px;
 }
 
-.facebook:hover {
-  transform: scale(1.5);
-  color: var(--color-facebook);
+@media (hover: hover) {
+  .contactar:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .facebook:hover {
+    color: var(--color-facebook);
+  }
 }
 
 @media (min-width: 1024px) {
