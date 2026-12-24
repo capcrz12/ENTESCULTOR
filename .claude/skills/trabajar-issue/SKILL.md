@@ -1,6 +1,6 @@
 ---
 name: trabajar-issue
-description: Implementa un issue de GitHub de ENTESCULTOR de principio a fin (leerlo, crear rama, implementar, lint, build, commit, push y PR). Úsala cuando el usuario diga "haz el #N", "trabaja el issue N", "empieza el #N" o similar.
+description: Implementa un issue de GitHub de ENTESCULTOR en commits pequeños que el usuario revisa uno a uno (leerlo, crear rama, plan de commits, implementar, verificar, revisión, push y PR). Úsala cuando el usuario diga "haz el #N", "trabaja el issue N", "empieza el #N" o similar.
 ---
 
 # Trabajar un issue de ENTESCULTOR
@@ -27,12 +27,18 @@ git fetch origin main
 git checkout -b issue-N-descripcion-corta origin/main
 ```
 
-## 3. Implementar
+## 3. Plan de commits
+
+Antes de programar, propón en el chat la lista de commits y espera a que el usuario la apruebe. Cada uno es una sola idea, funciona por sí solo y se puede revisar de una sentada.
+
+Los pasos 4, 5 y 6 se repiten con cada commit.
+
+## 4. Implementar un commit
 
 - Sigue las reglas de `CLAUDE.md`: mobile-first, español, no tocar `.env`, endpoints según #33.
 - Cambios pequeños y centrados en el issue. Si encuentras otro problema, anótalo para el resumen en lugar de arreglarlo aquí.
 
-## 4. Verificar
+## 5. Verificar
 
 ```bash
 npx eslint <archivos tocados>            # sin errores; usa --fix para los de estilo
@@ -42,13 +48,15 @@ node -e "require('./backend/api/index.js')"   # carga básica si tocaste el back
 
 Si el cambio es visual, arranca `npm run dev -w entescultor` y comprueba la página con Playwright a 390px (móvil) y a 1280px (escritorio).
 
-## 5. Commit y push
+## 6. Commit, revisión y push
 
 - Mensaje en español, en imperativo, con la referencia: `Arregla el logout para borrar el token (#26)`.
 - El hook de ESLint bloqueará el commit si hay errores: corrígelos, no los saltes.
-- Haz push a la rama del issue. **Nunca** hagas push ni merge a `main`: eso despliega en producción y necesita la aprobación del usuario.
+- Haz el commit en local y **para**: ni push ni el commit siguiente. Explica en el chat qué cambia, en qué archivos y el porqué de todo lo que no sea obvio.
+- Si el usuario pide cambios, corrige ese mismo commit (`git commit --amend`: aún no está subido) y vuelve a enseñarlo.
+- Cuando lo confirme, haz push a la rama del issue y sigue con el siguiente. **Nunca** hagas push ni merge a `main`: eso despliega en producción y necesita la aprobación del usuario.
 
-## 6. Pull request (solo si el usuario lo pide o ya lo autorizó para este flujo)
+## 7. Pull request (solo si el usuario lo pide o ya lo autorizó para este flujo)
 
 ```bash
 gh api repos/capcrz12/ENTESCULTOR/pulls -f title="<título del issue>" -f head="<rama>" -f base=main -f body="$(cat <<'EOF'
@@ -66,6 +74,6 @@ EOF
 )"
 ```
 
-## 7. Resumen al usuario
+## 8. Resumen al usuario
 
-En español y breve: qué se ha hecho, cómo se ha verificado (lint, build, capturas), el enlace al PR o a la rama, y cualquier cosa pendiente o problema que hayas visto por el camino. El merge lo hace el usuario: Vercel desplegará en producción al mergear.
+Al acabar el último commit. En español y breve: qué se ha hecho, cómo se ha verificado (lint, build, capturas), el enlace al PR o a la rama, y cualquier cosa pendiente o problema que hayas visto por el camino. El merge lo hace el usuario: Vercel desplegará en producción al mergear.
