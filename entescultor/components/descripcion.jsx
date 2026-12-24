@@ -27,6 +27,8 @@ export default function Descripcion ({ titulo, texto }) {
 
   useEffect(() => {
     const medir = () => {
+      // Al salir de la página, el observador puede avisar cuando React ya ha quitado el texto
+      if (!medida.current) return
       const altoLinea = parseFloat(getComputedStyle(medida.current).lineHeight)
       const caben = Math.floor(caja.current.clientHeight / altoLinea)
       const tiene = Math.round(medida.current.offsetHeight / altoLinea)
