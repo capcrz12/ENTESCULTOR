@@ -116,15 +116,9 @@ loginRouter.post('/', limiteLogin, async (request, response, next) => {
 
 // Usuario de la sesión actual (o 401 si no hay sesión válida). Lo usa el panel para saber
 // si puede mostrarse antes de cargar ningún dato (#32).
-loginRouter.get('/sesion', userExtractor, async (request, response, next) => {
-  try {
-    const usuario = await Usuario.findById(request.userId)
-    if (!usuario) {
-      borrarCookieSesion(request, response)
-      return response.status(401).json({ error: 'La sesión no es válida. Vuelve a iniciar sesión' })
-    }
-    response.json({ nombre: usuario.nombre, nombreUsuario: usuario.nombreUsuario })
-  } catch (err) { next(err) }
+loginRouter.get('/sesion', userExtractor, (request, response) => {
+  const { nombre, nombreUsuario } = request.usuario
+  response.json({ nombre, nombreUsuario })
 })
 
 // Cerrar sesión: borra la cookie
