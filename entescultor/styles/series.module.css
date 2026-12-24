@@ -220,7 +220,7 @@
   }
 
   .punto[aria-current]::before {
-    background: var(--color-activo);
+    background: var(--color-acento);
     transform: scale(1.6);
   }
 

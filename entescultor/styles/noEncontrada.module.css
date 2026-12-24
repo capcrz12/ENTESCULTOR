@@ -18,7 +18,7 @@
   margin: 0;
 
   color: #fff;
-  font-size: 6rem;
+  font-size: min(6rem, 36vw);
   font-weight: 100;
   line-height: 1;
   letter-spacing: 0.5rem;
@@ -64,6 +64,11 @@
   transition: border-color 0.2s;
 }
 
+.enlace:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
 .enlace:hover,
 .enlace:focus-visible {
   border-bottom-color: #fff;
@@ -75,12 +80,9 @@
 
 @media (min-width: 768px) {
   .contenedor {
-    position: fixed;
-    top: 25vh;
-    left: 10vw;
-
-    width: auto;
-    padding: 0;
+    min-height: var(--alto-contenido);
+    padding: var(--esp-4) 10vw;
+    justify-content: center;
   }
 
   .codigo {

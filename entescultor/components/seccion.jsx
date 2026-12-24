@@ -6,7 +6,7 @@ export function Seccion ({ titulo, info }) {
 
   return (
     <div className={styles.presentacion}>
-      <div className={styles.indalecio}>{nombre}</div>
+      <h1 className={styles.indalecio}>{nombre}</h1>
       <div className={styles.info_titulo}>{info}</div>
     </div>
   )

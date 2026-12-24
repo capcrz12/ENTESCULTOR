@@ -13,7 +13,7 @@ export default function NoEncontrada () {
       <p className={styles.texto}>
         Puede que la dirección esté mal escrita o que el contenido se haya movido.
       </p>
-      <nav className={styles.enlaces}>
+      <nav className={styles.enlaces} aria-label='Seguir en la web'>
         <Link href='/' className={styles.enlace}>Volver al inicio</Link>
         <span className={styles.separador} />
         <Link href='/series' className={styles.enlace}>Ver las obras</Link>

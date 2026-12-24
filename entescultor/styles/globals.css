@@ -13,12 +13,11 @@
   /* Colores */
   --color-fondo: #242424;
   --color-texto: #fff;
-  --color-acento: red;
+  --color-acento: #ff5a4e; /* el rojo puro no llega al contraste mínimo sobre el fondo (#47) */
   --color-barra: rgba(24, 24, 24, 0.9);
   --color-scroll: #797979;
-  --color-facebook: #3b5998;
+  --color-facebook: #1877f2;
   --color-overlay: #121212;
-  --color-activo: #ff5a4e;
   --color-texto-suave: #b8b8b8;
   --color-linea: #2c2c2c;
   --color-skeleton: #2e2e2e;
@@ -103,6 +102,28 @@ body {
 .contenido {
   padding-top: var(--header-h);
   padding-bottom: var(--pie-h);
+}
+
+.contenido:focus {
+  outline: none;
+}
+
+/* Primer enlace de la página: con el teclado, evita pasar por todo el menú. Solo se ve con el foco (#47) */
+.saltar {
+  position: fixed;
+  top: var(--esp-2);
+  left: var(--esp-2);
+  z-index: 20;
+  padding: var(--esp-3) var(--esp-4);
+
+  border-radius: 4px;
+  background: var(--color-texto);
+  color: var(--color-fondo);
+  font-weight: 400;
+}
+
+.saltar:not(:focus) {
+  transform: translateY(-200%);
 }
 
 .imagen_fondo {

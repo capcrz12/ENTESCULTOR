@@ -62,7 +62,7 @@ export default async function ObraPage ({ params }) {
       <DatosEstructurados datos={datosObra(serie, obra)} />
       <Velo fotos />
 
-      <FotosObra obra={{ id: obra.id, title: mayuscula(obra.title), images: obra.images }} proporciones={proporciones}>
+      <FotosObra obra={{ id: obra.id, title: mayuscula(obra.title), serie: mayuscula(serie), images: obra.images }} proporciones={proporciones}>
         <div>
           <p className={styles.serie}>Serie <Link href={rutaSerie(serie)}>{mayuscula(serie)}</Link></p>
           <h1 className={styles.titulo}>{mayuscula(obra.title)}</h1>
