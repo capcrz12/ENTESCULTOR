@@ -88,6 +88,7 @@ const PAGINAS = [
   [/^\/eventos$/, 'eventos'],
   [/^\/criticas$/, 'criticas'],
   [/^\/privacidad$/, 'privacidad'],
+  [/^\/contacto$/, 'contacto'],
   [/^\/eventos\/([a-z0-9-]{1,100})$/, 'evento'],
   [/^\/articulos\/([a-z0-9-]{1,100})$/, 'articulo'],
   [/^\/criticas\/([a-z0-9-]{1,100})$/, 'critica'],
