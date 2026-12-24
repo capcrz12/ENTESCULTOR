@@ -1,4 +1,4 @@
-/* Pie con correos y Facebook. En el móvil está en el menú desplegable, así que solo se ve desde 1024px */
+/* Pie con «Contactar» (#52) y Facebook. En el móvil está en el menú desplegable, así que solo se ve desde 1024px */
 .div {
   display: none;
 }
@@ -10,16 +10,18 @@
   gap: 50vw;
 }
 
-.correos {
+.contactar {
+  min-height: 44px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 1vh;
+
+  color: var(--color-texto);
   font-size: var(--fs-sm);
 }
 
-.correos p {
-  margin: 0;
+.contactar:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 .facebook {
@@ -28,6 +30,7 @@
   transition: transform var(--transicion);
 }
 
+.contactar:focus-visible,
 .facebook:focus-visible {
   outline: 2px solid var(--color-texto);
   outline-offset: 4px;
