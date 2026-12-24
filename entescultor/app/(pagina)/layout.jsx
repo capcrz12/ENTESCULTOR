@@ -2,6 +2,7 @@ import React from 'react'
 import '@/styles/globals.css'
 import { Navigation } from '@/components/navigation'
 import { Pie } from '@/components/pie'
+import FundidoPagina from '@/components/fundidoPagina'
 import SeguimientoVisitas from '@/components/seguimientoVisitas'
 import Image from 'next/image'
 import { fuentes } from '@/lib/fuentes'
@@ -20,9 +21,11 @@ export const metadata = {
 
 export default function RootLayout ({ children }) {
   return (
-    <html lang='es' className={fuentes}>
+    // El nombre de la transición hace falta para el fundido entre páginas (components/fundidoPagina.jsx)
+    <html lang='es' className={fuentes} style={{ viewTransitionName: 'root' }}>
       <body>
         <SeguimientoVisitas />
+        <FundidoPagina />
         <a href='#contenido' className='saltar'>Saltar al contenido</a>
         <Navigation />
         <main id='contenido' className='contenido' tabIndex={-1}>{children}</main>
