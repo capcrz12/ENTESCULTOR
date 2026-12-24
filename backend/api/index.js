@@ -38,8 +38,6 @@ try {
   console.error('FRONTEND_URL no es una URL válida:', process.env.FRONTEND_URL)
 }
 app.use(cors({ origin: origenesPermitidos }))
-app.use('/images', express.static('./images'))
-// Despues del build, sustituir la linea anterior por : app.use(express.static('//La ruta de la carpeta build'))
 
 // PAGINA PRINCIAL
 app.get('/', (request, response) => {
