@@ -9,7 +9,7 @@ import EncuadrePortada from './encuadrePortada'
 import dibujo from '@/public/fondos/fondo.jpg'
 import { urlCloudinary } from '@/lib/cloudinary'
 import { mayuscula } from '@/lib/entidades'
-import { refrescarPortada } from '@/lib/refrescarPortada'
+import { refrescarWeb } from '@/lib/refrescarWeb'
 import { updateObra } from '@/services/obras'
 
 const mensajeError = (error) => error.response?.data?.error || (error.response ? '' : error.message)
@@ -32,7 +32,7 @@ export default function ObrasPortada ({ iniciales }) {
     setObras((previas) => previas.map((obra) => obra.id === id ? { ...obra, portada } : obra))
     setOrden((previo) => previo.includes(id) ? previo : [id, ...previo])
     // Si falla, la portada se pone al día sola en unos minutos
-    await refrescarPortada().catch(console.error)
+    await refrescarWeb('obras').catch(console.error)
   }
 
   const guardar = async (portada) => {

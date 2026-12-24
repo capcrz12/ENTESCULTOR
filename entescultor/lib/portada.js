@@ -6,9 +6,6 @@ import { urlCloudinary } from './cloudinary'
  * foto original. `movil` es el recorte del móvil, solo si se ha puesto distinto.
  */
 
-// Marca de los datos en la caché, para renovarlos al guardar en el panel (lib/refrescarPortada.js)
-export const ETIQUETA_PORTADA = 'portada'
-
 // El dibujo de fondo de la web (sin foto ni obra) es una opción más: para él devuelve undefined
 export const sortear = (obras) => obras[Math.floor(Math.random() * (obras.length + 1))]
 

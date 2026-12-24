@@ -1,8 +1,9 @@
 import React from 'react'
 import { connection } from 'next/server'
 import { DibujoPortada, ObraPortada, Portada } from '@/components/portada'
+import { ETIQUETAS } from '@/lib/etiquetas'
 import { metadatos } from '@/lib/metadatos'
-import { ETIQUETA_PORTADA, sortear, vistaPrevia } from '@/lib/portada'
+import { sortear, vistaPrevia } from '@/lib/portada'
 import { getObrasPortada } from '@/services/obras'
 
 export const metadata = metadatos({
@@ -12,7 +13,7 @@ export const metadata = metadatos({
 
 // Las obras salen de la caché: así la página llega de una vez, con su foto. Se renueva al guardar en el
 // panel y, por detrás, como mucho cada 5 minutos. Si la API tarda demasiado, sale el dibujo.
-const CACHE = { next: { revalidate: 300, tags: [ETIQUETA_PORTADA] } }
+const CACHE = { next: { revalidate: 300, tags: [ETIQUETAS.obras] } }
 const ESPERA_MAXIMA = 3000
 
 // Una obra distinta en cada visita (#131). Si la API falla, queda el dibujo: la portada nunca se cae.

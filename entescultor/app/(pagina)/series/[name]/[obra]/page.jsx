@@ -11,9 +11,14 @@ import { mayuscula } from '@/lib/entidades'
 import { metadatos, resumir } from '@/lib/metadatos'
 import { dimensiones, rutaObra, rutaSerie } from '@/lib/obra'
 import { textoPeriodo } from '@/lib/periodo'
-import { getObraBySlug, getObrasBySerie } from '@/services/obras'
+import { getAllObras, getObraBySlug, getObrasBySerie } from '@/services/obras'
 import { getProporciones } from '@/services/proporciones'
 import styles from '@/styles/obra.module.css'
+
+// Las páginas que se dejan hechas al desplegar (#51). Una obra sin serie no se ve en la web.
+export const generateStaticParams = async () => (await getAllObras())
+  .filter(({ serieId }) => serieId)
+  .map(({ serieId, slug, id }) => ({ name: serieId.name, obra: slug || id }))
 
 // La obra y las de su serie, en orden. Si la dirección es antigua (la obra ha cambiado de serie,
 // la serie de nombre o el enlace lleva el id), lleva a la actual.

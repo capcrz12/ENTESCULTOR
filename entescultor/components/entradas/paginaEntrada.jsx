@@ -23,6 +23,9 @@ const cargar = async (seccion, params) => {
   redirect(conId.ruta)
 }
 
+// Las páginas que se dejan hechas al desplegar (#51)
+export const paginasEntradas = async (seccion) => (await cargarEntradas(seccion)).map(({ clave }) => ({ entrada: clave }))
+
 export const metadatosEntrada = async (seccion, params) => {
   const { entradas, indice } = await cargar(seccion, params)
   const { titulo, fecha, texto, ruta, fotos } = entradas[indice]

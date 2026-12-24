@@ -8,6 +8,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Sin el AGENTS.md que Next crea al arrancar en local: las reglas para la IA están en CLAUDE.md
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   images: {
     remotePatterns: [new URL('https://i.ytimg.com/vi/*/hqdefault.jpg')]
   },

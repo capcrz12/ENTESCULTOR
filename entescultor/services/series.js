@@ -1,20 +1,12 @@
 import axios from 'axios'
 import { API_URL } from './api'
+import { enCache } from '@/lib/etiquetas'
 
+// Falla si la API falla: con una lista vacía parecería que no hay series
 export const getAllSeries = async () => {
-  try {
-    const response = await fetch(
-      `${API_URL}/api/series`,
-      { cache: 'no-store' }
-    )
-    if (!response.ok) {
-      throw new Error('No se ha podido completar la petición')
-    }
-    return await response.json()
-  } catch (error) {
-    console.error('Fetch error:', error)
-    return []
-  }
+  const res = await fetch(`${API_URL}/api/series`, enCache('series'))
+  if (!res.ok) throw new Error(`Error ${res.status} al cargar las series`)
+  return res.json()
 }
 
 // Las fotos ya están subidas a Cloudinary (uploadToCloudinary.js): aquí van sus URLs (#30)
