@@ -1,6 +1,8 @@
-import { anioDe, cargarEntidad, ordenarPorFecha } from './datosPanel'
+import { anioDe, ordenarPorFecha } from './datosPanel'
 import { ENTIDADES, mayuscula, rutaEntrada } from './entidades'
+import { enCache } from './etiquetas'
 import { fechaCompleta, fechaDiaMes, leerFechaEvento } from './fechas'
+import { API_URL } from '@/services/api'
 
 // Artículos, eventos y críticas en la web (#83): son la misma vista, una lista por años y una página
 // por entrada. Aquí se convierten a una forma común; los componentes están en components/entradas.
@@ -45,7 +47,10 @@ const aEntrada = (seccion) => (elemento) => {
 }
 
 // Todas las de una sección, de la más reciente a la más antigua. Falla si la API falla.
-export const cargarEntradas = async (seccion) =>
-  ordenarPorFecha(await cargarEntidad(seccion)).map(aEntrada(seccion))
+export const cargarEntradas = async (seccion) => {
+  const res = await fetch(`${API_URL}/api/${seccion}`, enCache(seccion))
+  if (!res.ok) throw new Error(`Error ${res.status} al cargar ${seccion}`)
+  return ordenarPorFecha(await res.json()).map(aEntrada(seccion))
+}
 
 export const parrafos = (texto) => texto.replace(/\r/g, '').split(/\n\s*\n/).map((parrafo) => parrafo.trim()).filter(Boolean)
