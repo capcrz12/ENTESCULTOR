@@ -1,20 +1,19 @@
 'use client'
 
-import React, { useEffect, useMemo, useRef } from 'react'
+import React, { ViewTransition, useEffect, useMemo, useRef } from 'react'
 import VisorImagenes from './visorImagenes'
 import ImagenCarga from './skeleton/imagenCarga'
 import { useVisor } from './useVisor'
 import { imagenCloudinary } from '@/lib/cloudinary'
 import { registrarEvento } from '@/lib/estadisticas'
-import { CLAVE_ULTIMA_OBRA } from '@/lib/obra'
+import { CLAVE_ULTIMA_OBRA, TAMANO_FOTO } from '@/lib/obra'
 import styles from '@/styles/obra.module.css'
-
-const TAMANO_FOTO = '(min-width: 1024px) 55vw, (min-width: 640px) and (orientation: landscape) 55vw, 90vw'
 
 /*
  * Página de una obra (#42): sus fotos en grande, una debajo de otra, y la ficha (children).
  * En dos columnas, la ficha se queda quieta mientras pasan las fotos; en el móvil va tras la primera.
- * Cada foto se amplía en el visor.
+ * Cada foto se amplía en el visor. La primera es la misma que se ve en la serie: al entrar y al volver con
+ * «Atrás», viaja de un sitio al otro (#46; la duración está en globals.css).
  */
 export default function FotosObra ({ obra, proporciones, children }) {
   const { id, title, serie, images } = obra
@@ -51,13 +50,15 @@ export default function FotosObra ({ obra, proporciones, children }) {
         aria-label={images.length > 1 ? `Ampliar foto ${i + 1} de ${images.length}` : 'Ampliar la foto'}
         data-hueco-imagen=''
       >
-        <ImagenCarga
-          {...imagenCloudinary(src, TAMANO_FOTO)}
-          alt={diapositivas[i].alt}
-          className={styles.imagen}
-          loading={i === 0 ? 'eager' : 'lazy'}
-          draggable='false'
-        />
+        <ViewTransition name={i === 0 ? `foto-${id}` : undefined} share='foto-obra' default='none'>
+          <ImagenCarga
+            {...imagenCloudinary(src, TAMANO_FOTO)}
+            alt={diapositivas[i].alt}
+            className={styles.imagen}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            draggable='false'
+          />
+        </ViewTransition>
       </button>
     )
   }

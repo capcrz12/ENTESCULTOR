@@ -118,7 +118,12 @@
   color: var(--color-texto);
   font-size: 1.0625rem;
   font-weight: 400;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, scale 0.16s ease-out;
+}
+
+/* Se encoge un poco al pulsarlo, como todos los botones de la web (#46) */
+.boton:active {
+  scale: 0.97;
 }
 
 /* Reserva su sitio desde el principio: el texto no se mueve cuando llega la obra */

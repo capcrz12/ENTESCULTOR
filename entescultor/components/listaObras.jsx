@@ -1,12 +1,12 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { ViewTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Descripcion from './descripcion'
 import ImagenCarga from './skeleton/imagenCarga'
 import { imagenCloudinary } from '@/lib/cloudinary'
 import { mayuscula } from '@/lib/entidades'
-import { CLAVE_ULTIMA_OBRA, rutaObra } from '@/lib/obra'
+import { CLAVE_ULTIMA_OBRA, TAMANO_FOTO, rutaObra } from '@/lib/obra'
 import { textoPeriodo } from '@/lib/periodo'
 import styles from '@/styles/obras.module.css'
 
@@ -41,13 +41,17 @@ export default function ListaObras ({ serie, descripcion, obras = [] }) {
     destino?.scrollIntoView({ behavior: suave ? comportamiento() : 'auto', block: 'start' })
   }
 
-  // Al volver de una obra, se coloca en ella
-  useEffect(() => {
+  // Al volver de una obra, se coloca en ella. Antes de pintar: su foto viaja hasta aquí (#46) y tiene
+  // que estar ya en su sitio
+  useLayoutEffect(() => {
     const ultima = sessionStorage.getItem(CLAVE_ULTIMA_OBRA)
     sessionStorage.removeItem(CLAVE_ULTIMA_OBRA)
     const indice = obras.findIndex(({ id }) => id === ultima)
-    // tras el scroll a la parte de arriba que hace Next al cambiar de página
-    if (indice >= 0) requestAnimationFrame(() => irA(indice, false))
+    if (indice < 0) return
+    setActiva(indice)
+    irA(indice, false)
+    // y otra vez, por si Next ha subido la página al cambiar de ruta
+    requestAnimationFrame(() => irA(indice, false))
   }, [obras])
 
   // Obra en pantalla y cuánto se ve de cada una (--visible, de 0 a 1): el CSS oculta
@@ -142,13 +146,15 @@ export default function ListaObras ({ serie, descripcion, obras = [] }) {
                       style={proporcion ? { '--proporcion': proporcion } : undefined}
                     >
                       {portada && (
-                        <ImagenCarga
-                          {...imagenCloudinary(portada, '(min-width: 1024px) 45vw, (min-width: 640px) and (orientation: landscape) 45vw, 90vw')}
-                          alt=''
-                          className={`${styles.imagen} ${proporcion ? styles.conProporcion : ''}`}
-                          loading={i <= activa + 1 ? 'eager' : 'lazy'}
-                          draggable='false'
-                        />
+                        <ViewTransition name={`foto-${obra.id}`} share='foto-obra' default='none'>
+                          <ImagenCarga
+                            {...imagenCloudinary(portada, TAMANO_FOTO)}
+                            alt=''
+                            className={`${styles.imagen} ${proporcion ? styles.conProporcion : ''}`}
+                            loading={i <= activa + 1 ? 'eager' : 'lazy'}
+                            draggable='false'
+                          />
+                        </ViewTransition>
                       )}
                     </span>
                     <span className={styles.rotulo}>
