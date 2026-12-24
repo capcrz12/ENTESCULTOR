@@ -1,4 +1,3 @@
-const crypto = require('crypto')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const nodemailer = require('nodemailer')
@@ -6,7 +5,7 @@ const loginRouter = require('express').Router()
 const Usuario = require('../models/Usuario')
 const userExtractor = require('../middlewares/userExtractor')
 const limiteIntentos = require('../middlewares/limiteIntentos')
-const { DURACION_SEGUNDOS, ponerCookieSesion, borrarCookieSesion } = require('../sesion')
+const { DURACION_SEGUNDOS, huellaPassword, ponerCookieSesion, borrarCookieSesion } = require('../sesion')
 
 // Máximo de intentos seguidos (#32): 5 logins cada 15 minutos por IP y usuario (uno correcto
 // borra el contador, así que en la práctica son 5 fallos seguidos),
@@ -17,10 +16,6 @@ const limiteLogin = limiteIntentos({
   ventanaMs: 15 * 60 * 1000,
   extraerClave: (request) => request.body?.nombreUsuario,
 })
-// Huella de la contraseña actual. Va dentro del token de recuperación: al cambiar la contraseña
-// cambia la huella, así que el enlace solo sirve una vez (#99)
-const huellaPassword = (usuario) =>
-  crypto.createHash('sha256').update(String(usuario.passwordHash)).digest('hex').slice(0, 16)
 
 // Comprueba un token de recuperación: firma, caducidad, tipo 'reset' y que la contraseña no haya
 // cambiado desde que se envió el enlace. Devuelve el usuario o null.
@@ -96,7 +91,8 @@ loginRouter.post('/', limiteLogin, async (request, response, next) => {
     const userForToken = {
       id: usuario._id,
       nombreUsuario: usuario.nombreUsuario,
-      tipo: 'sesion'
+      tipo: 'sesion',
+      huella: huellaPassword(usuario)
     }
 
     const token = jwt.sign(
