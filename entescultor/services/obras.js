@@ -1,25 +1,16 @@
 import axios from 'axios'
 import { API_URL } from './api'
+import { enCache } from '@/lib/etiquetas'
 
-export const getAllObras = () => {
-  return fetch(`${API_URL}/api/obras`, {
-    cache: 'no-store',
-  }).then((res) => res.json())
+export const getAllObras = async () => {
+  const res = await fetch(`${API_URL}/api/obras`, enCache('obras'))
+  if (!res.ok) throw new Error(`Error ${res.status} al cargar las obras`)
+  return res.json()
 }
 
 // Devuelve null si la serie no existe (el backend responde 404 con { error })
 export const getObrasBySerie = async (name) => {
-  const api = API_URL
-  let res = await fetch(`${api}/api/obras/serie/${name}`, { cache: 'no-store' })
-
-  // Transición (#25): un backend anterior a /serie/:name responde 404 sin cuerpo.
-  // En ese caso se usa la ruta antigua, para que el frontend funcione con los dos
-  // backends (Preview contra producción y el rato entre los dos despliegues).
-  // Quitar cuando el backend nuevo esté en producción.
-  if (res.status === 404 && !(await res.clone().text())) {
-    res = await fetch(`${api}/api/obras/${name}`, { cache: 'no-store' })
-  }
-
+  const res = await fetch(`${API_URL}/api/obras/serie/${name}`, enCache('obras'))
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`Error ${res.status} al cargar las obras de la serie`)
   return res.json()
@@ -34,7 +25,7 @@ export const getObrasPortada = async (opciones) => {
 
 // Una obra por su dirección (o por su id), con su serie. Devuelve null si no existe (#42)
 export const getObraBySlug = async (slug) => {
-  const res = await fetch(`${API_URL}/api/obras/slug/${slug}`, { cache: 'no-store' })
+  const res = await fetch(`${API_URL}/api/obras/slug/${slug}`, enCache('obras'))
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`Error ${res.status} al cargar la obra`)
   return res.json()

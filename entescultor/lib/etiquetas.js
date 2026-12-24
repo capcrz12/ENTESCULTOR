@@ -9,3 +9,6 @@ export const ETIQUETAS = {
   criticas: 'criticas',
   autor: 'autor',
 }
+
+// Opciones de fetch para la web: la respuesta se guarda, sin caducar, hasta que refrescarWeb borre su etiqueta
+export const enCache = (entidad) => ({ cache: 'force-cache', next: { tags: [ETIQUETAS[entidad]] } })
