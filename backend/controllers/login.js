@@ -1,10 +1,10 @@
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
-const nodemailer = require('nodemailer')
 const loginRouter = require('express').Router()
 const Usuario = require('../models/Usuario')
 const userExtractor = require('../middlewares/userExtractor')
 const limiteIntentos = require('../middlewares/limiteIntentos')
+const { enviarCorreo } = require('../correo')
 const { DURACION_SEGUNDOS, huellaPassword, ponerCookieSesion, borrarCookieSesion } = require('../sesion')
 
 // Máximo de intentos seguidos (#32): 5 logins cada 15 minutos por IP y usuario (uno correcto
@@ -52,17 +52,6 @@ const limiteEmailPorIp = limiteIntentos({
 const RESPUESTA_RECUPERACION = 'Si el correo está registrado, recibirás un enlace para restablecer la contraseña'
 const TIEMPO_MINIMO_RECUPERACION_MS = 3000
 const esperarHasta = (momento) => new Promise((resolve) => setTimeout(resolve, Math.max(0, momento - Date.now())))
-
-//Configuración de nodemailer
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 465,
-  secure: true, 
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
-})
 
 // Comprobamos si el usuario y la contraseña existen y son correctos.
 // La sesión va en una cookie httpOnly (#32): el token no se devuelve en el cuerpo.
@@ -138,8 +127,7 @@ const enviarCorreoRecuperacion = async (usuario, email) => {
   )
 
   try {
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
+    await enviarCorreo({
       to: email,
       subject: 'Recuperación de contraseña gestion entescultor',
       text: `Haz clic en el siguiente enlace para recuperar tu contraseña: ${process.env.FRONTEND_URL}reset?token=${token}`
