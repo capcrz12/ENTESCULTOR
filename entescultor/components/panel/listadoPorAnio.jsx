@@ -8,16 +8,17 @@ import { miniaturaCloudinary } from '@/lib/cloudinary'
 import { ENTIDADES, normalizar, rutaEntidad } from '@/lib/entidades'
 import { fechaDiaMes } from '@/lib/fechas'
 
-// Eventos, artículos y críticas: una fila por elemento, agrupados por año (#35)
+// Eventos, artículos, críticas y trayectoria: una fila por elemento, agrupados por año (#35). En la trayectoria
+// (#54) hay también eventos y artículos: llevan su `entidad`, dicen lo que son y abren su propia ficha.
 export default function ListadoPorAnio ({ entidad, elementos }) {
   const [{ texto }, filtrar] = useMemoria(entidad, { texto: '' })
-  const { nombre, la } = ENTIDADES[entidad]
+  const { nombre, una, la } = ENTIDADES[entidad]
   const nombres = nombre.toLowerCase()
 
   if (!elementos.length) {
     return (
       <p className={styles.vacio}>
-        Todavía no hay {nombres}. <Link href={rutaEntidad(entidad, 'nuevo')}>Añade {la === 'la' ? 'la primera' : 'el primero'}</Link>
+        Todavía no hay {una}s. <Link href={rutaEntidad(entidad, 'nuevo')}>Añade {la === 'la' ? 'la primera' : 'el primero'}</Link>
       </p>
     )
   }
@@ -47,7 +48,7 @@ export default function ListadoPorAnio ({ entidad, elementos }) {
           <ul>
             {suyos.map((e) => (
               <li key={e.id}>
-                <Link href={rutaEntidad(entidad, e.id)} className={styles.filaListado}>
+                <Link href={rutaEntidad(e.entidad || entidad, e.id)} className={styles.filaListado}>
                   <time dateTime={e.fecha || undefined}>{e.fecha && fechaDiaMes(e.fecha)}</time>
                   <span>
                     <b>{e.titulo || 'Sin título'}</b>

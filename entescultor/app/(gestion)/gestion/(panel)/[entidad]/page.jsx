@@ -7,9 +7,10 @@ import ListadoSeries from '@/components/panel/listadoSeries'
 import { CabeceraListado, CargaFicha, CargaListado } from '@/components/panel/carga'
 import { getProporciones } from '@/services/proporciones'
 import { anioDe, cargarEntidad, idSerie, ordenarObras, ordenarPorFecha } from '@/lib/datosPanel'
-import { ENTIDADES, esEntidad } from '@/lib/entidades'
+import { ENTIDADES, esEntidad, mayuscula } from '@/lib/entidades'
 import { leerFechaEvento } from '@/lib/fechas'
 import { exigirSesion } from '@/lib/sesionServidor'
+import { juntarTrayectoria } from '@/lib/trayectoria'
 
 export async function generateMetadata ({ params }) {
   const { entidad } = await params
@@ -39,6 +40,20 @@ async function Contenido ({ entidad }) {
   if (entidad === 'series') {
     const series = await cargarEntidad('series')
     return <ListadoSeries series={series.map(({ id, name, image, obras }) => ({ id, name, image, obras: obras.length }))} />
+  }
+
+  if (entidad === 'trayectoria') {
+    const todo = juntarTrayectoria(...await Promise.all(['trayectoria', 'eventos', 'articulos'].map(cargarEntidad)))
+    const elementos = todo.map((elemento) => ({
+      id: elemento.id,
+      entidad: elemento.entidad,
+      titulo: elemento.title,
+      texto: elemento.entidad === 'trayectoria' ? elemento.descripcion : mayuscula(ENTIDADES[elemento.entidad].una),
+      foto: elemento.images?.[0] || elemento.image,
+      anio: elemento.periodo,
+      fecha: leerFechaEvento(elemento.fecha),
+    }))
+    return <ListadoPorAnio entidad='trayectoria' elementos={elementos} />
   }
 
   const { titulo, campos } = ENTIDADES[entidad]

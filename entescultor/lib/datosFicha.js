@@ -1,7 +1,7 @@
 import { ENTIDADES } from './entidades'
 import { leerPeriodo, textoPeriodo } from './periodo'
 
-// La ficha trabaja con textos, que es lo que hay en los campos. Aquí se pasa del elemento que
+// La ficha trabaja con textos, que es lo que hay en los campos (en las casillas, sí o no). Aquí se pasa del elemento que
 // guarda el backend al formulario, y del formulario a los cambios que se mandan.
 export const MEDIDAS = ['alto', 'ancho', 'largo']
 
@@ -12,10 +12,12 @@ const texto = (valor) => typeof valor === 'number' ? String(valor).replace('.', 
 // Las fotos son { url } si ya están guardadas y { url, archivo } si están por subir
 export const aFormulario = (entidad, elemento = {}) => {
   const { campos, fotos } = ENTIDADES[entidad]
+  const casillas = campos.filter(({ tipo }) => tipo === 'casilla')
   return {
     ...Object.fromEntries(campos.flatMap(clavesDe).map((clave) => [clave, texto(elemento[clave])])),
-    // El año de una obra son dos campos en el backend (#82)
-    ...(entidad === 'obras' && { anio: textoPeriodo(elemento) }),
+    ...Object.fromEntries(casillas.map(({ campo }) => [campo, Boolean(elemento[campo])])),
+    // El año de una obra o de un hito son dos campos en el backend (#82)
+    ...(campos.some(({ tipo }) => tipo === 'anio') && { anio: textoPeriodo(elemento) }),
     fotos: [].concat(elemento[fotos] || []).map((url) => ({ url })),
   }
 }
@@ -24,10 +26,10 @@ const mismasFotos = (a, b) => a.length === b.length && a.every(({ url }, i) => u
 
 // Los campos de la ficha que se han tocado; las fotos cuentan como uno más
 export const camposCambiados = (entidad, datos, inicial) => {
-  const { campos } = ENTIDADES[entidad]
+  const { campos, fotos } = ENTIDADES[entidad]
   const cambiados = campos.filter((campo) => clavesDe(campo).some((clave) => datos[clave] !== inicial[clave]))
   if (mismasFotos(datos.fotos, inicial.fotos)) return cambiados
-  const etiqueta = entidad === 'series' ? 'Portada' : ['articulos', 'autor'].includes(entidad) ? 'Foto' : 'Fotos'
+  const etiqueta = entidad === 'series' ? 'Portada' : fotos === 'image' ? 'Foto' : 'Fotos'
   return [...cambiados, { campo: 'fotos', etiqueta }]
 }
 
@@ -36,8 +38,10 @@ const aNumero = (valor) => Number(valor.trim().replace(',', '.'))
 // Solo se revisa lo que se ha cambiado: un dato antiguo raro no impide guardar otra cosa
 export const validar = (entidad, datos, cambiados, series = [], id) => {
   const errores = {}
-  const { titulo } = ENTIDADES[entidad]
-  if (titulo && !datos[titulo].trim()) errores[titulo] = 'Rellena este campo para poder guardar.'
+  const { titulo, campos } = ENTIDADES[entidad]
+  for (const { campo, obligatorio } of campos) {
+    if ((obligatorio || campo === titulo) && !datos[campo].trim()) errores[campo] = 'Rellena este campo para poder guardar.'
+  }
   for (const { campo, tipo, maximo } of cambiados) {
     if (tipo === 'medidas' && MEDIDAS.some((m) => datos[m].trim() && !(aNumero(datos[m]) > 0))) {
       errores.medidas = 'Las medidas tienen que ser números mayores que cero.'
@@ -68,6 +72,7 @@ export const aPeticion = (entidad, datos, cambiados) => {
       for (const medida of MEDIDAS) cuerpo[medida] = datos[medida].trim() ? aNumero(datos[medida]) : null
     } else if (tipo === 'anio') Object.assign(cuerpo, leerPeriodo(datos[campo]))
     else if (tipo === 'serie') cuerpo[campo] = datos[campo] || null
+    else if (tipo === 'casilla') cuerpo[campo] = datos[campo]
     else cuerpo[campo] = datos[campo].trim()
   }
   return cuerpo

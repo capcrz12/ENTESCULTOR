@@ -20,6 +20,7 @@ import { createCritica, deleteCritica, updateCritica } from '@/services/criticas
 import { createEvento, deleteEvento, updateEvento } from '@/services/eventos'
 import { createObra, deleteObra, updateObra } from '@/services/obras'
 import { createSerie, deleteSerie, updateSerie } from '@/services/series'
+import { createHito, deleteHito, updateHito } from '@/services/trayectoria'
 import { uploadToCloudinary } from '@/services/uploadToCloudinary'
 import { refrescarWeb } from '@/lib/refrescarWeb'
 
@@ -29,6 +30,7 @@ const API = {
   eventos: { crear: createEvento, modificar: updateEvento, eliminar: deleteEvento },
   articulos: { crear: createArticulo, modificar: updateArticulo, eliminar: deleteArticulo },
   criticas: { crear: createCritica, modificar: updateCritica, eliminar: deleteCritica },
+  trayectoria: { crear: createHito, modificar: updateHito, eliminar: deleteHito },
   autor: { modificar: updateAutor },
 }
 

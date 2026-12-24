@@ -5,12 +5,15 @@ import portada from '@/styles/portadaPanel.module.css'
 import { ENTIDADES, NUEVO, rutaEntidad } from '@/lib/entidades'
 
 export function CabeceraListado ({ entidad }) {
-  const { nombre, una, nueva } = ENTIDADES[entidad]
+  const { nombre, una, nueva, nota } = ENTIDADES[entidad]
   return (
-    <div className={styles.cabecera}>
-      <h1>{nombre}</h1>
-      {nueva && <Link href={rutaEntidad(entidad, NUEVO)} className={styles.boton}>Añadir {una}</Link>}
-    </div>
+    <>
+      <div className={styles.cabecera}>
+        <h1>{nombre}</h1>
+        {nueva && <Link href={rutaEntidad(entidad, NUEVO)} className={styles.boton}>Añadir {una}</Link>}
+      </div>
+      {nota && <p className={styles.explicacion}>{nota}</p>}
+    </>
   )
 }
 

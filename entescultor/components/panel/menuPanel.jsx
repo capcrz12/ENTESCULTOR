@@ -12,7 +12,7 @@ import { vigilarSesion } from '@/services/sesion'
 
 const INICIO = { href: '/gestion', texto: 'Inicio' }
 const PORTADA = { href: '/gestion/portada', texto: 'Portada' }
-const [obras, series, eventos, articulos, criticas, autor] = Object.entries(ENTIDADES)
+const [obras, series, eventos, articulos, criticas, trayectoria, autor] = Object.entries(ENTIDADES)
   .map(([entidad, { nombre }]) => ({ href: rutaEntidad(entidad), texto: nombre }))
 
 // Barra de abajo en el móvil: lo que más se usa; el resto, en «Más»
@@ -22,7 +22,7 @@ const ABAJO = [
   { ...series, icono: 'M4 8h16v12H4zM6 5h12M8 2h8' },
   { ...eventos, icono: 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5' },
 ]
-const MAS = [PORTADA, articulos, criticas, autor]
+const MAS = [PORTADA, articulos, criticas, trayectoria, autor]
 
 const Icono = ({ trazo }) => <svg viewBox='0 0 24 24' aria-hidden='true'><path d={trazo} /></svg>
 
@@ -37,7 +37,7 @@ export default function MenuPanel () {
     : ruta === href || ruta.startsWith(`${href}/`)
   const actual = (enlace) => esActual(enlace) ? 'page' : undefined
   // Dentro de una ficha, abajo solo va la barra de guardar
-  const enFicha = [obras, series, eventos, articulos, criticas].some(({ href }) => ruta.startsWith(`${href}/`))
+  const enFicha = [obras, series, eventos, articulos, criticas, trayectoria].some(({ href }) => ruta.startsWith(`${href}/`))
 
   useEffect(() => {
     vigilarSesion(() => window.location.assign('/gestion/login?caducada=1'))
@@ -60,7 +60,7 @@ export default function MenuPanel () {
       <header className={styles.menu}>
         <Link href={INICIO.href} className={styles.marca} onClick={olvidarListados}>Entescultor</Link>
         <nav aria-label='Panel'>
-          {[INICIO, PORTADA, obras, series, eventos, articulos, criticas, autor].map((enlace) => (
+          {[INICIO, PORTADA, obras, series, eventos, articulos, criticas, trayectoria, autor].map((enlace) => (
             <Link key={enlace.href} href={enlace.href} aria-current={actual(enlace)} onClick={olvidarListados}>{enlace.texto}</Link>
           ))}
         </nav>
