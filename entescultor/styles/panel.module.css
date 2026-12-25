@@ -573,6 +573,12 @@
   gap: 10px;
 }
 
+.panel .notaFotos {
+  margin-top: 10px;
+  color: var(--suave);
+  font-size: 14px;
+}
+
 .tira button,
 .tira label {
   position: relative;
@@ -753,7 +759,7 @@
   border-top: 1px solid var(--linea);
 }
 
-.pieFicha > :last-child {
+.pieFicha > * + :last-child {
   margin-left: auto;
 }
 

@@ -5,6 +5,7 @@ import { rutaObra } from './obra'
 //
 // - titulo: el campo que da nombre al elemento.
 // - fotos: el campo de las fotos; `images` es una lista y `image` una sola.
+// - primeraFoto: qué es la primera de la lista, si no es la portada. notaFotos: una explicación debajo de ellas.
 // - campos: los de la ficha, en orden. Tipos: titulo, texto, largo, url, fecha, anio, serie, medidas y casilla.
 //   Con `maximo`, un texto largo enseña cuántos caracteres lleva; con `obligatorio`, no se guarda sin rellenarlo.
 // - nota: una explicación debajo del título de la lista.
@@ -74,9 +75,12 @@ export const ENTIDADES = {
   },
   autor: {
     nombre: 'Autor', una: 'autor', la: 'el',
-    fotos: 'image',
+    fotos: 'images', primeraFoto: 'retrato',
+    notaFotos: 'La primera es el retrato. Las demás, del taller, salen junto al texto sobre su trabajo.',
     campos: [
       { campo: 'texto', etiqueta: 'Biografía', tipo: 'largo' },
+      { campo: 'tituloTrabajo', etiqueta: 'Título del texto sobre su trabajo', tipo: 'texto' },
+      { campo: 'textoTrabajo', etiqueta: 'Texto sobre su trabajo', tipo: 'largo', ayuda: 'Opcional. Sin él, esta parte no sale en la web.' },
     ],
   },
 }

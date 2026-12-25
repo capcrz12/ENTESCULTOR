@@ -48,7 +48,7 @@ const alCambiar = (entidad) => refrescarWeb(entidad).then(() => '', (error) => {
 // de una vez. Sin `elemento` sirve para añadir uno nuevo.
 // - series: [{ id, name }] para elegir la de una obra, mover las de una serie o no repetir nombre
 export default function Ficha ({ entidad, elemento, series = [], serieInicial, anterior, siguiente }) {
-  const { campos, titulo, nombre, una, la, nueva, anadida } = ENTIDADES[entidad]
+  const { campos, titulo, nombre, una, la, nueva, anadida, primeraFoto, notaFotos } = ENTIDADES[entidad]
   const router = useRouter()
   const avisar = useAviso()
   const formulario = useRef(null)
@@ -204,7 +204,8 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
               subida={subida}
               cambiar={(fotos) => cambiar('fotos', { fotos })}
               unica={ENTIDADES[entidad].fotos === 'image'}
-              puedeQuitar={entidad !== 'autor'}
+              primera={primeraFoto}
+              nota={notaFotos}
             />
           )}
         </fieldset>
@@ -227,11 +228,11 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
             </fieldset>
           </form>
 
-          {!esNuevo && entidad !== 'autor' && (
+          {!esNuevo && (
             <div className={styles.pieFicha}>
               {web && <a href={web} target='_blank' rel='noreferrer' className={styles.enlace}>Ver en la web</a>}
               {entidad === 'obras' && <Link href={`/gestion/estadisticas/obras/${elemento.id}`} className={styles.enlace}>Ver sus visitas</Link>}
-              <button type='button' className={`${styles.enlace} ${styles.peligro}`} disabled={Boolean(progreso)} onClick={() => setEliminando(true)}>Eliminar {una}</button>
+              {entidad !== 'autor' && <button type='button' className={`${styles.enlace} ${styles.peligro}`} disabled={Boolean(progreso)} onClick={() => setEliminando(true)}>Eliminar {una}</button>}
             </div>
           )}
 
