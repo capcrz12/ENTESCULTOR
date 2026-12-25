@@ -8,6 +8,7 @@ import { rutaObra } from './obra'
 // - primeraFoto: qué es la primera de la lista, si no es la portada. notaFotos: una explicación debajo de ellas.
 // - campos: los de la ficha, en orden. Tipos: titulo, texto, largo, url, fecha, anio, serie, medidas y casilla.
 //   Con `maximo`, un texto largo enseña cuántos caracteres lleva; con `obligatorio`, no se guarda sin rellenarlo.
+//   Con `desde`, una fecha no puede ser anterior a la de ese otro campo.
 // - nota: una explicación debajo del título de la lista.
 export const ENTIDADES = {
   obras: {
@@ -36,6 +37,9 @@ export const ENTIDADES = {
     campos: [
       { campo: 'title', etiqueta: 'Título', tipo: 'titulo' },
       { campo: 'fecha', etiqueta: 'Fecha', tipo: 'fecha' },
+      { campo: 'fechaFin', etiqueta: 'Fecha de fin', tipo: 'fecha', desde: 'fecha', ayuda: 'Solo si dura más de un día, como una exposición.' },
+      { campo: 'lugar', etiqueta: 'Lugar', tipo: 'texto', ayuda: 'El sitio y el pueblo, sin la sala, para que el mapa lo encuentre. Por ejemplo, Museo Ibáñez, Olula del Río.' },
+      { campo: 'horario', etiqueta: 'Horario', tipo: 'texto', ayuda: 'Por ejemplo, A las 20:00.' },
       { campo: 'enTrayectoria', etiqueta: 'Mostrar en la trayectoria', tipo: 'casilla', ayuda: 'Sale en la línea de tiempo del autor, con un enlace a su página.' },
       { campo: 'nota', etiqueta: 'Texto', tipo: 'largo' },
       { campo: 'url', etiqueta: 'Vídeo de YouTube', tipo: 'url', ayuda: 'Pega el enlace del vídeo.' },

@@ -5,6 +5,7 @@ const { actualizarConCampos } = require('../camposPermitidos')
 const deleteImage = require('./deleteImage')
 const { esImagenPropia } = require('../cloudinaryConfig')
 const { guardarConSlug } = require('../slug')
+const { errorFechas } = require('../fechasEvento')
 
 
 eventosRouter.get('/', async (request, response, next) => {
@@ -130,7 +131,10 @@ eventosRouter.put('/uploadImage/:id', userExtractor, async (request, response, n
 
 // Edición unificada (#33): un objeto parcial con cualquiera de estos campos.
 // Las fotos también (ver camposPermitidos.js).
-eventosRouter.put('/:id', userExtractor, actualizarConCampos(Evento, ['title', 'fecha', 'nota', 'url', 'enlace', 'enTrayectoria', 'images']))
+// Las fechas se comprueban con la que no se cambia, si llega solo una
+const CAMPOS_EVENTO = ['title', 'fecha', 'fechaFin', 'lugar', 'horario', 'nota', 'url', 'enlace', 'enTrayectoria', 'images']
+eventosRouter.put('/:id', userExtractor, actualizarConCampos(Evento, CAMPOS_EVENTO, (actual, cambios) =>
+  errorFechas({ fecha: actual.fecha, fechaFin: actual.fechaFin, ...cambios })))
 
 eventosRouter.delete('/:id', userExtractor, async (request, response, next) => {
   const { id } = request.params
@@ -157,9 +161,15 @@ eventosRouter.post('/', userExtractor, async (request, response, next) => {
       return response.status(400).json({ error: 'Imágenes no válidas' })
     }
 
+    const error = errorFechas(evento)
+    if (error) return response.status(400).json({ error })
+
     const newEvento = new Evento({
       title: evento.title,
       fecha: evento.fecha,
+      fechaFin: evento.fechaFin,
+      lugar: evento.lugar,
+      horario: evento.horario,
       nota: evento.nota,
       url: evento.url,
       images: urlImages,

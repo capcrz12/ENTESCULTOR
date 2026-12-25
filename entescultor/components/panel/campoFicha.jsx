@@ -8,7 +8,8 @@ const FECHA_EXACTA = /^\d{1,2}[/-]\d{1,2}[/-]\d{4}$/
 
 // Un campo de la ficha con su etiqueta, su ayuda y, si no es válido, el error justo debajo.
 // - inicial: el valor guardado. Si no es una fecha completa («1993»), se edita como texto.
-export default function CampoFicha ({ campo, etiqueta, tipo, ayuda, maximo, grande, datos, inicial, error, series, cambiar }) {
+// - desde: en una fecha, el campo con la de inicio. El calendario no deja elegir días anteriores (#53).
+export default function CampoFicha ({ campo, etiqueta, tipo, ayuda, maximo, desde, grande, datos, inicial, error, series, cambiar }) {
   const id = `campo-${campo}`
   const descrito = [error && `${id}-error`, ayuda && `${id}-ayuda`].filter(Boolean).join(' ') || undefined
   const comunes = { id, value: datos[campo], 'aria-invalid': error ? true : undefined, 'aria-describedby': descrito }
@@ -95,6 +96,7 @@ export default function CampoFicha ({ campo, etiqueta, tipo, ayuda, maximo, gran
       <input
         {...comunes}
         type='date'
+        min={(desde && leerFechaEvento(datos[desde])) || undefined}
         value={leerFechaEvento(datos[campo]) || ''}
         onChange={(event) => cambiar(campo, { [campo]: event.target.value.split('-').reverse().join('/') })}
       />

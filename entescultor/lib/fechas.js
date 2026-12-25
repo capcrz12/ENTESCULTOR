@@ -18,6 +18,7 @@ export const diasEntre = (desde, hasta) => Math.round((aDate(hasta) - aDate(desd
 export const diaSemana = (fecha) => (aDate(fecha).getUTCDay() + 6) % 7
 
 const formatos = {
+  mes: new Intl.DateTimeFormat('es', { month: 'long', timeZone: 'UTC' }),
   corta: new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
   diaMes: new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
   larga: new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }),
@@ -27,6 +28,15 @@ export const fechaDiaMes = (fecha) => formatos.diaMes.format(aDate(fecha))
 export const fechaCorta = (fecha) => formatos.corta.format(aDate(fecha))
 export const fechaLarga = (fecha) => formatos.larga.format(aDate(fecha))
 export const fechaCompleta = (fecha) => formatos.completa.format(aDate(fecha))
+
+// «marzo»
+export const mesDe = (fecha) => formatos.mes.format(aDate(fecha))
+
+// «Del 20 de marzo al 30 de abril de 2027»
+export const fechaRango = (desde, hasta) => {
+  const inicio = desde.slice(0, 4) === hasta.slice(0, 4) ? fechaDiaMes(desde) : fechaCompleta(desde)
+  return `Del ${inicio} al ${fechaCompleta(hasta)}`
+}
 
 // Los eventos guardan la fecha como 'DD/MM/AAAA'. Devuelve 'AAAA-MM-DD' o null si no se entiende
 export const leerFechaEvento = (texto) => {

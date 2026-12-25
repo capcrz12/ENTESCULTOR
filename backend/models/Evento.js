@@ -5,6 +5,10 @@ const eventosSchema = new Schema({
   // Dirección en la web (#83). La pone slug.js al crearlo; los antiguos, scripts/ponerSlugs.js
   slug: { type: String, unique: true, sparse: true },
   fecha: { type: String, trim: true, maxlength: [100, 'Es demasiado largo (máximo 100 caracteres)'] },
+  // Los tres son opcionales (#53). `fechaFin`, solo si dura más de un día; sus reglas están en fechasEvento.js
+  fechaFin: { type: String, trim: true, maxlength: [10, 'Es demasiado largo (máximo 10 caracteres)'] },
+  lugar: { type: String, trim: true, maxlength: [200, 'Es demasiado largo (máximo 200 caracteres)'] },
+  horario: { type: String, trim: true, maxlength: [200, 'Es demasiado largo (máximo 200 caracteres)'] },
   nota: { type: String, trim: true, maxlength: [20000, 'Es demasiado largo (máximo 20000 caracteres)'] },
   url: { type: String, trim: true, maxlength: [2000, 'Es demasiado largo (máximo 2000 caracteres)'] },
   enlace: { type: String, trim: true, maxlength: [2000, 'Es demasiado largo (máximo 2000 caracteres)'] },
