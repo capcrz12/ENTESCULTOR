@@ -1,4 +1,5 @@
 import { ENTIDADES } from './entidades'
+import { leerFechaEvento } from './fechas'
 import { leerPeriodo, textoPeriodo } from './periodo'
 
 // La ficha trabaja con textos, que es lo que hay en los campos (en las casillas, sí o no). Aquí se pasa del elemento que
@@ -39,8 +40,14 @@ const aNumero = (valor) => Number(valor.trim().replace(',', '.'))
 export const validar = (entidad, datos, cambiados, series = [], id) => {
   const errores = {}
   const { titulo, campos } = ENTIDADES[entidad]
-  for (const { campo, obligatorio } of campos) {
+  for (const { campo, obligatorio, desde } of campos) {
     if ((obligatorio || campo === titulo) && !datos[campo].trim()) errores[campo] = 'Rellena este campo para poder guardar.'
+    // La fecha de fin (#53) se compara con la de inicio, aunque solo se haya cambiado una (backend/fechasEvento.js)
+    if (desde && datos[campo]) {
+      const inicio = leerFechaEvento(datos[desde])
+      if (!inicio) errores[campo] = 'Pon antes el día en que empieza.'
+      else if (leerFechaEvento(datos[campo]) < inicio) errores[campo] = 'No puede ser anterior a la fecha en que empieza.'
+    }
   }
   for (const { campo, tipo, maximo } of cambiados) {
     if (tipo === 'medidas' && MEDIDAS.some((m) => datos[m].trim() && !(aNumero(datos[m]) > 0))) {
