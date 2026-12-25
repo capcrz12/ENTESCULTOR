@@ -25,13 +25,13 @@ const nextConfig = {
       }
     ]
   },
+  // Direcciones de la web antigua, que los buscadores aún guardan (#50): con una redirección
+  // permanente (308) pasan a la nueva sin perder lo que tuvieran ganado
   async redirects () {
     return [
-      {
-        source: '/inicio.php',
-        destination: '/',
-        permanent: true // redirección 308 permanente
-      }
+      { source: '/:pagina(inicio|index).php', destination: '/', permanent: true },
+      { source: '/:pagina(obra|obras).php', destination: '/series', permanent: true },
+      { source: '/:pagina(autor|articulos|eventos|criticas|contacto|series).php', destination: '/:pagina', permanent: true },
     ]
   }
 }
