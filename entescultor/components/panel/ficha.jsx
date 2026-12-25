@@ -20,6 +20,7 @@ import { createCritica, deleteCritica, updateCritica } from '@/services/criticas
 import { createEvento, deleteEvento, updateEvento } from '@/services/eventos'
 import { createObra, deleteObra, updateObra } from '@/services/obras'
 import { createSerie, deleteSerie, updateSerie } from '@/services/series'
+import { createHito, deleteHito, updateHito } from '@/services/trayectoria'
 import { uploadToCloudinary } from '@/services/uploadToCloudinary'
 import { refrescarWeb } from '@/lib/refrescarWeb'
 
@@ -29,6 +30,7 @@ const API = {
   eventos: { crear: createEvento, modificar: updateEvento, eliminar: deleteEvento },
   articulos: { crear: createArticulo, modificar: updateArticulo, eliminar: deleteArticulo },
   criticas: { crear: createCritica, modificar: updateCritica, eliminar: deleteCritica },
+  trayectoria: { crear: createHito, modificar: updateHito, eliminar: deleteHito },
   autor: { modificar: updateAutor },
 }
 
@@ -46,7 +48,7 @@ const alCambiar = (entidad) => refrescarWeb(entidad).then(() => '', (error) => {
 // de una vez. Sin `elemento` sirve para añadir uno nuevo.
 // - series: [{ id, name }] para elegir la de una obra, mover las de una serie o no repetir nombre
 export default function Ficha ({ entidad, elemento, series = [], serieInicial, anterior, siguiente }) {
-  const { campos, titulo, nombre, una, la, nueva, anadida } = ENTIDADES[entidad]
+  const { campos, titulo, nombre, una, la, nueva, anadida, primeraFoto, notaFotos } = ENTIDADES[entidad]
   const router = useRouter()
   const avisar = useAviso()
   const formulario = useRef(null)
@@ -202,7 +204,8 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
               subida={subida}
               cambiar={(fotos) => cambiar('fotos', { fotos })}
               unica={ENTIDADES[entidad].fotos === 'image'}
-              puedeQuitar={entidad !== 'autor'}
+              primera={primeraFoto}
+              nota={notaFotos}
             />
           )}
         </fieldset>
@@ -225,11 +228,11 @@ export default function Ficha ({ entidad, elemento, series = [], serieInicial, a
             </fieldset>
           </form>
 
-          {!esNuevo && entidad !== 'autor' && (
+          {!esNuevo && (
             <div className={styles.pieFicha}>
               {web && <a href={web} target='_blank' rel='noreferrer' className={styles.enlace}>Ver en la web</a>}
               {entidad === 'obras' && <Link href={`/gestion/estadisticas/obras/${elemento.id}`} className={styles.enlace}>Ver sus visitas</Link>}
-              <button type='button' className={`${styles.enlace} ${styles.peligro}`} disabled={Boolean(progreso)} onClick={() => setEliminando(true)}>Eliminar {una}</button>
+              {entidad !== 'autor' && <button type='button' className={`${styles.enlace} ${styles.peligro}`} disabled={Boolean(progreso)} onClick={() => setEliminando(true)}>Eliminar {una}</button>}
             </div>
           )}
 

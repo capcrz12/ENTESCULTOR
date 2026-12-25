@@ -27,8 +27,9 @@ const noEncontrado = (response) => response.status(404).json({ error: 'No se ha 
 const fotosNoValidas = (fotos, actuales) =>
   !Array.isArray(fotos) || !fotos.every((foto) => esImagenPropia(foto) || actuales.includes(foto))
 
-// Manejador de PUT /:id para las entidades sin lógica extra: valida con el esquema del modelo
-const actualizarConCampos = (Modelo, permitidos) => async (request, response, next) => {
+// Manejador de PUT /:id para las entidades sin lógica extra: valida con el esquema del modelo.
+// `comprobar(actual, cambios)`, opcional, devuelve el error de lo que el esquema no puede mirar.
+const actualizarConCampos = (Modelo, permitidos, comprobar) => async (request, response, next) => {
   const cambios = elegirCampos(request.body, permitidos)
   if (Object.keys(cambios).length === 0) return sinCambios(response, permitidos)
 
@@ -36,9 +37,13 @@ const actualizarConCampos = (Modelo, permitidos) => async (request, response, ne
 
   try {
     let anteriores = []
+    const actual = (campo || comprobar) && await Modelo.findById(request.params.id)
+    if (actual === null) return noEncontrado(response)
+
+    const error = comprobar?.(actual, cambios)
+    if (error) return response.status(400).json({ error })
+
     if (campo) {
-      const actual = await Modelo.findById(request.params.id)
-      if (!actual) return noEncontrado(response)
       anteriores = [].concat(actual[campo] || [])
       const nuevas = campo === 'image' ? [cambios.image].filter((foto) => foto !== '') : cambios.images
       if (fotosNoValidas(nuevas, anteriores)) return response.status(400).json({ error: 'Imagen no válida' })

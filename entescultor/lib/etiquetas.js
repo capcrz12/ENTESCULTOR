@@ -7,6 +7,7 @@ export const ETIQUETAS = {
   eventos: 'eventos',
   articulos: 'articulos',
   criticas: 'criticas',
+  trayectoria: 'trayectoria',
   autor: 'autor',
 }
 

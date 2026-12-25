@@ -1,14 +1,19 @@
 import React, { useState } from 'react'
 import styles from '@/styles/panel.module.css'
 import { miniaturaCloudinary, urlCloudinary } from '@/lib/cloudinary'
+import { mayuscula } from '@/lib/entidades'
 import { FORMATOS, esFotoValida } from '@/lib/prepararFoto'
 
+const NO_VALIDAS = 'Solo se pueden añadir fotos JPG, PNG, WebP o HEIC.'
+
 // Fotos de una ficha (#37): la elegida en grande y, debajo, todas para ordenarlas. La primera es
-// la portada. Las nuevas se ven al momento, pero no se suben hasta guardar.
+// la portada o, en el autor, el retrato. Las nuevas se ven al momento, pero no se suben hasta guardar.
 // - fotos: [{ url, archivo }] y cambiar(fotos)
 // - subida: la que se está subiendo, { url, parte }, para enseñar cuánto lleva
-// - unica: solo cabe una (artículos y autor)
-export default function FotosFicha ({ fotos, subida, cambiar, unica = false, puedeQuitar = true }) {
+// - unica: solo cabe una (artículos e hitos)
+// - primera: qué es la primera. El retrato no se puede quitar, solo cambiar por otro
+// - nota: una explicación debajo de las fotos
+export default function FotosFicha ({ fotos, subida, cambiar, unica = false, primera = 'portada', nota }) {
   const [elegida, setElegida] = useState(0)
   const [arrastrada, setArrastrada] = useState(null)
   const [encima, setEncima] = useState(null)
@@ -19,14 +24,22 @@ export default function FotosFicha ({ fotos, subida, cambiar, unica = false, pue
 
   const actual = Math.min(elegida, fotos.length - 1)
   const foto = fotos[actual]
+  const esRetrato = primera === 'retrato' && actual === 0
 
   const anadir = (archivos) => {
     const imagenes = [...archivos].filter(esFotoValida)
-    setAviso(imagenes.length < archivos.length ? 'Solo se pueden añadir fotos JPG, PNG, WebP o HEIC.' : '')
+    setAviso(imagenes.length < archivos.length ? NO_VALIDAS : '')
     if (!imagenes.length) return
     const nuevas = imagenes.map((archivo) => ({ url: URL.createObjectURL(archivo), archivo }))
     if (!unica) setElegida(fotos.length)
     cambiar(unica ? nuevas.slice(0, 1) : [...fotos, ...nuevas])
+  }
+
+  const sustituir = ([archivo]) => {
+    if (!archivo) return
+    const vale = esFotoValida(archivo)
+    setAviso(vale ? '' : NO_VALIDAS)
+    if (vale) cambiar(fotos.map((otra, i) => i === actual ? { url: URL.createObjectURL(archivo), archivo } : otra))
   }
 
   const mover = (desde, hasta) => {
@@ -64,14 +77,14 @@ export default function FotosFicha ({ fotos, subida, cambiar, unica = false, pue
   const avance = (url) => subida?.url === url &&
     <span className={styles.avanceFoto} aria-hidden='true' style={{ transform: `scaleX(${subida.parte})` }} />
 
-  const selector = (
+  const selector = (alElegir = anadir, varias = !unica) => (
     <input
       type='file'
       accept={FORMATOS}
-      multiple={!unica}
+      multiple={varias}
       className={styles.oculto}
       onChange={(event) => {
-        anadir(event.target.files)
+        alElegir(event.target.files)
         event.target.value = '' // Para poder volver a elegir la misma
       }}
     />
@@ -85,14 +98,15 @@ export default function FotosFicha ({ fotos, subida, cambiar, unica = false, pue
           <div className={styles.accionesFoto}>
             {unica ? <span /> : (
               <span>
-                {actual === 0 ? 'Portada' : `Foto ${actual + 1} de ${fotos.length}`}
+                {actual === 0 ? mayuscula(primera) : `Foto ${actual + 1} de ${fotos.length}`}
                 {actual === 0 && fotos.length > 1 && <span className={styles.conRaton}>. Arrastra las fotos para ordenarlas</span>}
               </span>
             )}
-            {unica && <label className={styles.enlace}>Cambiar la foto{selector}</label>}
+            {unica && <label className={styles.enlace}>Cambiar la foto{selector()}</label>}
+            {esRetrato && <label className={styles.enlace}>Cambiar el retrato{selector(sustituir, false)}</label>}
             {actual > 1 && <button type='button' className={styles.enlace} onClick={() => mover(actual, actual - 1)}>Mover antes</button>}
-            {actual > 0 && <button type='button' className={styles.enlace} onClick={() => mover(actual, 0)}>Usar como portada</button>}
-            {puedeQuitar && (
+            {actual > 0 && <button type='button' className={styles.enlace} onClick={() => mover(actual, 0)}>Usar como {primera}</button>}
+            {!esRetrato && (
               <button
                 type='button'
                 className={`${styles.enlace} ${styles.peligro}`}
@@ -115,7 +129,7 @@ export default function FotosFicha ({ fotos, subida, cambiar, unica = false, pue
                   data-puesto={i}
                   className={encima === i ? styles.encima : undefined}
                   aria-pressed={i === actual}
-                  aria-label={i === 0 ? 'Foto 1, portada' : `Foto ${i + 1}`}
+                  aria-label={i === 0 ? `Foto 1, ${primera}` : `Foto ${i + 1}`}
                   onClick={() => setElegida(i)}
                   onDragStart={(event) => {
                     event.dataTransfer.effectAllowed = 'move'
@@ -129,7 +143,7 @@ export default function FotosFicha ({ fotos, subida, cambiar, unica = false, pue
                   {verFoto(url, true, '')}{avance(url)}
                 </button>
               ))}
-              <label>Añadir fotos{selector}</label>
+              <label>Añadir fotos{selector()}</label>
             </div>
           )}
         </>
@@ -140,9 +154,10 @@ export default function FotosFicha ({ fotos, subida, cambiar, unica = false, pue
             <span className={styles.conRaton}>Arrástra{unica ? 'la' : 'las'} aquí o pulsa para elegir{unica ? 'la' : 'las'}</span>
             <span className={styles.sinRaton}>Pulsa para elegir{unica ? 'la' : 'las'}</span>
           </span>
-          {selector}
+          {selector()}
         </label>
       )}
+      {nota && <p className={styles.notaFotos}>{nota}</p>}
       {aviso && <p role='alert' className={styles.errorCampo}>{aviso}</p>}
     </div>
   )

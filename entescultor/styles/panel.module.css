@@ -190,6 +190,13 @@
   margin-bottom: 22px;
 }
 
+/* La explicación de una lista, debajo del título y del botón */
+.panel .explicacion {
+  max-width: 62ch;
+  margin: -10px 0 22px;
+  color: var(--suave);
+}
+
 .accesos {
   display: flex;
   flex-wrap: wrap;
@@ -566,6 +573,12 @@
   gap: 10px;
 }
 
+.panel .notaFotos {
+  margin-top: 10px;
+  color: var(--suave);
+  font-size: 14px;
+}
+
 .tira button,
 .tira label {
   position: relative;
@@ -643,6 +656,37 @@
   font-variant-numeric: tabular-nums;
 }
 
+.casilla {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-block: 1px solid var(--linea);
+}
+
+.campo.casilla input {
+  flex: none;
+  width: 22px;
+  min-height: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: var(--tinta);
+}
+
+.casilla > div {
+  flex: 1;
+}
+
+.campo.casilla label {
+  margin: 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.casilla small {
+  margin-top: 0;
+}
+
 .campo textarea {
   display: block;
   min-height: 130px;
@@ -715,7 +759,7 @@
   border-top: 1px solid var(--linea);
 }
 
-.pieFicha > :last-child {
+.pieFicha > * + :last-child {
   margin-left: auto;
 }
 
@@ -1411,7 +1455,7 @@
 
   .menu > nav {
     display: flex;
-    gap: 18px;
+    gap: 14px;
     height: 100%;
     margin-right: auto;
   }

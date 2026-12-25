@@ -25,6 +25,21 @@ export default function CampoFicha ({ campo, etiqueta, tipo, ayuda, maximo, gran
     </>
   )
 
+  if (tipo === 'casilla') {
+    return (
+      <div className={`${styles.campo} ${styles.casilla}`}>
+        <input
+          type='checkbox'
+          id={id}
+          checked={datos[campo]}
+          aria-describedby={descrito}
+          onChange={(event) => cambiar(campo, { [campo]: event.target.checked })}
+        />
+        <div><label htmlFor={id}>{etiqueta}</label>{pie}</div>
+      </div>
+    )
+  }
+
   if (tipo === 'medidas') {
     return (
       <fieldset className={styles.campo} aria-describedby={descrito}>

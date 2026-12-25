@@ -20,6 +20,7 @@ const autorRouter = require('../controllers/autor')
 const articulosRouter = require('../controllers/articulos')
 const eventosRouter = require('../controllers/eventos')
 const criticasRouter = require('../controllers/criticas')
+const trayectoriaRouter = require('../controllers/trayectoria')
 const usuariosRouter = require('../controllers/usuarios')
 const loginRouter = require('../controllers/login')
 const uploadsRouter = require('../controllers/uploads')
@@ -67,6 +68,9 @@ app.use('/api/eventos', eventosRouter)
 
 // CRITICAS
 app.use('/api/criticas', criticasRouter)
+
+// TRAYECTORIA (#54): los hitos de la página del autor
+app.use('/api/trayectoria', trayectoriaRouter)
 
 // USUARIOS
 app.use('/api/usuarios', usuariosRouter)

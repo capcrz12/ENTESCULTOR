@@ -5,8 +5,10 @@ import { rutaObra } from './obra'
 //
 // - titulo: el campo que da nombre al elemento.
 // - fotos: el campo de las fotos; `images` es una lista y `image` una sola.
-// - campos: los de la ficha, en orden. Tipos: titulo, texto, largo, url, fecha, anio, serie y medidas.
-//   Con `maximo`, un texto largo enseña cuántos caracteres lleva.
+// - primeraFoto: qué es la primera de la lista, si no es la portada. notaFotos: una explicación debajo de ellas.
+// - campos: los de la ficha, en orden. Tipos: titulo, texto, largo, url, fecha, anio, serie, medidas y casilla.
+//   Con `maximo`, un texto largo enseña cuántos caracteres lleva; con `obligatorio`, no se guarda sin rellenarlo.
+// - nota: una explicación debajo del título de la lista.
 export const ENTIDADES = {
   obras: {
     nombre: 'Obras', una: 'obra', la: 'la', nueva: 'Nueva obra', anadida: 'Obra añadida',
@@ -34,6 +36,7 @@ export const ENTIDADES = {
     campos: [
       { campo: 'title', etiqueta: 'Título', tipo: 'titulo' },
       { campo: 'fecha', etiqueta: 'Fecha', tipo: 'fecha' },
+      { campo: 'enTrayectoria', etiqueta: 'Mostrar en la trayectoria', tipo: 'casilla', ayuda: 'Sale en la línea de tiempo del autor, con un enlace a su página.' },
       { campo: 'nota', etiqueta: 'Texto', tipo: 'largo' },
       { campo: 'url', etiqueta: 'Vídeo de YouTube', tipo: 'url', ayuda: 'Pega el enlace del vídeo.' },
       { campo: 'enlace', etiqueta: 'Enlace a la noticia', tipo: 'url' },
@@ -45,6 +48,7 @@ export const ENTIDADES = {
     campos: [
       { campo: 'title', etiqueta: 'Título', tipo: 'titulo' },
       { campo: 'fecha', etiqueta: 'Fecha', tipo: 'fecha' },
+      { campo: 'enTrayectoria', etiqueta: 'Mostrar en la trayectoria', tipo: 'casilla', ayuda: 'Sale en la línea de tiempo del autor, con un enlace a su página.' },
       { campo: 'texto', etiqueta: 'Texto', tipo: 'largo' },
       { campo: 'url', etiqueta: 'Enlace al artículo original', tipo: 'url' },
     ],
@@ -58,11 +62,25 @@ export const ENTIDADES = {
       { campo: 'texto', etiqueta: 'Texto', tipo: 'largo' },
     ],
   },
+  // Los hitos. En su lista salen también los eventos y artículos marcados con «Mostrar en la trayectoria» (#54)
+  trayectoria: {
+    nombre: 'Trayectoria', una: 'hito', la: 'el', nueva: 'Nuevo hito', anadida: 'Hito añadido',
+    nota: 'Lo que sale en la línea de tiempo de la página del autor. Los eventos y los artículos se añaden desde su ficha, con «Mostrar en la trayectoria».',
+    titulo: 'title', fotos: 'image',
+    campos: [
+      { campo: 'title', etiqueta: 'Título', tipo: 'titulo' },
+      { campo: 'anio', etiqueta: 'Año', tipo: 'anio', obligatorio: true, ayuda: 'Por ejemplo, 2005 o 1993–2006.' },
+      { campo: 'descripcion', etiqueta: 'Descripción', tipo: 'largo', maximo: 1000, ayuda: 'Opcional. Una o dos frases.' },
+    ],
+  },
   autor: {
     nombre: 'Autor', una: 'autor', la: 'el',
-    fotos: 'image',
+    fotos: 'images', primeraFoto: 'retrato',
+    notaFotos: 'La primera es el retrato. Las demás, del taller, salen junto al texto sobre su trabajo.',
     campos: [
       { campo: 'texto', etiqueta: 'Biografía', tipo: 'largo' },
+      { campo: 'tituloTrabajo', etiqueta: 'Título del texto sobre su trabajo', tipo: 'texto' },
+      { campo: 'textoTrabajo', etiqueta: 'Texto sobre su trabajo', tipo: 'largo', ayuda: 'Opcional. Sin él, esta parte no sale en la web.' },
     ],
   },
 }
@@ -79,6 +97,7 @@ export const rutaEntrada = (entidad, { slug, id }) => `/${entidad}/${slug || id}
 export const rutaWeb = (entidad, elemento, serie) => {
   if (entidad === 'obras') return serie ? rutaObra(serie, elemento) : null
   if (entidad === 'series') return `/series/${encodeURIComponent(elemento.name)}`
+  if (entidad === 'trayectoria') return '/autor#trayectoria'
   return entidad === 'autor' ? '/autor' : rutaEntrada(entidad, elemento)
 }
 
