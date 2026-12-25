@@ -38,7 +38,7 @@ export const ENTIDADES = {
       { campo: 'title', etiqueta: 'Título', tipo: 'titulo' },
       { campo: 'fecha', etiqueta: 'Fecha', tipo: 'fecha' },
       { campo: 'fechaFin', etiqueta: 'Fecha de fin', tipo: 'fecha', desde: 'fecha', ayuda: 'Solo si dura más de un día, como una exposición.' },
-      { campo: 'lugar', etiqueta: 'Lugar', tipo: 'texto', ayuda: 'Con el pueblo o la ciudad, para que salga bien en el mapa. Por ejemplo, Museo Ibáñez, Olula del Río.' },
+      { campo: 'lugar', etiqueta: 'Lugar', tipo: 'texto', ayuda: 'El sitio y el pueblo, sin la sala, para que el mapa lo encuentre. Por ejemplo, Museo Ibáñez, Olula del Río.' },
       { campo: 'horario', etiqueta: 'Horario', tipo: 'texto', ayuda: 'Por ejemplo, A las 20:00.' },
       { campo: 'enTrayectoria', etiqueta: 'Mostrar en la trayectoria', tipo: 'casilla', ayuda: 'Sale en la línea de tiempo del autor, con un enlace a su página.' },
       { campo: 'nota', etiqueta: 'Texto', tipo: 'largo' },
