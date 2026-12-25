@@ -14,12 +14,14 @@ const LINEAS = 12
  * Texto del autor sobre una serie (#125). Ocupa el alto que le dé la página: si no cabe entero, se
  * corta donde haga falta y «Leer más» lo abre en un panel, desde abajo en el móvil y a la izquierda
  * en dos columnas. Se cierra con Esc, con el botón, tocando fuera o arrastrándolo hacia abajo.
+ * Lo que reciba dentro (`children`) va justo debajo del texto, junto a «Leer más».
  */
-export default function Descripcion ({ titulo, texto }) {
-  // Líneas que caben con el botón debajo, o null si el texto cabe entero
+export default function Descripcion ({ titulo, texto, children }) {
+  // Líneas que caben con los botones debajo, o null si el texto cabe entero
   const [lineas, setLineas] = useState(null)
   const caja = useRef(null)
   const medida = useRef(null)
+  const acciones = useRef(null)
   const dialogo = useRef(null)
   const lectura = useRef(null)
   const gesto = useRef(null)
@@ -30,14 +32,14 @@ export default function Descripcion ({ titulo, texto }) {
       // Al salir de la página, el observador puede avisar cuando React ya ha quitado el texto
       if (!medida.current) return
       const altoLinea = parseFloat(getComputedStyle(medida.current).lineHeight)
-      const caben = Math.floor(caja.current.clientHeight / altoLinea)
+      const caben = Math.floor((caja.current.clientHeight - acciones.current.offsetHeight) / altoLinea)
       const tiene = Math.round(medida.current.offsetHeight / altoLinea)
-      // el botón ocupa lo que dos líneas
-      setLineas(tiene <= Math.min(caben, LINEAS) ? null : Math.max(1, Math.min(caben - 2, LINEAS)))
+      setLineas(tiene <= Math.min(caben, LINEAS) ? null : Math.max(1, Math.min(caben, LINEAS)))
     }
     const observador = new ResizeObserver(medir)
     observador.observe(caja.current)
     observador.observe(medida.current) // cambia al llegar la fuente
+    observador.observe(acciones.current)
     return () => observador.disconnect()
   }, [texto])
 
@@ -78,11 +80,14 @@ export default function Descripcion ({ titulo, texto }) {
       <p className={`${styles.resumen} ${lineas ? styles.cortado : ''}`} style={lineas ? { WebkitLineClamp: lineas } : undefined}>
         {lineas ? texto.replace(/\s*\n\s*/g, '\n') : texto}
       </p>
-      {lineas && (
-        <button type='button' className={styles.leer} aria-haspopup='dialog' aria-label={`Leer más sobre ${titulo}`} onClick={abrir}>
-          Leer más
-        </button>
-      )}
+      <div ref={acciones} className={styles.acciones}>
+        {lineas && (
+          <button type='button' className={styles.leer} aria-haspopup='dialog' aria-label={`Leer más sobre ${titulo}`} onClick={abrir}>
+            Leer más
+          </button>
+        )}
+        {children}
+      </div>
 
       <dialog
         ref={dialogo}

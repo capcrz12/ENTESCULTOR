@@ -2,6 +2,7 @@
 
 import React, { ViewTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import Compartir from './compartir'
 import Descripcion from './descripcion'
 import ImagenCarga from './skeleton/imagenCarga'
 import { imagenCloudinary } from '@/lib/cloudinary'
@@ -113,7 +114,9 @@ export default function ListaObras ({ serie, descripcion, obras = [] }) {
         <section ref={entradaRef} className={styles.entrada} aria-label={`Sobre la serie ${mayuscula(serie)}`}>
           {/* el nombre ya está en el h1 de la barra */}
           <p className={styles.nombreEntrada} aria-hidden='true'>{mayuscula(serie)}</p>
-          <Descripcion titulo={mayuscula(serie)} texto={descripcion} />
+          <Descripcion titulo={mayuscula(serie)} texto={descripcion}>
+            <Compartir titulo={`Serie ${mayuscula(serie)}`} />
+          </Descripcion>
           <button type='button' className={styles.desliza} onClick={() => irA(0)}>
             Desliza para descubrir
             <svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.4' aria-hidden='true'>
