@@ -1,7 +1,7 @@
 import { anioDe, ordenarPorFecha } from './datosPanel'
 import { ENTIDADES, mayuscula, rutaEntrada } from './entidades'
 import { enCache } from './etiquetas'
-import { fechaCompleta, fechaDiaMes, leerFechaEvento } from './fechas'
+import { fechaCompleta, fechaDiaMes, fechaRango, leerFechaEvento } from './fechas'
 import { API_URL } from '@/services/api'
 
 // Artículos, eventos y críticas en la web (#83): son la misma vista, una lista por años y una página
@@ -28,6 +28,9 @@ const leerEnlaces = (texto = '') => texto.split(/\s+/).flatMap((url) => {
 const aEntrada = (seccion) => (elemento) => {
   const { texto, enlace } = SECCIONES[seccion]
   const fecha = leerFechaEvento(elemento.fecha)
+  // Solo los eventos pueden durar más de un día (#53)
+  const ultimoDia = leerFechaEvento(elemento.fechaFin)
+  const fin = fecha && ultimoDia > fecha ? ultimoDia : fecha
   const anio = anioDe(elemento)
   return {
     id: elemento.id,
@@ -37,7 +40,12 @@ const aEntrada = (seccion) => (elemento) => {
     anio,
     // La fecha es un texto libre: si no se entiende, se enseña como está
     diaMes: fecha ? fechaDiaMes(fecha) : elemento.fecha === anio ? '' : elemento.fecha,
-    fecha: fecha ? fechaCompleta(fecha) : elemento.fecha,
+    fecha: fecha ? (fin > fecha ? fechaRango(fecha, fin) : fechaCompleta(fecha)) : elemento.fecha,
+    // El primer día y el último, para comparar ('AAAA-MM-DD'), o null si la fecha no se entiende
+    inicio: fecha,
+    fin,
+    lugar: elemento.lugar,
+    horario: elemento.horario,
     texto: (elemento[texto] || '').trim(),
     fotos: elemento.images || (elemento.image ? [elemento.image] : []),
     enlaces: leerEnlaces(elemento[enlace]),
@@ -45,6 +53,9 @@ const aEntrada = (seccion) => (elemento) => {
     actualizada: elemento.updatedAt,
   }
 }
+
+// La búsqueda del lugar en Google Maps (#53). No necesita clave.
+export const enlaceMapa = (lugar) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lugar)}`
 
 // Todas las de una sección, de la más reciente a la más antigua. Falla si la API falla.
 export const cargarEntradas = async (seccion) => {

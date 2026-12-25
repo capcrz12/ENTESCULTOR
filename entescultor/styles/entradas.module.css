@@ -248,6 +248,74 @@
   text-underline-offset: 0.3em;
 }
 
+/* Eventos próximos (#53): el día en grande, donde la lista de abajo lleva el año */
+.apartado {
+  margin: var(--esp-6) 0 0;
+
+  font-size: var(--fs-xl);
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.proximas ol {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.lista .proxima {
+  grid-template-columns: 5rem minmax(0, 1fr);
+  grid-template-rows: auto;
+  column-gap: var(--esp-3);
+}
+
+.proxima .foto {
+  grid-column: 1 / -1;
+}
+
+.proxima h3 {
+  margin: 0;
+}
+
+.dia {
+  margin: 0;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+}
+
+.dia b {
+  display: block;
+
+  color: var(--color-texto);
+  font-size: clamp(3rem, 5vw, 5rem);
+  font-weight: 100;
+  line-height: 0.9;
+}
+
+.cuando {
+  margin: 0.625rem 0 0;
+
+  color: #dcdcdc;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Por encima del enlace del título, que cubre toda la entrada */
+.mapa {
+  position: relative;
+  z-index: 1;
+
+  display: inline-block;
+  padding-block: 0.5rem;
+
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-underline-offset: 0.3em;
+}
+
 /* --- Página de una entrada --- */
 .hoja {
   padding: var(--esp-4) var(--lado) var(--esp-5);
@@ -469,6 +537,19 @@
     grid-column: 1;
   }
 
+  .lista .proxima {
+    column-gap: var(--esp-5);
+  }
+
+  .lista .proxima:has(.foto) {
+    grid-template-columns: 5rem minmax(0, 1fr) var(--ancho-foto);
+    grid-template-rows: auto;
+  }
+
+  .proxima .foto {
+    grid-area: auto;
+  }
+
   .articulos .recorte {
     border-radius: 18px;
   }
@@ -526,6 +607,31 @@
 
   .entrada {
     padding-block: var(--esp-5);
+  }
+
+  /* Las mismas columnas que los años: el día queda encima de ellos */
+  .proximas {
+    margin-top: var(--esp-6);
+  }
+
+  .proximas .apartado {
+    margin: 0 0 var(--esp-4);
+  }
+
+  .proximas ol {
+    border-top: 1px solid #555;
+  }
+
+  .lista .proxima,
+  .lista .proxima:has(.foto) {
+    --hueco: calc((100% - var(--esp-6)) / 5);
+
+    grid-template-columns: var(--hueco) minmax(0, 1fr) var(--ancho-foto);
+    column-gap: 0;
+  }
+
+  .proxima .titular {
+    padding-inline: var(--esp-6) var(--esp-5);
   }
 
   .hoja {

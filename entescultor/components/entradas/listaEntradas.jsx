@@ -5,7 +5,8 @@ import Velo from '@/components/velo'
 import IrALaEntrada from './irALaEntrada'
 import { imagenCloudinary } from '@/lib/cloudinary'
 import { ENTIDADES } from '@/lib/entidades'
-import { SECCIONES, cargarEntradas } from '@/lib/entradas'
+import { fechaEnMadrid, mesDe } from '@/lib/fechas'
+import { SECCIONES, cargarEntradas, enlaceMapa } from '@/lib/entradas'
 import { resumir } from '@/lib/metadatos'
 import { miniaturaVideo } from '@/lib/youtube'
 import styles from '@/styles/entradas.module.css'
@@ -52,11 +53,32 @@ function Entrada ({ seccion, entrada }) {
   )
 }
 
+// Un evento que no ha terminado (#53): el día en que empieza, en grande, y lo que hace falta para ir
+function Proxima ({ entrada }) {
+  const { clave, ruta, titulo, inicio, fecha, lugar, horario, fotos, video } = entrada
+  return (
+    <li id={clave} className={`${styles.entrada} ${styles.proxima}`}>
+      <p className={styles.dia} aria-hidden='true'><b>{Number(inicio.slice(8))}</b>{mesDe(inicio)}</p>
+      <div className={styles.titular}>
+        <h3><Link href={ruta}>{titulo}</Link></h3>
+        <p className={styles.cuando}>{fecha}{horario && <><br />{horario}</>}</p>
+        {lugar && <p className={styles.cuando}>{lugar}<br /><a className={styles.mapa} href={enlaceMapa(lugar)} target='_blank' rel='noreferrer'>Ver en el mapa<span className='solo-lectores'>: {lugar}</span></a></p>}
+      </div>
+      <Miniatura seccion='eventos' fotos={fotos} video={video} />
+    </li>
+  )
+}
+
 // Lista de artículos, eventos o críticas, por años (#83). En el escritorio, el año va en grande al
 // lado de sus entradas y se queda quieto mientras pasan; en el móvil hay arriba un enlace a cada uno.
+// Si hay eventos por terminar (#53), salen antes, en «Próximos», empezando por el más cercano.
 export default async function ListaEntradas ({ seccion }) {
   const { nombre } = ENTIDADES[seccion]
-  const anios = [...Map.groupBy(await cargarEntradas(seccion), ({ anio }) => anio)]
+  const todas = await cargarEntradas(seccion)
+  const hoy = fechaEnMadrid()
+  const esProxima = ({ fin }) => seccion === 'eventos' && fin && fin >= hoy
+  const proximas = todas.filter(esProxima).reverse()
+  const anios = [...Map.groupBy(todas.filter((entrada) => !esProxima(entrada)), ({ anio }) => anio)]
   const idAnio = (anio) => `anio-${anio || 'sin-fecha'}`
 
   return (
@@ -65,6 +87,15 @@ export default async function ListaEntradas ({ seccion }) {
       <IrALaEntrada />
       <h1>{nombre}</h1>
       <p className={styles.lema}>{SECCIONES[seccion].lema}</p>
+      {proximas.length > 0 && (
+        <>
+          <section className={styles.proximas}>
+            <h2 className={styles.apartado}>Próximos</h2>
+            <ol>{proximas.map((entrada) => <Proxima key={entrada.id} entrada={entrada} />)}</ol>
+          </section>
+          {anios.length > 0 && <h2 className={styles.apartado}>Anteriores</h2>}
+        </>
+      )}
       {anios.length > 1 && (
         <nav className={styles.anios} aria-label='Ir a un año'>
           {anios.map(([anio]) => <a key={anio} href={`#${idAnio(anio)}`}>{anio || 'Sin fecha'}</a>)}
