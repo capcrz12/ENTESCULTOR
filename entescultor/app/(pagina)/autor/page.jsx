@@ -7,7 +7,8 @@ import Velo from '@/components/velo'
 import { imagenCloudinary } from '@/lib/cloudinary'
 import { datosAutor } from '@/lib/datosEstructurados'
 import { cargarEntradas, parrafos } from '@/lib/entradas'
-import { NOMBRE, metadatos, resumir } from '@/lib/metadatos'
+import { mayuscula } from '@/lib/entidades'
+import { NOMBRE, OFICIO, metadatos, resumir } from '@/lib/metadatos'
 import { getAutor } from '@/services/autor'
 import styles from '@/styles/autor.module.css'
 
@@ -67,6 +68,7 @@ export default async function Autor () {
         )}
         <div className={styles.bio}>
           <h1>{NOMBRE}</h1>
+          <p className={styles.oficio}>{mayuscula(OFICIO)}</p>
           <div className={styles.texto}>
             {parrafos(autor.texto).map((parrafo, i) => <p key={i}>{parrafo}</p>)}
           </div>

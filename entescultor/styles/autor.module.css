@@ -40,6 +40,12 @@
   text-wrap: balance;
 }
 
+.oficio {
+  margin: var(--esp-2) 0 0;
+
+  font-size: var(--fs-lg);
+}
+
 .texto {
   max-width: 62ch;
   margin-top: var(--esp-4);

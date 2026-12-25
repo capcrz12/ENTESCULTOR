@@ -4,6 +4,7 @@ import { imagenParaCompartir } from './cloudinary'
 
 export const SITIO = 'https://www.entescultor.com'
 export const NOMBRE = 'Indalecio Pérez Entrena'
+export const OFICIO = 'escultor y pintor' // cómo se le presenta (#73)
 
 // Corta el texto por una palabra para que quepa en una descripción
 export const resumir = (texto = '', maximo = 160) => {
@@ -25,7 +26,7 @@ export const metadatos = ({ titulo, descripcion, ruta, imagen }) => ({
     type: 'website',
     siteName: NOMBRE,
     locale: 'es_ES',
-    title: titulo || `${NOMBRE}, escultor`,
+    title: titulo || `${NOMBRE}, ${OFICIO}`,
     description: descripcion,
     url: ruta,
     images: [{

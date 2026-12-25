@@ -7,7 +7,7 @@ import { sortear, vistaPrevia } from '@/lib/portada'
 import { getObrasPortada } from '@/services/obras'
 
 export const metadata = metadatos({
-  descripcion: 'Web del escultor Indalecio Pérez Entrena: sus obras en mármol, madera y acero, ordenadas por series, con su biografía, exposiciones, prensa y críticas.',
+  descripcion: 'Web del escultor y pintor Indalecio Pérez Entrena: sus esculturas en mármol, madera y acero, ordenadas por series, con su biografía, exposiciones, prensa y críticas.',
   ruta: '/',
 })
 
