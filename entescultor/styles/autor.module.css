@@ -80,6 +80,47 @@
   scale: 0.97;
 }
 
+/* El texto sobre su trabajo, con las fotos del taller (#54) */
+.trabajo {
+  margin-top: var(--esp-7);
+
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.taller {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.taller img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+
+  background: var(--color-skeleton);
+}
+
+.escrito {
+  padding-inline: var(--lado);
+}
+
+.escrito h2 {
+  margin: 0;
+
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
+  font-weight: 100;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.escrito .texto p:last-child {
+  margin: 0;
+}
+
 .cita {
   margin: var(--esp-7) 0 0;
   padding-inline: var(--lado);
@@ -163,6 +204,30 @@
     aspect-ratio: auto;
     object-position: 86% 50%;
 
+    border-radius: var(--radio-md);
+  }
+
+  .trabajo:has(.taller) {
+    padding-inline: var(--lado);
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--esp-6);
+  }
+
+  .trabajo:has(.taller) .escrito {
+    padding: 0;
+  }
+
+  /* Como el retrato: se quedan quietas mientras pasa el texto */
+  .taller {
+    position: sticky;
+    top: calc(var(--header-h) + var(--esp-3));
+
+    gap: var(--esp-3);
+  }
+
+  .taller img {
     border-radius: var(--radio-md);
   }
 }
