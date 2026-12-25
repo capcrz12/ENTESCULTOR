@@ -4,11 +4,12 @@ import { notFound, redirect } from 'next/navigation'
 import Compartir from '@/components/compartir'
 import Velo from '@/components/velo'
 import { ENTIDADES } from '@/lib/entidades'
-import { cargarEntradas, parrafos } from '@/lib/entradas'
+import { cargarEntradas, enlaceMapa, parrafos } from '@/lib/entradas'
 import { metadatos, resumir } from '@/lib/metadatos'
 import { getMedidas } from '@/services/proporciones'
 import styles from '@/styles/entradas.module.css'
 import FotosEntrada from './fotosEntrada'
+import MapaEvento from './mapaEvento'
 import VideoEvento from './videoEvento'
 
 // La entrada y las de su sección, en orden. Un enlace con el id lleva a su dirección.
@@ -40,7 +41,7 @@ export const metadatosEntrada = async (seccion, params) => {
 // Página de un artículo, un evento o una crítica (#83)
 export default async function PaginaEntrada ({ seccion, params }) {
   const { entradas, indice } = await cargar(seccion, params)
-  const { titulo, fecha, texto, fotos, enlaces, video } = entradas[indice]
+  const { titulo, fecha, texto, fotos, enlaces, video, lugar, horario } = entradas[indice]
   const medidas = await Promise.all(fotos.map(getMedidas))
   const imagenes = fotos.map((src, i) => ({ src, alt: fotos.length > 1 ? `${titulo} (foto ${i + 1} de ${fotos.length})` : titulo, ...medidas[i] }))
   const { nombre } = ENTIDADES[seccion]
@@ -59,7 +60,8 @@ export default async function PaginaEntrada ({ seccion, params }) {
         <header className={styles.ficha}>
           <p className={styles.datos}><Link href={`/${seccion}`}>{nombre}</Link></p>
           <h1>{titulo}</h1>
-          {fecha && <p className={styles.fecha}>{fecha}</p>}
+          {(fecha || horario) && <p className={styles.fecha}>{fecha}{fecha && horario && <br />}{horario}</p>}
+          {lugar && <p className={styles.fecha}>{lugar}</p>}
           <div className={styles.acciones}>
             {enlaces.map(({ url, medio }) => (
               <a key={url} className={styles.boton} href={url} target='_blank' rel='noreferrer'>Leer en {medio}</a>
@@ -73,6 +75,7 @@ export default async function PaginaEntrada ({ seccion, params }) {
           <FotosEntrada imagenes={imagenes} antes={seccion === 'eventos' && !video ? 1 : 0}>
             {texto && <div className={styles.texto}>{parrafos(texto).map((parrafo, i) => <p key={i}>{parrafo}</p>)}</div>}
           </FotosEntrada>
+          {lugar && <MapaEvento lugar={lugar} enlace={enlaceMapa(lugar)} />}
         </div>
       </div>
       {entradas.length > 1 && (

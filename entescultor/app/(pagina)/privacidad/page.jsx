@@ -19,6 +19,7 @@ const SERVICIOS = [
   { nombre: 'Cloudinary', uso: 'sirve las fotos. Tu navegador se las pide directamente.', politica: 'https://cloudinary.com/privacy' },
   { nombre: 'MongoDB Atlas', uso: 'es la base de datos, donde están los contenidos y las estadísticas.', politica: 'https://www.mongodb.com/legal/privacy/privacy-policy' },
   { nombre: 'YouTube', uso: 'reproduce los vídeos de algunos eventos, en su modo de privacidad mejorada. Tu navegador solo se conecta a YouTube si pulsas un vídeo, y entonces YouTube puede guardar datos en él.', politica: 'https://policies.google.com/privacy?hl=es' },
+  { nombre: 'Google Maps', uso: 'enseña el mapa del lugar de algunos eventos. Tu navegador solo se conecta a Google si pulsas «Mostrar el mapa», y entonces Google puede guardar datos en él.', politica: 'https://policies.google.com/privacy?hl=es' },
   { nombre: 'Gmail', uso: 'envía los mensajes del formulario de contacto. Es de Google.', politica: 'https://policies.google.com/privacy?hl=es' },
 ]
 
@@ -32,7 +33,7 @@ export default function Privacidad () {
         <header className={entradas.ficha}>
           <h1>Privacidad</h1>
           <p className={entradas.lema}>Puedes ver toda la web sin registrarte. No usa cookies de seguimiento ni tiene publicidad.</p>
-          <p className={entradas.fecha}>Actualizado el <time dateTime='2026-12-24'>24 de diciembre de 2026</time></p>
+          <p className={entradas.fecha}>Actualizado el <time dateTime='2026-12-25'>25 de diciembre de 2026</time></p>
         </header>
 
         <div className={`${entradas.texto} ${styles.texto}`}>
