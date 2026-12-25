@@ -17,7 +17,7 @@ const AUTOR = {
 export const datosAutor = ({ texto, image }) => ({
   '@context': 'https://schema.org',
   ...AUTOR,
-  jobTitle: 'Escultor',
+  jobTitle: ['Escultor', 'Pintor'],
   description: texto,
   image: image && urlCloudinary(image, 1080),
   birthDate: '1961',
