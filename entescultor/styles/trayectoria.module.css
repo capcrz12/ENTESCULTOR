@@ -1,0 +1,164 @@
+/* Línea de tiempo de la página del autor (#54). Mobile-first: desde 1024px, los años pasan a la izquierda de la línea */
+.trayectoria {
+  margin-top: var(--esp-7);
+  padding-inline: var(--lado); /* de .pagina, en autor.module.css */
+}
+
+.trayectoria h2 {
+  margin: 0;
+
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
+  font-weight: 100;
+  line-height: 1.12;
+}
+
+.trayectoria :is(ol, ul) {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.trayectoria > ol {
+  margin-top: var(--esp-5);
+}
+
+.periodo {
+  position: relative;
+  padding: 0 0 var(--esp-5) var(--esp-4);
+
+  border-left: 1px solid #5a5a5a;
+}
+
+.periodo:last-child {
+  padding-bottom: 0;
+}
+
+.periodo::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+  background: var(--color-texto);
+}
+
+.periodo h3 {
+  margin: 0;
+
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  font-weight: 100;
+  line-height: 1.1;
+}
+
+.periodo ul > li {
+  position: relative;
+  margin-top: var(--esp-3);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--esp-3);
+}
+
+.periodo ul > li + li {
+  margin-top: var(--esp-4);
+}
+
+.periodo ul > .conFoto {
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+}
+
+.periodo h4 {
+  max-width: 34em;
+  margin: 0;
+
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  font-weight: 300;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.periodo h4 a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-scroll);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+}
+
+/* Todo el momento lleva a su página: el enlace del título lo cubre entero, con la foto */
+.periodo h4 a::after {
+  content: '';
+  position: absolute;
+  inset: -0.4rem 0;
+}
+
+.periodo h4 a:focus-visible {
+  outline: none;
+}
+
+.periodo h4 a:focus-visible::after {
+  outline: 2px solid var(--color-texto);
+  outline-offset: 2px;
+}
+
+.periodo p {
+  max-width: 54ch;
+  margin: 0.3rem 0 0;
+
+  color: var(--color-texto-suave);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+
+.periodo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 25%;
+
+  border-radius: 10px;
+  background: var(--color-skeleton);
+}
+
+@media (hover: hover) {
+  .periodo h4 a:hover {
+    text-decoration-color: var(--color-texto);
+  }
+}
+
+@media (min-width: 1024px) {
+  .periodo {
+    margin-left: 15rem;
+    padding: 0 0 var(--esp-6) var(--esp-6);
+  }
+
+  .periodo h3 {
+    position: absolute;
+    top: -0.1em;
+    right: calc(100% + var(--esp-6));
+
+    white-space: nowrap;
+  }
+
+  .periodo ul > li:first-child {
+    margin-top: 0;
+  }
+
+  .periodo ul > .conFoto {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    column-gap: var(--esp-5);
+  }
+
+  .periodo img {
+    border-radius: 14px;
+  }
+}

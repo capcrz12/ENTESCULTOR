@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import DatosEstructurados from '@/components/datosEstructurados'
 import ImagenCarga from '@/components/skeleton/imagenCarga'
+import Trayectoria from '@/components/trayectoria'
 import Velo from '@/components/velo'
 import { imagenCloudinary } from '@/lib/cloudinary'
 import { datosAutor } from '@/lib/datosEstructurados'
@@ -45,6 +46,7 @@ export default async function Autor () {
           <Link href='/series' className={styles.boton}>Ver las obras</Link>
         </div>
       </div>
+      <Trayectoria />
       {critica && (
         <figure className={styles.cita}>
           <blockquote>«{FRASE}…»</blockquote>
