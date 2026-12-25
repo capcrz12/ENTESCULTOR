@@ -4,7 +4,9 @@
   flex: 1;
   min-height: 0;
   max-width: 34rem;
-  overflow: hidden;
+  /* con margen, para no cortar el anillo de foco de los botones */
+  overflow: clip;
+  overflow-clip-margin: 6px;
 }
 
 .resumen {
@@ -29,10 +31,17 @@
   -webkit-box-orient: vertical;
 }
 
+.acciones {
+  padding-top: var(--esp-4);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+}
+
 .leer {
   min-height: 2.75rem;
-  /* el anillo de foco no se corta */
-  margin-left: 2px;
   padding: 0;
 
   border: 0;
