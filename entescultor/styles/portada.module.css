@@ -147,13 +147,25 @@
   text-overflow: ellipsis;
 }
 
-.pieFoto span {
+.pieFoto span,
+.evento span {
   text-decoration: underline;
   text-decoration-color: var(--color-scroll);
   text-underline-offset: 0.3em;
 }
 
+/* Próximo evento (#53). Estrecho, para no pisar la obra en el ordenador */
+.evento {
+  max-width: 25rem;
+  padding-block: 0.625rem;
+
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
 .boton:focus-visible,
+.evento:focus-visible,
 .pieFoto a:focus-visible {
   outline: 2px solid var(--color-texto);
   outline-offset: 4px;

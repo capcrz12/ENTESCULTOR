@@ -5,8 +5,8 @@ import Velo from '@/components/velo'
 import IrALaEntrada from './irALaEntrada'
 import { imagenCloudinary } from '@/lib/cloudinary'
 import { ENTIDADES } from '@/lib/entidades'
-import { fechaEnMadrid, mesDe } from '@/lib/fechas'
-import { SECCIONES, cargarEntradas, enlaceMapa } from '@/lib/entradas'
+import { mesDe } from '@/lib/fechas'
+import { SECCIONES, cargarEntradas, enlaceMapa, eventosProximos } from '@/lib/entradas'
 import { resumir } from '@/lib/metadatos'
 import { miniaturaVideo } from '@/lib/youtube'
 import styles from '@/styles/entradas.module.css'
@@ -75,10 +75,8 @@ function Proxima ({ entrada }) {
 export default async function ListaEntradas ({ seccion }) {
   const { nombre } = ENTIDADES[seccion]
   const todas = await cargarEntradas(seccion)
-  const hoy = fechaEnMadrid()
-  const esProxima = ({ fin }) => seccion === 'eventos' && fin && fin >= hoy
-  const proximas = todas.filter(esProxima).reverse()
-  const anios = [...Map.groupBy(todas.filter((entrada) => !esProxima(entrada)), ({ anio }) => anio)]
+  const proximas = seccion === 'eventos' ? eventosProximos(todas) : []
+  const anios = [...Map.groupBy(todas.filter((entrada) => !proximas.includes(entrada)), ({ anio }) => anio)]
   const idAnio = (anio) => `anio-${anio || 'sin-fecha'}`
 
   return (

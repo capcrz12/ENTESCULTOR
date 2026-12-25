@@ -1,7 +1,7 @@
 import { anioDe, ordenarPorFecha } from './datosPanel'
 import { ENTIDADES, mayuscula, rutaEntrada } from './entidades'
 import { enCache } from './etiquetas'
-import { fechaCompleta, fechaDiaMes, fechaRango, leerFechaEvento } from './fechas'
+import { fechaCompleta, fechaDiaMes, fechaEnMadrid, fechaRango, leerFechaEvento } from './fechas'
 import { API_URL } from '@/services/api'
 
 // Artículos, eventos y críticas en la web (#83): son la misma vista, una lista por años y una página
@@ -58,10 +58,17 @@ const aEntrada = (seccion) => (elemento) => {
 export const enlaceMapa = (lugar) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lugar)}`
 
 // Todas las de una sección, de la más reciente a la más antigua. Falla si la API falla.
-export const cargarEntradas = async (seccion) => {
-  const res = await fetch(`${API_URL}/api/${seccion}`, enCache(seccion))
+// `opciones`, para el fetch: la portada pone un tiempo máximo
+export const cargarEntradas = async (seccion, opciones) => {
+  const res = await fetch(`${API_URL}/api/${seccion}`, { ...enCache(seccion), ...opciones })
   if (!res.ok) throw new Error(`Error ${res.status} al cargar ${seccion}`)
   return ordenarPorFecha(await res.json()).map(aEntrada(seccion))
+}
+
+// Los eventos que no han terminado (#53), empezando por el que empieza antes. El último día aún cuentan.
+export const eventosProximos = (eventos) => {
+  const hoy = fechaEnMadrid()
+  return eventos.filter(({ fin }) => fin && fin >= hoy).reverse()
 }
 
 export const parrafos = (texto) => texto.replace(/\r/g, '').split(/\n\s*\n/).map((parrafo) => parrafo.trim()).filter(Boolean)

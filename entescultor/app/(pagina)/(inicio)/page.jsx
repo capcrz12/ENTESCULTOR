@@ -1,6 +1,7 @@
 import React from 'react'
 import { connection } from 'next/server'
-import { DibujoPortada, ObraPortada, Portada } from '@/components/portada'
+import { DibujoPortada, EventoPortada, ObraPortada, Portada } from '@/components/portada'
+import { cargarEntradas, eventosProximos } from '@/lib/entradas'
 import { ETIQUETAS } from '@/lib/etiquetas'
 import { metadatos } from '@/lib/metadatos'
 import { sortear, vistaPrevia } from '@/lib/portada'
@@ -17,16 +18,21 @@ const CACHE = { next: { revalidate: 300, tags: [ETIQUETAS.obras] } }
 const ESPERA_MAXIMA = 3000
 
 // Una obra distinta en cada visita (#131). Si la API falla, queda el dibujo: la portada nunca se cae.
+// Si hay algún evento por terminar, sale el primero (#53). Como se prepara en cada visita, desaparece a tiempo.
 export default async function HomePage () {
   await connection() // en cada visita, no al compilar
-  const obras = await getObrasPortada({ ...CACHE, signal: AbortSignal.timeout(ESPERA_MAXIMA) }).catch(() => [])
+  const [obras, eventos] = await Promise.all([
+    getObrasPortada({ ...CACHE, signal: AbortSignal.timeout(ESPERA_MAXIMA) }).catch(() => []),
+    cargarEntradas('eventos', { signal: AbortSignal.timeout(ESPERA_MAXIMA) }).catch(() => []),
+  ])
   const obra = sortear(obras)
+  const [evento] = eventosProximos(eventos)
   // La del móvil solo hace falta si se ve otro trozo de la foto
   const previas = obra && await Promise.all([obra.portada.recorte, obra.portada.movil]
     .map((recorte) => recorte && vistaPrevia({ foto: obra.portada.foto, recorte })))
 
   return (
-    <Portada>
+    <Portada evento={evento && <EventoPortada evento={evento} />}>
       {obra ? <ObraPortada obra={obra} previas={previas} /> : <DibujoPortada />}
     </Portada>
   )
